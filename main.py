@@ -42,9 +42,8 @@ def parse_line(line):
     return tokens[0].lower(), tokens[1:]
 
 
-def format_commit(repo, commit):
-    """LOG에서 커밋 하나를 보여주는 3줄 형식."""
-    labels = repo.branches_at(commit.hash)
+def format_commit(commit, labels):
+    """LOG에서 커밋 하나를 보여주는 3줄 형식. labels = 이 커밋을 가리키는 브랜치 이름 목록."""
     decoration = f" [{', '.join(labels)}]" if labels else ""
     parents = ", ".join(commit.parents) if commit.parents else "(none)"
     return (
@@ -71,8 +70,9 @@ def format_commit_list(title, commits, empty_message):
 class MiniGitCLI:
     """명령어 이름 -> 처리 함수 를 연결하고, 결과를 문자열로 돌려준다."""
 
-    def __init__(self):
+    def __init__(self, clock=None):
         self.repo = None
+        self._clock = clock  # 테스트에서 고정된 시계를 넣을 때만 쓴다 (None이면 실제 시각)
         self.handlers = {
             "init": self.cmd_init,
             "branch": self.cmd_branch,
@@ -115,7 +115,7 @@ class MiniGitCLI:
             # 이미 있는 기록은 그대로 두고 사용자만 바꾼다 (여러 작성자 실습용).
             self.repo.user = user
             return f"Repository already initialized.\nCurrent user: {user}"
-        self.repo = Repository(user)
+        self.repo = Repository(user, self._clock) if self._clock else Repository(user)
         return f"Initialized repository.\nCurrent branch: main\nCurrent user: {user}"
 
     def cmd_branch(self, args):
@@ -147,7 +147,8 @@ class MiniGitCLI:
             raise MiniGitError("Invalid args")
         if not commits:
             return "No commits yet."
-        return "\n".join(format_commit(self.repo, c) for c in commits)
+        labels = self.repo.branch_labels()  # 브랜치 이름표는 한 번만 표로 만든다
+        return "\n".join(format_commit(c, labels.get(c.hash)) for c in commits)
 
     def cmd_path(self, args):
         if len(args) != 2:
@@ -184,9 +185,9 @@ class MiniGitCLI:
         return "Commands:\n" + "\n".join(f"  {u}" for u in USAGE.values()) + "\n  EXIT | QUIT"
 
 
-def main():
+def main(cli=None):
     """REPL: 입력 -> 파싱 -> 실행 -> 출력 을 반복한다."""
-    cli = MiniGitCLI()
+    cli = cli or MiniGitCLI()
     while True:
         try:
             line = input(PROMPT)

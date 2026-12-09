@@ -1,0 +1,11 @@
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> Created branch: island
+mini-git> [main 356a192] Initial commit
+mini-git> Switched to branch: island
+mini-git> [island da4b923] Island root
+mini-git> No path
+mini-git> No ancestors: da4b923 is a root commit
+mini-git> 
+Bye!

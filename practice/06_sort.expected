@@ -1,0 +1,39 @@
+mini-git> Initialized repository.
+Current branch: main
+Current user: Zoe
+mini-git> [main 356a192] Initial commit
+mini-git> Repository already initialized.
+Current user: Alice
+mini-git> [main da4b923] Add login
+mini-git> Repository already initialized.
+Current user: Zoe
+mini-git> [main 77de68d] Fix typo
+mini-git> Repository already initialized.
+Current user: Bob
+mini-git> [main 1b64538] Add docs
+mini-git> commit da4b923 (Alice, 2026-01-01 09:01:00)
+    parents: 356a192
+    Add login
+commit 1b64538 (Bob, 2026-01-01 09:03:00) [HEAD -> main]
+    parents: 77de68d
+    Add docs
+commit 356a192 (Zoe, 2026-01-01 09:00:00)
+    parents: (none)
+    Initial commit
+commit 77de68d (Zoe, 2026-01-01 09:02:00)
+    parents: da4b923
+    Fix typo
+mini-git> commit 356a192 (Zoe, 2026-01-01 09:00:00)
+    parents: (none)
+    Initial commit
+commit da4b923 (Alice, 2026-01-01 09:01:00)
+    parents: 356a192
+    Add login
+commit 77de68d (Zoe, 2026-01-01 09:02:00)
+    parents: da4b923
+    Fix typo
+commit 1b64538 (Bob, 2026-01-01 09:03:00) [HEAD -> main]
+    parents: 77de68d
+    Add docs
+mini-git> 
+Bye!

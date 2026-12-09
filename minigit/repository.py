@@ -39,8 +39,9 @@ class Commit:
 class Repository:
     """INIT 으로 만들어지는 저장소 하나."""
 
-    def __init__(self, user):
+    def __init__(self, user, clock=datetime.now):
         self.user = user
+        self._clock = clock  # "지금 시각"을 알려 주는 함수. 테스트에서는 고정된 시계를 넣는다.
         self.commits = {}
         self.children = {}
         self.branches = {"main": None}  # 첫 커밋 전에는 가리키는 커밋이 없다
@@ -62,12 +63,16 @@ class Repository:
             raise MiniGitError(f"Unknown commit: {commit_hash}")
         return self.commits[commit_hash]
 
-    def branches_at(self, commit_hash):
-        """이 커밋을 끝으로 가리키는 브랜치 이름 목록 (현재 브랜치는 'HEAD -> ' 표시)."""
-        labels = []
+    def branch_labels(self):
+        """{커밋 hash: [그 커밋을 가리키는 브랜치 이름]} 표를 만든다 (현재 브랜치는 'HEAD -> ' 표시).
+
+        LOG가 커밋마다 모든 브랜치를 훑지 않도록, 브랜치를 한 번만 돌아 표로 만들어 둔다.
+        커밋 V개, 브랜치 B개일 때 O(V x B) 가 아니라 O(V + B) 로 끝난다.
+        """
+        labels = {}
         for name, tip in self.branches.items():
-            if tip == commit_hash:
-                labels.append(f"HEAD -> {name}" if name == self.head else name)
+            if tip is not None:
+                labels.setdefault(tip, []).append(f"HEAD -> {name}" if name == self.head else name)
         return labels
 
     def _parents_of(self, commit_hash):
@@ -121,7 +126,7 @@ class Repository:
             hash=self._new_hash(),
             message=message,
             author=self.user,
-            timestamp=datetime.now(),
+            timestamp=self._clock(),
             parents=parents,
         )
         self.commits[new.hash] = new
@@ -160,7 +165,11 @@ class Repository:
         return merge_sort(list(self.commits.values()), keys[by])
 
     def path(self, start, goal):
-        """두 커밋 사이 최단 경로 (무방향 간선 기준). 없으면 None."""
+        """두 커밋 사이 최단 경로 (무방향 간선 기준). 없으면 None.
+
+        거리 계산(BFS)은 출발점을 만나는 순간 멈추므로, 가까운 두 커밋은
+        커밋이 아무리 많아도 그 주변만 보고 끝난다.
+        """
         self.get_commit(start)
         self.get_commit(goal)
         return shortest_path(start, goal, self._undirected_neighbors)

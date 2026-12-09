@@ -1,0 +1,32 @@
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 356a192] Initial commit
+mini-git> Created branch: feature
+mini-git> Switched to branch: feature
+mini-git> [feature da4b923] Add login feature
+mini-git> Switched to branch: main
+mini-git> [main 77de68d] Add payment feature
+mini-git> Repository already initialized.
+Current user: Bob
+mini-git> [main 1b64538] Fix login bug
+mini-git> Found 2 commits:
+- da4b923: Add login feature (Alice)
+- 1b64538: Fix login bug (Bob)
+mini-git> Found 2 commits:
+- da4b923: Add login feature (Alice)
+- 1b64538: Fix login bug (Bob)
+mini-git> Found 2 commits:
+- da4b923: Add login feature (Alice)
+- 77de68d: Add payment feature (Alice)
+mini-git> Found 1 commit:
+- 1b64538: Fix login bug (Bob)
+mini-git> No commits found.
+mini-git> Found 1 commit:
+- 1b64538: Fix login bug (Bob)
+mini-git> Found 3 commits:
+- 356a192: Initial commit (Alice)
+- da4b923: Add login feature (Alice)
+- 77de68d: Add payment feature (Alice)
+mini-git> 
+Bye!

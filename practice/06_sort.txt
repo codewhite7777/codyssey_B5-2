@@ -1,0 +1,10 @@
+init "Zoe"
+commit "Initial commit"
+init "Alice"
+commit "Add login"
+init "Zoe"
+commit "Fix typo"
+init "Bob"
+commit "Add docs"
+log --sort-by=author
+log --sort-by=date

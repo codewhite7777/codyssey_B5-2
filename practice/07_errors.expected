@@ -1,0 +1,18 @@
+mini-git> Not initialized. Run INIT <user_name> first.
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 356a192] Initial commit
+mini-git> Unknown branch: dev
+mini-git> Unknown commit: abc1234
+mini-git> Invalid args
+Usage: PATH <commit1> <commit2>
+mini-git> Invalid args
+Usage: LOG [--sort-by=date|author]
+mini-git> Invalid args
+Usage: COMMIT <message>
+mini-git> Branch already exists: main
+mini-git> Invalid args (check your quotes)
+mini-git> Unknown command: hello (type HELP)
+mini-git> 
+Bye!

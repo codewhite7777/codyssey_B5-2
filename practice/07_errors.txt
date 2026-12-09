@@ -1,0 +1,11 @@
+log
+init "Alice"
+commit "Initial commit"
+switch dev
+ancestors abc1234
+path 356a192
+log --sort-by=size
+commit
+branch main
+commit "oops
+hello

@@ -1,0 +1,7 @@
+init "Alice"
+branch island
+commit "Initial commit"
+switch island
+commit "Island root"
+path 356a192 da4b923
+ancestors da4b923

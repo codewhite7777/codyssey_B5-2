@@ -33,19 +33,27 @@ def bfs_order(start, neighbors):
     return order
 
 
-def bfs_distances(start, neighbors):
+def bfs_distances(start, neighbors, stop_at=None):
     """start에서 각 노드까지의 최소 간선 수를 {노드: 거리} 딕셔너리로 돌려준다.
 
     도달할 수 없는 노드는 결과에 들어가지 않는다.
-    시간복잡도: O(V + E)
+
+    stop_at을 주면 그 노드의 거리가 정해지는 순간 멈춘다.
+    BFS는 가까운 노드부터 거리를 정하므로, 이때 stop_at보다 가까운 노드는
+    이미 모두 거리가 정해져 있다 (그보다 먼 노드는 볼 필요가 없다).
+    시간복잡도: O(V + E), stop_at이 가까우면 그 주변만 본다.
     """
     dist = {start: 0}
+    if start == stop_at:
+        return dist
     queue = deque([start])
     while queue:
         node = queue.popleft()
         for nxt in neighbors(node):
             if nxt not in dist:
                 dist[nxt] = dist[node] + 1
+                if nxt == stop_at:
+                    return dist
                 queue.append(nxt)
     return dist
 
@@ -64,15 +72,16 @@ def shortest_path(start, goal, neighbors):
     최단 경로가 여러 개면 "사전순으로 가장 작은 경로"를 고른다.
 
     방법 (2단계):
-      1) goal에서 BFS를 돌려 모든 노드의 "goal까지 남은 거리"를 구한다.
+      1) goal에서 BFS를 돌려 "goal까지 남은 거리"를 구한다.
+         start의 거리가 정해지면 멈춘다 (더 먼 노드는 경로에 쓰이지 않는다).
       2) start에서 출발해, 남은 거리가 정확히 1 줄어드는 이웃 중
          hash가 가장 작은 것을 하나씩 골라 goal까지 걸어간다.
 
     모든 hash 길이가 같으므로, 앞에서부터 한 칸씩 가장 작은 hash를 고르면
     "a->b->c" 문자열 전체로 비교해도 가장 작은 경로가 된다.
-    시간복잡도: O(V + E)
+    시간복잡도: 최악 O(V + E), 두 노드가 가까우면 그 주변만 본다.
     """
-    dist = bfs_distances(goal, neighbors)
+    dist = bfs_distances(goal, neighbors, stop_at=start)
     if start not in dist:
         return None
 
