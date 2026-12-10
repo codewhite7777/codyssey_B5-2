@@ -7,7 +7,8 @@
 <title>Mini Git 작동 원리</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* Layout: 위 = 설명(무슨 일이?), 가운데 = 무대(터미널 | 커밋 그래프 | 이름표·작업판, 아래 띠 = 저장소 표·색인), 아래 = 고정 [이전]/[다음] 바.
+/* Layout: 위 = 설명(무슨 일이?), 가운데 = 무대(터미널 | 저장소 = 진짜 데이터 | 커밋 그래프 = 그림 + 작업판), 아래 = 고정 [이전]/[다음] 바.
+   저장소(이름표 · 커밋 표 · 찾아보기)를 가운데에 두어 스크롤 없이 항상 보이게 한다.
    색 = 레포 그림과 같은 약속: 파랑 커밋, 초록 브랜치, 주황 HEAD, 청록 저장소 표·색인·처리 끝, 보라 명령·지금 보는 곳, 빨강 문제 */
 :root {
   --bg: #F4F4F0;
@@ -64,7 +65,13 @@ code, .mono { font-family: var(--mono); }
 /* narration */
 .narr { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 18px; margin: 8px 0 8px;
   display: grid; gap: 4px; align-content: start; }
-.narr .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; color: var(--sub); }
+.narr .meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12.5px; color: var(--sub); }
+.narr .ml { font-size: 12px; color: var(--sub); margin-right: 4px; }
+#chips:not(:empty) { padding-left: 8px; border-left: 1px solid var(--line); }
+.files { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fl { font-family: var(--mono); font-size: 11.5px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--faint); line-height: 1.6; }
+.fl.on { color: var(--ink); border-color: var(--ink); font-weight: 700; background: var(--bg); }
+.fa { color: var(--faint); font-size: 12px; }
 .narr h2 { font-size: 19px; margin: 0; line-height: 1.35; text-wrap: balance; }
 .narr p { margin: 0; }
 .narr code { font-size: 13px; background: var(--bg); border-radius: 4px; padding: 0 4px; }
@@ -80,27 +87,41 @@ code, .mono { font-family: var(--mono); }
 .chip.demo { color: var(--bad); background: var(--bad-bg); }
 
 /* stage */
-.stage { position: relative; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.2fr) minmax(0, .98fr); gap: 10px 14px; align-items: start; }
-.col-term { grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.col { display: grid; gap: 10px; min-width: 0; }
-.p-band { grid-column: 2 / 4; grid-row: 2; }
-@media (max-width: 1000px) { .stage { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .col-term { grid-column: 1 / -1; grid-row: auto; } .p-band { grid-column: 1 / -1; grid-row: auto; } }
-@media (max-width: 640px) { .stage { grid-template-columns: minmax(0,1fr); } }
-.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; min-width: 0; }
-.ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.stage { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.38fr) minmax(0, 1.12fr); gap: 10px 14px; align-items: start; }
+.col-term { position: relative; align-self: stretch; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.col { display: grid; gap: 10px; min-width: 0; align-content: start; }
+@media (max-width: 1100px) { .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .col-pic { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 700px) { .stage { grid-template-columns: minmax(0, 1fr); } .col-pic { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; position: relative; min-width: 0; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-bottom: 6px; flex-wrap: wrap; }
 .ph b { font-size: 15px; }
 .ph span { font-size: 12.5px; color: var(--sub); }
-.p-graph .ph b { color: var(--graph); } .p-ref .ph b { color: var(--ref); } .p-band .ph b { color: var(--store); } .p-work .ph b { color: var(--cmd); }
-.dim > :not(.dimnote) { opacity: .2; filter: grayscale(1); }
+.ph span code { font-size: 12px; }
+.p-graph .ph b { color: var(--graph); } .p-store .ph b { color: var(--store); } .p-work .ph b { color: var(--cmd); }
+.p-store { border-color: var(--store); box-shadow: inset 0 3px 0 var(--store); }
+.sgrp { padding-top: 8px; margin-top: 8px; border-top: 1px dashed var(--line); border-radius: 8px; }
+.sgrp:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.gl { font-style: normal; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 999px; margin-right: 4px; white-space: nowrap; }
+.gl.ref { color: var(--ref); background: var(--ref-bg); } .gl.graph { color: var(--graph); background: var(--graph-bg); } .gl.store { color: var(--store); background: var(--store-bg); }
+.dim > :not(.dimnote):not(.gcall) { opacity: .2; filter: grayscale(1); }
 .dimnote[hidden] { display: none; }
-.dimnote { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--sub); text-align: center; padding: 12px; }
+.dimnote { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--sub); text-align: center; padding: 12px; z-index: 2; }
 .hotp { animation: ring .9s ease-out 1; }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(127,127,127,0); } 30% { box-shadow: 0 0 0 6px rgba(127,127,127,.2); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(127,127,127,0); } 30% { box-shadow: 0 0 0 6px rgba(127,127,127,.25); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
+/* 화면 읽는 법: 칸마다 역할을 덮어 보여 준다 */
+.gcall { display: none; position: absolute; inset: 0; z-index: 4; border-radius: 12px; place-content: center; justify-items: center; text-align: center; padding: 14px; gap: 6px;
+  background: var(--paper); border: 2px solid var(--ink); font-size: 14px; line-height: 1.5; }
+.stage.guiding .gcall { display: grid; }
+.gcall b { font-size: 18px; }
+.gcall em { font-style: normal; font-size: 12px; font-weight: 700; padding: 0 9px; border-radius: 999px; background: var(--ink); color: var(--paper); }
+.gcall.store { border-color: var(--store); } .gcall.store b { color: var(--store); } .gcall.store em { background: var(--store); }
+.gcall.graph { border-color: var(--graph); } .gcall.graph b { color: var(--graph); } .gcall.graph em { background: var(--graph); }
+.gcall.work { border-color: var(--cmd); } .gcall.work b { color: var(--cmd); } .gcall.work em { background: var(--cmd); }
 
 /* terminal */
 .term { background: var(--term); color: var(--term-ink); border-radius: 12px; padding: 12px 14px; font-family: var(--mono);
-  font-size: 12px; line-height: 1.6; flex: 1 1 0; min-height: 260px; overflow-y: auto; }
-@media (max-width: 1000px) { .term { flex: none; height: 230px; } }
+  font-size: 12px; line-height: 1.6; flex: none; height: clamp(260px, calc(100vh - 312px), 540px); overflow-y: auto; }
+@media (max-width: 700px) { .term { flex: none; height: 230px; } }
 .term .ttl { color: var(--term-dim); font-family: var(--font); font-size: 12px; margin-bottom: 6px; }
 .term .e { opacity: .5; }
 .term .e.now { opacity: 1; }
@@ -112,7 +133,7 @@ code, .mono { font-family: var(--mono); }
 @keyframes blink { 50% { opacity: .2; } }
 
 /* commit graph: 선은 SVG, 커밋 상자와 이름표는 그 위의 HTML (이름표가 움직이는 것을 보여 주려고) */
-.gbox { position: relative; width: 100%; aspect-ratio: 520 / 300; }
+.gbox { position: relative; width: 100%; aspect-ratio: 520 / 250; }
 .gbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ge { fill: none; stroke: var(--graph); stroke-width: 2; }
 .ge.hl { stroke: var(--cmd); stroke-width: 4; }
@@ -121,7 +142,7 @@ code, .mono { font-family: var(--mono); }
 .ge.done { stroke: var(--store); stroke-width: 3; }
 .mk { fill: var(--graph); } .mk.hl { fill: var(--cmd); } .mk.dimmed { fill: var(--faint); } .mk.bad { fill: var(--bad); } .mk.done { fill: var(--store); }
 .gn { position: absolute; width: 0; height: 0; }
-.gnb { position: absolute; left: -45px; top: -21px; width: 90px; height: 42px; border: 1.5px solid var(--graph); background: var(--paper);
+.gnb { position: absolute; left: -42px; top: -21px; width: 84px; height: 42px; border: 1.5px solid var(--graph); background: var(--paper);
   border-radius: 9px; display: grid; place-content: center; text-align: center; line-height: 1.2; }
 .gnb b { font-family: var(--mono); font-size: 12.5px; color: var(--graph); }
 .gnb small { font-size: 10.5px; color: var(--sub); white-space: nowrap; }
@@ -145,25 +166,24 @@ code, .mono { font-family: var(--mono); }
 .gnote { position: absolute; transform: translate(-50%, -50%); font-size: 12px; font-weight: 700; color: var(--sub); white-space: nowrap; text-align: center; }
 .gnote.bad { color: var(--bad); } .gnote.good { color: var(--store); } .gnote.cmd { color: var(--cmd); }
 .gleg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--sub); margin-top: 4px; }
+.gleg.off { visibility: hidden; }
 .gleg i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid; vertical-align: -1px; margin-right: 4px; }
 .gleg .l-wait { background: var(--cmd-bg); border-color: var(--cmd); border-style: dashed; }
 .gleg .l-cur { background: var(--cmd); border-color: var(--cmd); }
 .gleg .l-done { background: var(--store-bg); border-color: var(--store); }
 .gleg .l-path { background: var(--graph-bg); border-color: var(--graph); border-width: 2.5px; }
 
-/* refs (이름표) */
-.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 13px; align-items: center; }
-.kv dt { font-family: var(--mono); font-size: 12px; color: var(--sub); }
-.kv dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 24px; }
-.val { font-family: var(--mono); font-size: 12.5px; font-weight: 700; padding: 1px 8px; border-radius: 7px; border: 1.5px solid var(--line); background: var(--paper); }
+/* 이름표 */
+.kv { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 0; }
+.kvi { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.kv dt { font-size: 12px; color: var(--sub); }
+.kv dt code { font-size: 12px; font-weight: 600; color: var(--ink); }
+.kv dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 22px; }
+.val { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 7px; border: 1.5px solid var(--line); background: var(--paper); white-space: nowrap; }
 .val.ref { border-color: var(--ref); color: var(--ref); background: var(--ref-bg); }
 .val.none { color: var(--faint); font-weight: 400; border-style: dashed; }
 .val.chg, td.chg, .irow.chg { animation: flash 1.2s ease-out 1; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 var(--cmd); } 25% { box-shadow: 0 0 0 3px var(--cmd); } 100% { box-shadow: 0 0 0 0 transparent; } }
-.calc { font-family: var(--mono); font-size: 12px; background: var(--store-bg); color: var(--store); border-radius: 8px;
-  padding: 5px 10px; margin-top: 8px; min-height: 30px; overflow-wrap: anywhere; line-height: 1.5; }
-.calc.empty { background: transparent; color: var(--faint); border: 1px dashed var(--line); font-family: var(--font); }
-.calc b { font-weight: 700; }
 
 /* work board (작업판) */
 .wrows { display: grid; gap: 6px; }
@@ -181,31 +201,32 @@ code, .mono { font-family: var(--mono); }
 .wsep { color: var(--faint); font-size: 13px; }
 .wempty { font-size: 12.5px; color: var(--faint); }
 .wnote { font-size: 12.5px; color: var(--sub); }
-.widle { font-size: 12.5px; color: var(--faint); text-align: center; padding: 28px 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.widle { font-size: 12.5px; color: var(--faint); text-align: center; padding: 14px 8px; border: 1px dashed var(--line); border-radius: 8px; }
 
-/* store band: commits 표 + 색인 */
-.band { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px 18px; }
-@media (max-width: 760px) { .band { grid-template-columns: minmax(0,1fr); } }
-.bh { font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
-.bh code { color: var(--store); font-size: 12px; }
+/* 저장소 안: 커밋 표 + 찾아보기(색인) */
+.bh { font-size: 12px; color: var(--sub); margin-bottom: 5px; line-height: 1.7; }
+.bh code { color: var(--ink); font-size: 11.5px; font-weight: 600; }
+.bh2 { font-size: 11.5px; color: var(--sub); margin: 4px 0 3px; }
+.bh2 code { color: var(--store); font-size: 11.5px; font-weight: 700; }
 .rwrap { overflow-x: auto; }
 .rtab { width: 100%; border-collapse: collapse; font-size: 12px; }
-.rtab th { text-align: left; font-weight: 700; font-size: 11.5px; color: var(--sub); padding: 2px 6px; border-bottom: 1.5px solid var(--store); white-space: nowrap; }
-.rtab td { padding: 3px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: baseline; }
+.rtab th { text-align: left; font-weight: 700; font-size: 11px; color: var(--sub); padding: 2px 5px; border-bottom: 1.5px solid var(--graph); white-space: nowrap; }
+.rtab td { padding: 2px 5px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: baseline; }
+.rtab td.kids { white-space: normal; }
 .rtab td code { font-size: 11.5px; font-weight: 700; }
 .rtab td.h code { color: var(--graph); }
 .rtab tr.focus td { background: var(--cmd-bg); }
 .rtab tr.focus td:first-child { box-shadow: inset 3px 0 0 var(--cmd); }
 .rtab .nil { color: var(--faint); font-weight: 400; }
-.rempty { font-size: 12.5px; color: var(--faint); padding: 6px 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.rempty { font-size: 12.5px; color: var(--faint); padding: 5px 8px; border: 1px dashed var(--line); border-radius: 8px; }
 .idx { display: grid; gap: 3px; }
-.irow { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 6px; align-items: baseline; font-family: var(--mono); font-size: 11.5px;
-  border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; }
+.irow { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 6px; align-items: baseline; font-family: var(--mono); font-size: 11.5px;
+  border: 1px solid var(--line); border-radius: 7px; padding: 1px 7px; }
 .irow b { color: var(--store); }
 .irow span { overflow-wrap: anywhere; }
 .irow.hit { border-color: var(--cmd); background: var(--cmd-bg); box-shadow: inset 3px 0 0 var(--cmd); }
 .irow.hit b { color: var(--cmd); }
-.icols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px 8px; }
+.icols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px 8px; }
 @media (max-width: 520px) { .icols { grid-template-columns: minmax(0,1fr); } }
 
 /* zoom (확대) */
@@ -254,6 +275,26 @@ code, .mono { font-family: var(--mono); }
 .shard code { font-size: 12px; }
 .zflow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 .zflow .wk { font-size: 12.5px; }
+/* 구조 장면 */
+.arch { display: grid; grid-template-columns: minmax(0, .8fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1.15fr); gap: 6px; align-items: stretch; }
+.abox { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 11px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.abox small { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+.abox b { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.abox span { font-size: 13px; }
+.abox code { font-size: 12px; background: var(--bg); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+.abox.in { border-style: dashed; }
+.abox.s { border-color: var(--store); background: var(--store-bg); } .abox.s small { color: var(--store); }
+.abox.c { border-color: var(--cmd); background: var(--cmd-bg); } .abox.c small { color: var(--cmd); }
+.aarr { align-self: center; text-align: center; color: var(--sub); font-weight: 700; }
+@media (max-width: 760px) { .arch { grid-template-columns: minmax(0, 1fr); } .aarr { transform: rotate(90deg); } }
+.zdl { margin: 0; display: grid; gap: 7px; }
+.zdl dt code { font-size: 12.5px; font-weight: 700; background: var(--bg); border-radius: 5px; padding: 1px 6px; }
+.zdl dd { margin: 2px 0 0; font-size: 13px; }
+.zcard.k-ref { border-color: var(--ref); } .zcard.k-ref h3 { color: var(--ref); }
+.zcard.k-graph { border-color: var(--graph); } .zcard.k-graph h3 { color: var(--graph); }
+.zcard.k-store { border-color: var(--store); } .zcard.k-store h3 { color: var(--store); }
+.ztab.txt th, .ztab.txt td { text-align: left; font-family: var(--font); font-size: 13px; white-space: normal; vertical-align: top; }
+.ztab.txt td code { font-size: 12px; }
 
 /* nav */
 .nav { position: sticky; bottom: 0; margin-top: 12px; background: var(--bg); border-top: 1px solid var(--line);
@@ -275,14 +316,14 @@ code, .mono { font-family: var(--mono); }
 <div class="wrap">
   <header>
     <h1>Mini Git 작동 원리</h1>
-    <p class="lead">[다음]을 누르면 명령이 하나씩 실행되고, 안쪽의 커밋 그래프 · 이름표 · 저장소 표 · 색인이 어떻게 바뀌는지 보입니다. 키보드 ← → 도 됩니다.</p>
+    <p class="lead">[다음]을 누르면 명령이 하나씩 실행됩니다. 가운데 <b>저장소</b>가 프로그램이 기억하는 전부이고, 오른쪽 그래프는 그것을 그린 그림입니다. 키보드 ← → 도 됩니다.</p>
   </header>
 
   <nav class="chapters" id="chapters" aria-label="장면"></nav>
   <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 
   <section class="narr" aria-live="polite">
-    <div class="meta"><span id="chname"></span><span id="chips"></span></div>
+    <div class="meta"><span id="chname"></span><span id="chips"></span><span class="files" id="files"></span></div>
     <h2 id="ntitle"></h2>
     <p id="ntext"></p>
   </section>
@@ -290,42 +331,42 @@ code, .mono { font-family: var(--mono); }
   <div class="stage" id="stage">
     <div class="zoom" id="zoom" hidden></div>
     <div class="col-term">
+      <div class="gcall"><em>내가 치는 곳</em><b>터미널</b><span>친 명령과<br>프로그램의 대답</span></div>
       <div class="term" id="term" aria-label="실행한 명령"></div>
     </div>
-    <div class="col">
-      <section class="panel p-graph" id="pgraph">
-        <div class="ph"><b>커밋 그래프</b><span id="gsub">화살표 = "내 부모는 저 커밋"</span></div>
-        <div class="gbox" id="gbox"></div>
-        <div class="gleg"><span><i class="l-wait"></i>대기 중</span><span><i class="l-cur"></i>지금 처리</span><span><i class="l-done"></i>처리 끝</span><span><i class="l-path"></i>찾은 경로</span></div>
-      </section>
-    </div>
-    <div class="col">
-      <section class="panel p-ref" id="pref">
-        <div class="ph"><b>이름표</b><span>브랜치 · HEAD · 사용자</span></div>
+    <section class="panel p-store" id="pstore">
+      <div class="gcall store"><em>진짜 데이터</em><b>저장소</b><span>프로그램이 기억하는 것은 이 칸에 있는 것이 전부입니다.<br>이름표 · 커밋 표 · 찾아보기</span></div>
+      <div class="dimnote" id="bandnote" hidden>설명용 장면입니다 (오른쪽 그래프는 실제 저장소와 다른 그림)</div>
+      <div class="ph"><b>저장소</b><span>프로그램이 기억하는 전부 · <code>Repository</code></span></div>
+      <div class="sgrp" id="g-ref">
+        <div class="bh"><i class="gl ref">이름표</i>지금 누가, 어느 브랜치에서 일하나</div>
         <dl class="kv" id="refs"></dl>
-        <div class="calc empty" id="calc">COMMIT 때 hash 만드는 계산이 여기 나옵니다</div>
+      </div>
+      <div class="sgrp" id="g-com">
+        <div class="bh"><i class="gl graph">커밋 표</i><code>commits</code> hash → 기록 한 장 · <code>children</code> hash → 자식들</div>
+        <div class="rwrap" id="ctab"></div>
+      </div>
+      <div class="sgrp" id="g-idx">
+        <div class="bh"><i class="gl store">찾아보기 (색인)</i>단어나 작성자로 바로 찾으려고 미리 적어 둔 표</div>
+        <div class="bh2"><code>keyword_index</code> 단어 → 커밋들</div>
+        <div class="idx icols" id="kwtab"></div>
+        <div class="bh2"><code>author_index</code> 작성자 → 커밋들</div>
+        <div class="idx icols" id="autab"></div>
+      </div>
+    </section>
+    <div class="col col-pic">
+      <section class="panel p-graph" id="pgraph">
+        <div class="gcall graph"><em>그림</em><b>커밋 그래프</b><span>저장소의 커밋 표를 점과 화살표로 그린 것입니다.<br>데이터가 따로 있는 것이 아닙니다.</span></div>
+        <div class="ph"><b>커밋 그래프</b><span id="gsub"></span></div>
+        <div class="gbox" id="gbox"></div>
+        <div class="gleg" id="gleg"><span><i class="l-wait"></i>대기 중</span><span><i class="l-cur"></i>지금 처리</span><span><i class="l-done"></i>처리 끝</span><span><i class="l-path"></i>찾은 경로</span></div>
       </section>
       <section class="panel p-work" id="pwork">
-        <div class="ph"><b>작업판</b><span id="wsub">알고리즘이 쓰는 큐와 표</span></div>
+        <div class="gcall work"><em>계산할 때만</em><b>작업판</b><span>hash 만들기, LOG, PATH처럼 계산하는 동안만 쓰는 메모입니다.<br>명령이 끝나면 버립니다.</span></div>
+        <div class="ph"><b>작업판</b><span id="wsub"></span></div>
         <div id="work"></div>
       </section>
     </div>
-    <section class="panel p-band" id="pband">
-      <div class="dimnote" id="bandnote" hidden>설명용 장면입니다 (위 그래프는 실제 저장소와 다른 그림)</div>
-      <div class="ph"><b>저장소 표 · 색인</b><span>Repository가 메모리에 들고 있는 딕셔너리들</span></div>
-      <div class="band">
-        <div>
-          <div class="bh"><code>commits</code> hash → 커밋 &nbsp;·&nbsp; <code>children</code> hash → 자식들</div>
-          <div class="rwrap" id="ctab"></div>
-          <div class="bh" style="margin-top:8px"><code>author_index</code> 작성자 → 커밋들</div>
-          <div class="idx" id="autab"></div>
-        </div>
-        <div>
-          <div class="bh"><code>keyword_index</code> 단어 → 커밋들 (메시지를 split + lower)</div>
-          <div class="idx" id="kwtab"></div>
-        </div>
-      </div>
-    </section>
   </div>
 </div>
 
@@ -342,7 +383,7 @@ code, .mono { font-family: var(--mono); }
 <script>
 (function () {
   "use strict";
-  const CH = ["시작", "1. 커밋 저장", "2. 브랜치", "3. LOG", "4. PATH", "5. ANCESTORS", "6. SEARCH", "7. 정렬", "8. 커지면?", "정리"];
+  const CH = ["0. 구조", "1. 커밋 저장", "2. 브랜치", "3. LOG", "4. PATH", "5. ANCESTORS", "6. SEARCH", "7. 정렬", "8. 커지면?", "정리"];
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -396,63 +437,78 @@ code, .mono { font-family: var(--mono); }
     if ("termOut" in o) { const e = cur.term[cur.term.length - 1]; e.o = o.termOut; e.more = !!o.more; }
     S.push(Object.assign(clone(cur), {
       ch: o.ch, title: o.title, text: o.text, chips: o.chips || [], marks: o.marks || {}, work: o.work || null, hot: o.hot || {},
-      calc: o.calc || null, zoom: o.zoom || null, alt: o.alt || null, dim: !!o.dim, gsub: o.gsub || null
+      zoom: o.zoom || null, alt: o.alt || null, dim: !!o.dim, gsub: o.gsub || null, guide: !!o.guide, files: o.files || FILES[o.ch]
     }));
   }
-  const hashCalc = (i, retry) => "카운터 " + (i + 1) + " → sha1(\"" + (i + 1) + "\") = " + SHA[i] + " → 앞 7자리 <b>" + HASHES[i] + "</b> → " + (retry || "처음 보는 값 ✓");
   const W = (title, rows, note) => ({ title: title, rows: rows, note: note || "" });
   const row = (label, items, empty) => ({ label: label, items: items, empty: empty || "비어 있음" });
+  // 장마다 일하는 파일 (설명 칸 오른쪽에 표시)
+  const FILES = { 0: [], 1: ["main", "repo"], 2: ["main", "repo"], 3: ["main", "repo", "graph"], 4: ["main", "repo", "graph"], 5: ["main", "repo", "graph"],
+    6: ["main", "repo", "index"], 7: ["main", "repo", "sorting"], 8: [], 9: [] };
+  const hashWork = (i) => W("COMMIT 작업판 · repository.py _new_hash()", [
+    row("새 커밋의 이름(hash) 만들기", [{ t: "번호 " + (i + 1), c: "" }, { t: "→", c: "arrow" }, { t: "SHA-1 → " + SHA[i].slice(0, 10) + "…", c: "" }, { t: "→", c: "arrow" }, { t: "앞 7자리 " + HASHES[i], c: "done" }]),
+    row("커밋 표에 같은 이름이 있나", [{ t: "없음 → 이 이름을 쓴다", c: "text" }])]);
   const chipsOf = (list, c, kp) => list.map((h) => ({ t: h, c: c, k: kp ? kp + h : null }));
 
-  // ===== 시작 =====
-  add({ ch: 0, chips: ["graph", "ref", "store"],
-    title: "명령 한 줄이 지나가는 길을 따라가 봅니다",
-    text: "Mini Git은 입력 한 줄을 <b>main.py</b>가 나누고 → <b>Repository</b>가 표에 저장하고 → 필요한 계산은 <b>graph · sorting · index</b>가 맡습니다. 화면의 <b>커밋 그래프</b>는 커밋들이 부모로 이어진 모양, <b>이름표</b>는 브랜치와 HEAD, <b>저장소 표 · 색인</b>은 Repository가 실제로 들고 있는 딕셔너리입니다. README의 따라 치기와 같은 명령을 한 줄씩 실행합니다." });
+  // ===== 0. 구조 (명령을 실행하기 전에 전체 모양부터) =====
+  add({ ch: 0, zoom: "arch", files: ["main", "repo", "graph", "sorting", "index"],
+    title: "먼저 구조: 프로그램은 세 부분입니다",
+    text: "명령 한 줄은 <b>main.py</b>가 알아듣고, <b>repository.py</b>가 기억하고, 계산이 필요하면 <b>graph · sorting · index</b>가 맡습니다. 뒤의 모든 장면이 이 길을 지나갑니다." });
+  add({ ch: 0, zoom: "store", files: ["repo"],
+    title: "저장소가 기억하는 것은 세 묶음입니다",
+    text: "프로그램이 기억하는 것은 <b>이름표, 커밋 표, 찾아보기</b>가 전부입니다. 화면 가운데 <b>저장소</b> 칸이 이 세 묶음을 그대로 보여 줍니다." });
+  add({ ch: 0, zoom: "plan", files: ["main", "repo", "graph", "sorting", "index"],
+    title: "명령 8개는 세 묶음입니다",
+    text: "<b>쌓는 명령</b>이 저장소를 채우고, <b>따라가는 명령</b>과 <b>찾는 명령</b>이 채워진 저장소에 질문합니다. 이 애니메이션도 그 순서로 갑니다." });
+  add({ ch: 0, guide: true,
+    title: "화면 읽는 법: 네 칸의 역할",
+    text: "왼쪽 <b>터미널</b>에 명령을 치면 가운데 <b>저장소</b>가 바뀝니다. 오른쪽 <b>커밋 그래프</b>는 저장소의 커밋 표를 그린 그림이고, <b>작업판</b>은 계산하는 동안만 쓰는 메모입니다. 장면마다 이 칸 위쪽에 <b>바뀌는 곳</b>과 <b>일하는 파일</b>이 표시됩니다." });
 
   // ===== 1. 커밋 저장 =====
   add({ ch: 1, termAdd: ['init "Alice"', "Initialized repository.\nCurrent branch: main\nCurrent user: Alice"], chips: ["ref"],
-    run: (r) => { r.on = true; r.user = "Alice"; }, hot: { panel: ["pref"] },
-    title: "INIT → main 브랜치, HEAD, 사용자가 생긴다",
-    text: "저장소가 만들어지면서 이름표 세 가지가 정해집니다. <code>branches[\"main\"]</code>은 아직 커밋이 없어서 <b>None</b>, <code>head</code>는 <b>\"main\"</b>(브랜치 이름), <code>user</code>는 <b>Alice</b>입니다. 커밋 표와 색인은 비어 있습니다." });
-  add({ ch: 1, termAdd: ['commit "Initial commit"', null], chips: ["store"], calc: hashCalc(0), hot: { panel: ["pref"] },
-    title: "COMMIT → ① 겹치지 않는 hash 만들기",
-    text: "커밋마다 이름(hash)이 필요합니다. 카운터를 1 올리고 → SHA-1에 넣어 → <b>앞 7자리</b>를 씁니다. 그 값이 <code>commits</code>에 이미 있으면 카운터를 올려 다시 만듭니다(있는지 확인은 딕셔너리라 O(1)). 실제로 커밋 10만 개를 만들면 7자리가 <b>17번</b> 겹치는데, 이 확인 덕분에 하나도 덮어쓰이지 않습니다." });
+    run: (r) => { r.on = true; r.user = "Alice"; }, hot: { panel: ["g-ref"] },
+    title: "INIT → 빈 저장소가 생긴다",
+    text: "저장소가 만들어지고 <b>이름표</b> 세 칸이 채워집니다. 사용자는 Alice, 지금 브랜치는 main이고, main은 아직 가리킬 커밋이 없습니다(None). 커밋 표와 찾아보기는 비어 있습니다." });
+  add({ ch: 1, termAdd: ['commit "Initial commit"', null], chips: ["work"], work: hashWork(0), hot: { panel: ["pwork"] },
+    title: "COMMIT → ① 새 커밋의 이름(hash)을 만든다",
+    text: "커밋마다 겹치지 않는 이름이 필요합니다. 번호를 1 올려 SHA-1 계산에 넣고 <b>앞 7자리</b>를 씁니다. 같은 이름이 커밋 표에 이미 있으면 번호를 올려 다시 만듭니다. 오른쪽 <b>작업판</b>에 그 계산이 보입니다." });
   add({ ch: 1, termOut: "[main 356a192] Initial commit", run: (r) => { doCommit(r, "Initial commit"); const k = r.kw; r._kw = k; r.kw = []; r._au = r.au; r.au = []; },
-    chips: ["graph", "ref", "store"], calc: hashCalc(0), marks: { n: { [C1]: "cur" } },
-    title: "② 저장소 표에 넣고 → ③ 이름표를 옮긴다",
-    text: "<code>commits[\"356a192\"]</code>에 커밋을 넣습니다. HEAD가 가리키던 main에 커밋이 없었으니 부모는 없습니다(<b>root 커밋</b>). 그리고 <code>branches[\"main\"]</code>을 새 커밋으로 바꿉니다. 그래프에서 <b>HEAD → main</b> 이름표가 붙은 상자가 방금 만든 커밋입니다." });
-  add({ ch: 1, run: (r) => { r.kw = r._kw; r.au = r._au; delete r._kw; delete r._au; }, chips: ["store"], hot: { kw: ["initial", "commit"], au: ["alice"] },
-    title: "④ 커밋하는 순간 색인도 같이 적는다",
-    text: "메시지 \"Initial commit\"을 공백으로 나누고 소문자로 바꾸면 <b>initial</b>, <b>commit</b>. 단어마다 이 커밋의 hash를 목록에 붙입니다. 작성자 <b>alice</b>도 따로 적습니다. 검색할 때 계산하지 않고 <b>커밋할 때 미리</b> 적어 두는 것이 역색인입니다." });
-  add({ ch: 1, zoom: "commit", chips: ["store"],
-    title: "확대: Repository.commit() 한 번이 바꾸는 곳",
-    text: "방금 본 일이 코드로는 이 순서입니다. 커밋 한 번이 <b>표 세 개와 색인 두 개</b>를 함께 바꾸기 때문에, \"커밋은 있는데 검색이 안 되는\" 어긋난 상태가 생기지 않습니다." });
+    chips: ["store", "ref", "graph"], work: hashWork(0), marks: { n: { [C1]: "cur" } }, hot: { panel: ["g-com"] },
+    title: "② 커밋 표에 한 줄 넣고 → ③ 이름표를 옮긴다",
+    text: "커밋 표에 <b>356a192</b> 줄이 생겼습니다. 첫 커밋이라 부모는 없습니다. 그리고 이름표의 <b>main</b>이 이 커밋을 가리키게 바뀝니다. 오른쪽 그림에는 같은 내용이 상자 하나와 이름표로 나타납니다." });
+  add({ ch: 1, run: (r) => { r.kw = r._kw; r.au = r._au; delete r._kw; delete r._au; }, chips: ["store"], hot: { kw: ["initial", "commit"], au: ["alice"], panel: ["g-idx"] },
+    files: ["repo", "index"],
+    title: "④ 찾아보기에도 바로 적는다",
+    text: "메시지 \"Initial commit\"을 공백으로 나누고 소문자로 바꾼 <b>initial</b>, <b>commit</b> 줄에 이 커밋의 hash를 적습니다. 작성자 <b>alice</b> 줄에도 적습니다. 나중에 검색할 때는 이 줄만 꺼내면 됩니다(역색인)." });
+  add({ ch: 1, zoom: "commit", chips: ["store", "ref"], files: ["repo", "index"],
+    title: "확대: COMMIT 한 번이 저장소에서 바꾸는 곳",
+    text: "방금 본 네 가지가 코드로는 이 순서입니다. 한 함수가 커밋 표, 이름표, 찾아보기를 함께 바꾸므로 셋이 서로 어긋나지 않습니다." });
 
   // ===== 2. 브랜치 =====
-  add({ ch: 2, termAdd: ["branch feature", "Created branch: feature"], run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, chips: ["ref"],
+  add({ ch: 2, termAdd: ["branch feature", "Created branch: feature"], run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, chips: ["ref", "graph"],
     title: "BRANCH → 이름표가 한 줄 늘어난다 (커밋은 그대로)",
-    text: "<code>branches[\"feature\"] = 356a192</code> 한 줄이 생겼습니다. 새 브랜치는 <b>지금 HEAD가 있는 커밋</b>을 가리킵니다. 커밋 표는 바뀌지 않았습니다. 브랜치는 커밋을 복사한 것이 아니라 <b>커밋을 가리키는 이름표</b>입니다." });
-  add({ ch: 2, termAdd: ["switch feature", "Switched to branch: feature"], run: (r) => { r.head = "feature"; }, chips: ["ref"],
-    title: "SWITCH → HEAD만 옮겨 간다",
-    text: "<code>head = \"feature\"</code>. HEAD는 커밋 hash가 아니라 <b>브랜치 이름</b>을 담습니다. 그래서 다음 COMMIT은 <code>branches[head]</code>, 즉 feature 이름표만 움직입니다. 커밋도, main도 그대로입니다." });
+    text: "이름표에 <b>feature → 356a192</b>가 생겼습니다. 새 브랜치는 지금 있는 커밋을 똑같이 가리킵니다. 커밋 표는 한 글자도 바뀌지 않았습니다. 브랜치는 커밋의 복사본이 아니라 <b>커밋을 가리키는 이름표</b>입니다." });
+  add({ ch: 2, termAdd: ["switch feature", "Switched to branch: feature"], run: (r) => { r.head = "feature"; }, chips: ["ref", "graph"],
+    title: "SWITCH → head 한 칸만 바뀐다",
+    text: "이름표의 <b>head</b>가 \"main\"에서 \"feature\"로 바뀌었습니다. head는 커밋이 아니라 <b>브랜치 이름</b>을 담습니다. 그래서 다음 COMMIT은 feature만 앞으로 움직입니다." });
   add({ ch: 2, termAdd: ['commit "Add login feature"', "[feature da4b923] Add login feature"], run: (r) => { doCommit(r, "Add login feature"); },
-    chips: ["graph", "ref", "store"], calc: hashCalc(1), marks: { n: { [C2]: "cur" }, e: { [C2 + ">" + C1]: "hl" } },
-    title: "COMMIT → 부모는 HEAD가 가리키던 커밋, feature만 한 칸 전진",
-    text: "새 커밋 da4b923의 <b>parents = [356a192]</b>. 부모 쪽 표 <code>children[\"356a192\"]</code>에도 da4b923을 적어 둡니다(나중에 LOG와 PATH가 자식 방향으로 갈 때 씁니다). <b>feature</b> 이름표만 새 커밋으로 옮겨 가고 main은 356a192에 남습니다." });
-  add({ ch: 2, termAdd: ["switch main", "Switched to branch: main"], run: (r) => { r.head = "main"; }, chips: ["ref"],
-    title: "SWITCH main → HEAD가 main으로 돌아온다",
-    text: "<code>head = \"main\"</code>. main은 아직 356a192를 가리키고 있으니, 다음 커밋의 부모는 da4b923이 아니라 <b>356a192</b>가 됩니다." });
+    chips: ["store", "ref", "graph"], work: hashWork(1), files: ["main", "repo", "index"], marks: { n: { [C2]: "cur" }, e: { [C2 + ">" + C1]: "hl" } },
+    title: "COMMIT → 부모는 방금 서 있던 커밋, feature만 한 칸 전진",
+    text: "새 커밋 <b>da4b923</b>의 parents 칸에 <b>356a192</b>가 적혔습니다. 반대로 356a192 줄의 children 칸에도 da4b923이 적혔습니다(자식 쪽으로 갈 때 씁니다). 이름표는 <b>feature</b>만 새 커밋으로 옮겨 가고 main은 그대로입니다." });
+  add({ ch: 2, termAdd: ["switch main", "Switched to branch: main"], run: (r) => { r.head = "main"; }, chips: ["ref", "graph"],
+    title: "SWITCH main → head가 main으로 돌아온다",
+    text: "head가 다시 \"main\"입니다. main은 아직 356a192를 가리키므로, 다음 커밋의 부모는 da4b923이 아니라 <b>356a192</b>가 됩니다." });
   add({ ch: 2, termAdd: ['commit "Add payment feature"', "[main 77de68d] Add payment feature"], run: (r) => { doCommit(r, "Add payment feature"); },
-    chips: ["graph", "ref", "store"], calc: hashCalc(2), marks: { n: { [C3]: "cur" }, e: { [C3 + ">" + C1]: "hl" } },
+    chips: ["store", "ref", "graph"], work: hashWork(2), files: ["main", "repo", "index"], marks: { n: { [C3]: "cur" }, e: { [C3 + ">" + C1]: "hl" } },
     title: "COMMIT → 같은 부모에서 가지가 갈라졌다",
-    text: "77de68d의 부모도 356a192입니다. <code>children[\"356a192\"] = [da4b923, 77de68d]</code>, 자식이 둘이 됐습니다. 색인에서는 <b>add</b>와 <b>feature</b> 줄 끝에 hash가 하나씩 더 붙었습니다." });
+    text: "<b>77de68d</b>의 부모도 356a192입니다. 356a192 줄의 children 칸이 [da4b923, 77de68d] 두 개가 됐고, 그림에서는 가지가 둘로 갈라집니다. 찾아보기의 <b>add</b>, <b>feature</b> 줄에는 hash가 하나씩 더 붙었습니다." });
   add({ ch: 2, termAdd: ['init "Bob"', "Repository already initialized.\nCurrent user: Bob"], run: (r) => { r.user = "Bob"; }, chips: ["ref"],
     title: "INIT을 다시 → 기록은 그대로, 사용자만 Bob으로",
-    text: "이미 저장소가 있으면 INIT은 <code>user</code>만 바꿉니다. 커밋과 브랜치는 그대로입니다. 작성자 검색과 정렬을 보려고 이렇게 만들었습니다." });
+    text: "이미 저장소가 있으면 INIT은 이름표의 <b>user</b>만 바꿉니다. 커밋과 브랜치는 그대로입니다. 작성자가 다른 커밋을 만들려고 넣은 동작입니다." });
   add({ ch: 2, termAdd: ['commit "Fix login bug"', "[main 1b64538] Fix login bug"], run: (r) => { doCommit(r, "Fix login bug"); },
-    chips: ["graph", "ref", "store"], calc: hashCalc(3), marks: { n: { [C4]: "cur" }, e: { [C4 + ">" + C3]: "hl" } }, hot: { au: ["bob"] },
+    chips: ["store", "ref", "graph"], work: hashWork(3), files: ["main", "repo", "index"], marks: { n: { [C4]: "cur" }, e: { [C4 + ">" + C3]: "hl" } }, hot: { au: ["bob"] },
     title: "COMMIT → Bob의 커밋, main이 한 칸 더 자랐다",
-    text: "1b64538의 부모는 77de68d, 작성자는 Bob. 색인에 <b>fix</b>, <b>bug</b>가 새로 생기고 <b>login</b> 줄은 [da4b923, 1b64538] 두 개가 됐습니다. <code>author_index</code>에 <b>bob</b>도 생겼습니다. 이제 이 커밋 4개로 LOG · PATH · ANCESTORS · SEARCH를 실행합니다." });
+    text: "<b>1b64538</b>의 부모는 77de68d, 작성자는 Bob입니다. 찾아보기에 <b>fix</b>, <b>bug</b>, <b>bob</b> 줄이 생기고 <b>login</b> 줄은 두 개가 됐습니다. 이제 이 커밋 4개에 LOG, PATH, ANCESTORS, SEARCH로 질문합니다." });
 
   // ===== 3. LOG (위상 정렬) =====
   (function () {
@@ -635,21 +691,16 @@ code, .mono { font-family: var(--mono); }
     text: "커밋 10만 개에 메모리 약 67 MB이니, 1,000만 개면 한 프로세스가 약 6.7 GB를 들고 있어야 합니다. 그때는 색인을 여러 조각으로 나눕니다. <b>커밋을 만든 순서대로 구간을 자르면</b> 조각마다 양이 같고(25%씩), 새 커밋은 마지막 조각만 건드리며, 옛 조각은 바뀌지 않습니다. 검색은 조각마다 묻고 <b>조각 순서대로 이어 붙이면</b> 만든 순서가 그대로 유지됩니다." });
 
   // ===== 정리 =====
-  add({ ch: 9, chips: ["graph", "ref", "store", "work"],
+  add({ ch: 9, zoom: "sum", files: ["main", "repo", "graph", "sorting", "index"],
     title: "정리: 명령마다 거치는 길",
-    text: '<span class="sum"><span><b>COMMIT</b>: hash 만들기 → 표에 저장 → 브랜치 이름표 이동 → 색인 갱신</span>' +
-      "<span><b>LOG</b>: 진입 차수 0인 커밋부터 큐에서 꺼내 출력</span>" +
-      "<span><b>PATH</b>: 도착점에서 BFS로 거리 → 가장 작은 hash로 걷기</span>" +
-      "<span><b>ANCESTORS</b>: 같은 BFS를 부모 방향으로만</span>" +
-      "<span><b>SEARCH</b>: 색인에서 한 줄 꺼내기 (여러 단어면 교집합)</span>" +
-      "<span><b>LOG --sort-by</b>: 병합 정렬 (같은 값은 만든 순서 유지)</span></span>" +
+    text: "쌓는 명령은 저장소에 적고, 묻는 명령은 저장소를 읽어 계산합니다. " +
       '<a href="https://github.com/codewhite7777/codyssey_B5-2#따라-치며-검증하기">레포 README에서 한 줄씩 쳐 보며 확인하기</a>' });
 
   // ---------- 그리기 ----------
   let idx = 0, shown = null;
   const LAYOUT = {
-    fork: { [C1]: [84, 172], [C2]: [262, 92], [C3]: [262, 244], [C4]: [434, 244] },
-    chain: { [C1]: [66, 160], [C2]: [194, 160], [C3]: [322, 160], [C4]: [450, 160] }
+    fork: { [C1]: [84, 158], [C2]: [262, 84], [C3]: [262, 226], [C4]: [434, 226] },
+    chain: { [C1]: [60, 160], [C2]: [193, 160], [C3]: [327, 160], [C4]: [460, 160] }
   };
 
   function renderChapters(s) {
@@ -657,8 +708,11 @@ code, .mono { font-family: var(--mono); }
   }
   function renderNarr(s) {
     $("chname").textContent = CH[s.ch];
-    const names = { graph: "커밋 그래프", ref: "이름표", store: "저장소 표 · 색인", work: "작업판", demo: "설명용 장면" };
-    $("chips").innerHTML = s.chips.map((c) => '<span class="chip ' + c + '">' + names[c] + "</span>").join(" ");
+    const names = { graph: "커밋 그래프", ref: "저장소 · 이름표", store: "저장소 · 커밋 표와 찾아보기", work: "작업판", demo: "설명용 장면" };
+    $("chips").innerHTML = s.chips.length ? '<span class="ml">바뀌는 곳</span>' + s.chips.map((c) => '<span class="chip ' + c + '">' + names[c] + "</span>").join(" ") : "";
+    const F = [["main", "main.py"], ["repo", "repository.py"], ["graph", "graph.py"], ["sorting", "sorting.py"], ["index", "index.py"]];
+    $("files").innerHTML = s.files.length ? '<span class="ml">일하는 파일</span>' + F.map((f, i) => (i === 1 || i === 2 ? '<span class="fa">→</span>' : "") +
+      '<span class="fl' + (s.files.indexOf(f[0]) >= 0 ? " on" : "") + '">' + f[1] + "</span>").join("") : "";
     $("ntitle").textContent = s.title;
     $("ntext").innerHTML = s.text;
     $("count").textContent = (idx + 1) + " / " + S.length;
@@ -667,7 +721,7 @@ code, .mono { font-family: var(--mono); }
   }
   function renderTerm(s) {
     const last = s.term.length - 1;
-    let h = '<div class="ttl">mini-git 터미널</div>';
+    let h = '<div class="ttl">터미널 · 내가 친 명령과 프로그램의 대답</div>';
     s.term.forEach((e, i) => {
       if (e.sep) { h += '<div class="sep">— ' + esc(e.sep) + " —</div>"; return; }
       const now = i === last && s.ch !== 9 && s.ch !== 8;
@@ -706,7 +760,7 @@ code, .mono { font-family: var(--mono); }
     let html = svg;
     g.nodes.forEach((n) => {
       const small = n.l1.length <= 2;
-      html += '<div class="gn ' + (n.cls || "") + (small ? " small" : "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 320 * 100) + '%" data-k="n-' + n.id + '">' +
+      html += '<div class="gn ' + (n.cls || "") + (small ? " small" : "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%" data-k="n-' + n.id + '">' +
         '<div class="gnb"><b>' + esc(n.l1) + "</b>" + (n.l2 ? "<small>" + esc(n.l2) + "</small>" : "") + "</div>";
       if (n.tags && n.tags.length) {
         html += '<div class="gtags">' + n.tags.map((t) => '<span class="gtrow">' + (t === head ? '<span class="gt head" data-k="t-HEAD">HEAD →</span>' : "") +
@@ -715,34 +769,35 @@ code, .mono { font-family: var(--mono); }
       if (n.badge) html += '<div class="gbadge">' + esc(n.badge) + "</div>";
       html += "</div>";
     });
-    (g.notes || []).forEach((n) => { html += '<div class="gnote ' + (n.cls || "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 320 * 100) + '%">' + esc(n.text) + "</div>"; });
+    (g.notes || []).forEach((n) => { html += '<div class="gnote ' + (n.cls || "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%">' + esc(n.text) + "</div>"; });
     $("gbox").innerHTML = html;
-    $("gsub").textContent = s.gsub || '화살표 = "내 부모는 저 커밋"';
+    $("gsub").textContent = s.gsub || '커밋 표를 그린 그림 · 화살표 = "내 부모는 저 커밋"';
+    $("gleg").classList.toggle("off", s.ch < 3 || s.ch > 7);
   }
 
   function renderRefs(s, p) {
     const r = s.repo, pr = p ? p.repo : null;
     const chg = (now, before) => (p && JSON.stringify(now) !== JSON.stringify(before) ? " chg" : "");
-    let h = "";
-    if (!r.on) { h = '<dt>user</dt><dd><span class="val none">없음</span></dd><dt>head</dt><dd><span class="val none">없음</span></dd><dt>branches</dt><dd><span class="val none">없음</span></dd>'; }
+    const item = (k, gloss, v) => '<div class="kvi"><dt><code>' + k + "</code> " + gloss + "</dt><dd>" + v + "</dd></div>";
+    const none = '<span class="val none">없음</span>';
+    let h;
+    if (!r.on) h = item("user", "지금 사용자", none) + item("head", "지금 브랜치", none) + item("branches", "브랜치 → 끝 커밋", none);
     else {
-      h += '<dt>user</dt><dd><span class="val' + chg(r.user, pr && pr.user) + '">"' + esc(r.user) + '"</span></dd>';
-      h += '<dt>head</dt><dd><span class="val ref' + chg(r.head, pr && pr.on ? pr.head : null) + '">"' + esc(r.head) + '"</span></dd>';
-      h += "<dt>branches</dt><dd>" + r.branches.map((b) => {
-        const before = pr && pr.on ? (pr.branches.find((x) => x[0] === b[0]) || [null, "-"])[1] : "-";
-        return '<span class="val' + (b[1] ? "" : " none") + chg(b[1], before) + '">' + esc(b[0]) + " → " + (b[1] || "None") + "</span>";
-      }).join("") + "</dd>";
+      h = item("user", "지금 사용자", '<span class="val' + chg(r.user, pr && pr.user) + '">"' + esc(r.user) + '"</span>') +
+        item("head", "지금 브랜치", '<span class="val ref' + chg(r.head, pr && pr.on ? pr.head : null) + '">"' + esc(r.head) + '"</span>') +
+        item("branches", "브랜치 → 끝 커밋", r.branches.map((b) => {
+          const before = pr && pr.on ? (pr.branches.find((x) => x[0] === b[0]) || [null, "-"])[1] : "-";
+          return '<span class="val' + (b[1] ? "" : " none") + chg(b[1], before) + '">' + esc(b[0]) + " → " + (b[1] || "None") + "</span>";
+        }).join(""));
     }
     $("refs").innerHTML = h;
-    const c = $("calc");
-    if (s.calc) { c.className = "calc"; c.innerHTML = s.calc; } else { c.className = "calc empty"; c.textContent = "COMMIT 때 hash 만드는 계산이 여기 나옵니다"; }
   }
 
   function renderWork(s) {
     const w = s.work, el = $("work");
     if (!w) {
-      el.innerHTML = '<div class="widle">LOG · PATH · ANCESTORS · SEARCH · 정렬 때<br>계산 과정(큐, 거리 표, 비교 기록)이 여기 나옵니다</div>';
-      $("wsub").textContent = "알고리즘이 쓰는 큐와 표";
+      el.innerHTML = '<div class="widle">이번 명령은 계산할 것이 없습니다.<br>hash 만들기 · LOG · PATH · ANCESTORS · SEARCH · 정렬 때 과정이 여기 나옵니다</div>';
+      $("wsub").textContent = "계산하는 동안만 쓰는 메모";
       return;
     }
     $("wsub").textContent = w.title;
@@ -754,18 +809,18 @@ code, .mono { font-family: var(--mono); }
 
   function renderBand(s, p) {
     const r = s.repo, pr = p ? p.repo : null, hot = s.hot;
-    $("pband").classList.toggle("dim", s.dim); $("bandnote").hidden = !s.dim; $("pref").classList.toggle("dim", s.dim);
+    $("pstore").classList.toggle("dim", s.dim); $("bandnote").hidden = !s.dim;
     if (!r.commits.length) $("ctab").innerHTML = '<div class="rempty">아직 커밋이 없습니다</div>';
     else {
       const had = (h) => pr && pr.commits.some((c) => c.hash === h);
-      let h = '<table class="rtab"><thead><tr><th>hash (키)</th><th>message</th><th>author</th><th>parents</th><th>children[hash]</th></tr></thead><tbody>';
+      let h = '<table class="rtab"><thead><tr><th>hash (키)</th><th>message</th><th>author</th><th>parents 부모</th><th>children 자식</th></tr></thead><tbody>';
       r.commits.forEach((c) => {
         const isNew = p && !had(c.hash), kids = r.children[c.hash], kidsBefore = pr && pr.children[c.hash];
         const kchg = p && !isNew && JSON.stringify(kids) !== JSON.stringify(kidsBefore);
         h += '<tr data-k="row-' + c.hash + '" class="' + (hot.rows && hot.rows.indexOf(c.hash) >= 0 ? "focus" : "") + '">' +
           '<td class="h' + (isNew ? " chg" : "") + '"><code>' + c.hash + "</code></td><td>" + esc(c.msg) + "</td><td>" + esc(c.author) + "</td>" +
           "<td><code" + (c.parents.length ? "" : ' class="nil"') + ">" + (c.parents.length ? "[" + c.parents.join(", ") + "]" : "[ ]") + "</code></td>" +
-          '<td class="' + (kchg ? "chg" : "") + '"><code' + (kids.length ? "" : ' class="nil"') + ">" + (kids.length ? "[" + kids.join(", ") + "]" : "[ ]") + "</code></td></tr>";
+          '<td class="kids' + (kchg ? " chg" : "") + '"><code' + (kids.length ? "" : ' class="nil"') + ">" + (kids.length ? "[" + kids.join(", ") + "]" : "[ ]") + "</code></td></tr>";
       });
       $("ctab").innerHTML = h + "</tbody></table>";
     }
@@ -784,6 +839,35 @@ code, .mono { font-family: var(--mono); }
 
   // ---------- 확대 그림 ----------
   const ZOOM = {
+    sum: () => '<div class="zh">정리 · 명령마다 거치는 길</div><div class="rwrap"><table class="ztab txt"><thead><tr><th>명령</th><th>거치는 길</th><th>일하는 파일</th></tr></thead><tbody>' +
+      "<tr><td><code>COMMIT</code></td><td>hash 만들기 → 커밋 표에 저장 → 이름표 이동 → 찾아보기에 적기</td><td>repository.py, index.py</td></tr>" +
+      "<tr><td><code>LOG</code></td><td>아직 안 나온 부모가 0인 커밋부터 큐에서 꺼내 출력 (위상 정렬)</td><td>graph.py</td></tr>" +
+      "<tr><td><code>PATH</code></td><td>도착점에서 가까운 순서로 거리를 적고(BFS) → 출발점에서 가장 작은 hash 쪽으로 걷기</td><td>graph.py</td></tr>" +
+      "<tr><td><code>ANCESTORS</code></td><td>같은 BFS를 부모 방향으로만</td><td>graph.py</td></tr>" +
+      "<tr><td><code>SEARCH</code></td><td>찾아보기에서 한 줄 꺼내기 (여러 단어면 겹치는 커밋만)</td><td>index.py</td></tr>" +
+      "<tr><td><code>LOG --sort-by</code></td><td>병합 정렬 (값이 같으면 만든 순서 유지)</td><td>sorting.py</td></tr>" +
+      "</tbody></table></div><p>저장소를 바꾸는 것은 INIT, COMMIT, BRANCH, SWITCH뿐이고, 위 표의 나머지는 읽기만 합니다.</p>",
+    arch: () => '<div class="zh">구조 · 명령 한 줄이 지나가는 길</div><div class="arch">' +
+      '<div class="abox in"><small>입력 한 줄</small><code>commit "Add login"</code><span>터미널에 친 글자</span></div><span class="aarr">→</span>' +
+      '<div class="abox"><small>알아듣는 곳</small><b>main.py</b><span>한 줄을 명령과 인자로 나누고, 맡을 곳을 고르고, 결과를 글자로 보여 줍니다.</span></div><span class="aarr">→</span>' +
+      '<div class="abox s"><small>기억하는 곳</small><b>repository.py</b><span>커밋, 브랜치, HEAD, 찾아보기를 들고 있습니다. 화면 가운데 <b style="font-family:inherit">저장소</b> 칸이 이것입니다.</span></div><span class="aarr">→</span>' +
+      '<div class="abox c"><small>계산하는 곳</small><b>graph.py · sorting.py · index.py</b><span>순서 정하기와 길 찾기, 정렬, 단어로 찾기. 받은 값만 계산하고 저장소가 어떻게 생겼는지는 모릅니다.</span></div></div>' +
+      "<p><b>쌓는 명령</b>(INIT, COMMIT, BRANCH, SWITCH)은 기억하는 곳에 적고 끝납니다. <b>묻는 명령</b>(LOG, PATH, ANCESTORS, SEARCH)은 기억하는 곳의 데이터를 계산하는 곳에 넘겨 답을 받습니다.</p>" +
+      '<p class="zs">설명 칸 오른쪽의 <b>일하는 파일</b>에 지금 장면에서 움직이는 파일이 진하게 표시됩니다.</p>',
+    store: () => '<div class="zh">구조 · 저장소(Repository) 안에 있는 것</div><div class="zcols3" style="margin-top:0">' +
+      '<div class="zcard k-ref"><h3>이름표</h3><dl class="zdl"><div><dt><code>user</code></dt><dd>지금 사용자. 새 커밋의 작성자가 됩니다.</dd></div>' +
+      "<div><dt><code>head</code></dt><dd>지금 서 있는 브랜치의 <b>이름</b>.</dd></div>" +
+      "<div><dt><code>branches</code></dt><dd>브랜치 이름 → 그 브랜치의 맨 끝 커밋.</dd></div></dl></div>" +
+      '<div class="zcard k-graph"><h3>커밋 표</h3><dl class="zdl"><div><dt><code>commits</code></dt><dd>hash → 기록 한 장(메시지, 작성자, 시각, 부모). <b>커밋의 내용은 여기에만</b> 있습니다.</dd></div>' +
+      "<div><dt><code>children</code></dt><dd>hash → 자식 커밋들. 부모의 반대 방향으로 갈 때 씁니다.</dd></div></dl></div>" +
+      '<div class="zcard k-store"><h3>찾아보기 (색인)</h3><dl class="zdl"><div><dt><code>keyword_index</code></dt><dd>단어 → 그 단어가 든 커밋들.</dd></div>' +
+      "<div><dt><code>author_index</code></dt><dd>작성자 → 그 사람이 쓴 커밋들.</dd></div></dl></div></div>" +
+      "<p>이름표와 찾아보기에는 커밋의 내용이 없고 <b>7글자 hash만</b> 적혀 있습니다. 내용이 필요하면 그 hash로 커밋 표에서 꺼냅니다. 한 번 넣은 커밋은 지우거나 고치지 않고, 계속 추가만 합니다.</p>",
+    plan: () => '<div class="zh">구조 · 명령 8개와 이 애니메이션의 순서</div><div class="rwrap"><table class="ztab txt"><thead><tr><th>묶음</th><th>명령</th><th>하는 일</th><th>일하는 파일</th><th>장</th></tr></thead><tbody>' +
+      "<tr><td><b>쌓기</b></td><td><code>INIT</code> <code>COMMIT</code> <code>BRANCH</code> <code>SWITCH</code></td><td>저장소에 적습니다. 저장소를 바꾸는 명령은 이 넷뿐입니다.</td><td>repository.py</td><td>1, 2</td></tr>" +
+      "<tr><td><b>따라가기</b></td><td><code>LOG</code> <code>PATH</code> <code>ANCESTORS</code></td><td>커밋 표의 부모와 자식을 따라가며 순서, 가장 짧은 길, 조상을 구합니다.</td><td>graph.py</td><td>3, 4, 5</td></tr>" +
+      "<tr><td><b>찾기 · 줄 세우기</b></td><td><code>SEARCH</code> <code>LOG --sort-by</code></td><td>찾아보기에서 한 줄을 꺼내거나, 커밋을 기준대로 줄 세웁니다.</td><td>index.py, sorting.py</td><td>6, 7</td></tr>" +
+      "</tbody></table></div><p>따라가기와 찾기는 저장소를 <b>읽기만</b> 합니다. 그래서 3장부터는 가운데 저장소가 바뀌지 않고, 오른쪽 그래프와 작업판이 움직입니다.</p>",
     commit: () => '<div class="zh">확대 · minigit/repository.py · Repository.commit()</div><ol>' +
       '<li><span class="num">1</span><code>hash=self._new_hash()</code><span class="cm">카운터 → SHA-1 → 앞 7자리. <code>commits</code>에 이미 있으면 카운터를 올려 다시 (세션 안에서 중복 0)</span></li>' +
       '<li><span class="num">2</span><code>self.commits[new.hash] = new</code><span class="cm">저장소 표에 한 줄. 나중에 hash만 알면 O(1)로 꺼낸다</span></li>' +
@@ -850,7 +934,7 @@ code, .mono { font-family: var(--mono); }
   function renderZoom(s) {
     const zb = $("zoom");
     if (!s.zoom) { zb.hidden = true; zb.innerHTML = ""; return; }
-    const gp = $("pgraph");
+    const gp = $("pstore");
     zb.style.left = gp.offsetLeft + "px"; zb.style.top = gp.offsetTop + "px";
     zb.hidden = false; zb.innerHTML = ZOOM[s.zoom](); zb.scrollTop = 0;
   }
@@ -869,7 +953,8 @@ code, .mono { font-family: var(--mono); }
 
   function paint(s, p) {
     renderChapters(s); renderNarr(s); renderTerm(s); renderGraph(s); renderRefs(s, p); renderWork(s); renderBand(s, p);
-    $("pgraph").classList.remove("hotp"); $("pref").classList.remove("hotp");
+    $("stage").classList.toggle("guiding", s.guide);
+    ["pgraph", "pwork", "g-ref", "g-com", "g-idx"].forEach((id) => $(id).classList.remove("hotp"));
     (s.hot.panel || []).forEach((id) => { void $(id).offsetWidth; $(id).classList.add("hotp"); });
   }
   function render(i) {
@@ -890,7 +975,7 @@ code, .mono { font-family: var(--mono); }
   }
   // 화면 고정: 모든 단계를 미리 한 번씩 그려 보고, 설명 칸과 패널마다 가장 큰 높이로 맞춘다 → [다음]을 눌러도 무대가 흔들리지 않는다
   function lockLayout() {
-    const els = [document.querySelector(".narr"), $("pref"), $("pwork"), $("pband")];
+    const els = [document.querySelector(".narr"), $("pstore"), $("pwork")];
     els.forEach((e) => { e.style.minHeight = ""; });
     const max = els.map(() => 0), keep = idx;
     S.forEach((s, i) => { idx = i; paint(s, null); els.forEach((e, k) => { max[k] = Math.max(max[k], e.offsetHeight); }); });
