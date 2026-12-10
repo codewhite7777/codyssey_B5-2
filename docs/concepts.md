@@ -2,7 +2,7 @@
 
 과제 목표 5가지를 **이 프로젝트의 실제 커밋 4개와 실제 코드**로 설명합니다. 순서는 **왜 필요한가 → 무엇인가 → 어떻게 동작하나**입니다. 어려운 말은 처음 나올 때 풀어서 씁니다.
 
-[← README](../README.md) · [평가 항목 정리](evaluation.md) · ▶ [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html)
+[← README](../README.md) · [평가 항목 정리](evaluation.md) · ▶ [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) · ▶ [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)
 
 | 순서 | 개념 | 답하는 질문 |
 |---|---|---|
@@ -24,7 +24,7 @@
 > | `77de68d` | Add payment feature | Alice | `356a192` | |
 > | `1b64538` | Fix login bug | Bob | `77de68d` | main (HEAD) |
 
-> **그림 읽는 법**: 모든 그림과 애니메이션에서 색의 뜻이 같습니다. **파랑 = 커밋, 초록 = 브랜치, 주황 = HEAD, 보라 = 지금 보는 곳 · 강조, 빨강 = 문제.** 화살표는 항상 **자식 → 부모**("내 부모는 저 커밋")입니다.
+> **그림 읽는 법**: 모든 그림과 애니메이션에서 색의 뜻이 같습니다. **파랑 = 커밋, 초록 = 브랜치, 주황 = HEAD, 보라 = 지금 보는 곳 · 강조, 빨강 = 문제.** 화살표는 항상 **자식 → 부모**("내 부모는 저 커밋")입니다. [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서는 여기에 **보라 = 읽은 칸, 청록 = 쓴 칸**이 더해집니다.
 
 > **빅오(O) 표기 한 줄 정리**
 > - **O(1)**: 커밋 수와 상관없이 거의 같은 시간 (hash로 커밋 하나 꺼내기)
@@ -53,7 +53,24 @@ Git이 기록하는 것은 "파일이 이렇게 바뀌었다"는 **커밋**과, 
 - `SWITCH`는 `head` 글자만 바꿉니다.
 - `COMMIT`은 새 커밋을 만들고 **`branches[head]`만** 새 커밋으로 옮깁니다. 다른 브랜치는 그 자리에 남습니다. 그래서 가지가 갈라집니다.
 
-▶ 이름표가 움직이는 모습: [애니메이션 2. 브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7)
+▶ 이름표가 움직이는 모습: [애니메이션 2. 브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) · 명령을 직접 쳐서 표가 바뀌는 것 보기: [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)
+
+### B5-1(Mini Redis)과 무엇이 다른가
+
+앞 과제 [B5-1](https://github.com/codewhite7777/codyssey_B5-1)도 메모리에 데이터를 두지만 모양이 다릅니다. 답해야 하는 질문이 다르기 때문입니다.
+
+| | B5-1 Mini Redis | B5-2 Mini Git |
+|---|---|---|
+| 담는 것 | 키 → 값. 키끼리는 관계가 없음 | 커밋. 부모로 서로 이어짐 |
+| 답하는 질문 | 이 키는 어디 있고, 무엇을 버릴까 | 커밋들이 어떻게 이어져 있나 |
+| 직접 만든 것 | 해시맵, 이중 연결 리스트, 최소 힙 | 위상 정렬, BFS, 병합 정렬, 역색인 |
+| 쓰지 못하는 것 | `dict`, `set`, `collections` | `sorted()`, `list.sort()`, 그래프 라이브러리 |
+| 새 데이터 | `SET`: 해시맵에 넣고 리스트의 "가장 최근" 자리로 | `COMMIT`: 표 5곳에 함께 적음 |
+| 지울 때 | `DEL`, 메모리가 차면 LRU 제거, TTL 만료 | 없음. 추가만 함 |
+| 구조끼리 맞추기 | **지울 때**: 해시맵과 리스트에서 바로 빼고, 힙에 남은 것은 꺼낼 때 버림 | **쓸 때**: `commit()` 한 함수가 모든 표에 함께 적음 |
+
+- **같은 점**: 원본은 한 곳에만 두고 나머지 구조는 원본을 가리키기만 합니다. B5-1은 해시맵의 Record가 원본이고, B5-2는 `commits`가 원본입니다.
+- **이어지는 점**: B5-1에서 직접 만든 해시맵이 B5-2에서는 재료(`dict`)가 됩니다. `commits`, `children`, `branches`, 역색인이 모두 해시맵입니다.
 
 ---
 

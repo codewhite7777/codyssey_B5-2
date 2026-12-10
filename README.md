@@ -4,7 +4,7 @@
 
 > ✅ 필수 요구사항 전부 구현 · ✅ 테스트 31개 통과 · Python 3.10 이상, 외부 라이브러리 없음 · 보너스 제외
 
-**바로 가기**: [3분 확인](#3분-확인) · [구조](#구조) · [요구사항 대응](#과제-요구사항-대응) · [따라 치며 검증하기](#따라-치며-검증하기) · [규모가 커지면](#규모가-커지면) · ▶ [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) · [평가 문서](docs/evaluation.md) · [개념 정리](docs/concepts.md)
+**바로 가기**: [3분 확인](#3분-확인) · [구조](#구조) · [요구사항 대응](#과제-요구사항-대응) · [따라 치며 검증하기](#따라-치며-검증하기) · [규모가 커지면](#규모가-커지면) · ▶ [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) · ▶ [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) · [평가 문서](docs/evaluation.md) · [개념 정리](docs/concepts.md)
 
 ## 3분 확인
 
@@ -113,6 +113,8 @@ Found 1 commit:
 | `head` | 문자열 (브랜치 **이름**) | `"feature"` |
 | `user` | 문자열 | `"Alice"` |
 | `keyword_index`, `author_index` | 역색인 2종 | `login` → `[da4b923]`, `alice` → `[356a192, da4b923]` |
+
+▶ **직접 확인**: [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 명령을 치면 위 표들 가운데 **어느 칸을 읽고 어느 칸에 썼는지** 색으로 보입니다. `COMMIT`은 표 5곳(`commits`, `children`, `branches`, 색인 2개)에 함께 쓰고, `SEARCH`는 색인 한 줄과 결과 커밋만 읽습니다. 같은 페이지 맨 위에 B5-1(Mini Redis)과 구조를 비교한 표가 있습니다.
 
 ![COMMIT 한 번에 일어나는 일](docs/images/commit_process.svg)
 
@@ -710,6 +712,7 @@ Unknown command: hello (type HELP)
 | 함께 보는 문서 | 내용 |
 |---|---|
 | [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 커밋 저장 → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 을 한 단계씩. 터미널과 커밋 그래프, 저장소 표가 함께 바뀜 |
+| [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (`docs/memory.html`) | **명령을 직접 쳐 보는 저장소 표.** 실제 프로그램과 같은 규칙으로 동작하고, 방금 명령이 읽은 칸과 쓴 칸, 명령별 읽기 · 쓰기 표, B5-1(Mini Redis)과의 구조 비교를 보여 줌 |
 | [practice/](practice/) | 따라 치기 2~7단계의 명령(`.txt`)과 나와야 할 화면(`.expected`) |
 | [docs/evaluation.md](docs/evaluation.md) | **평가표 항목 1~4 정리.** 질문마다 보여줄 곳(그림, 코드 위치, 애니메이션 장면)과 말하기 예시 |
 | [docs/concepts.md](docs/concepts.md) | 커밋 그래프, DAG, 해시맵, 위상 정렬, BFS, 병합 정렬, 역색인을 이 프로젝트의 실제 커밋으로 설명 |

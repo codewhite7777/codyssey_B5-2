@@ -2,7 +2,7 @@
 
 평가표 항목 1~4의 질문마다 **무엇을 보여주고, 어떻게 답할지**를 정리합니다.
 
-[← README](../README.md) · [개념 정리](concepts.md) · ▶ [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html)
+[← README](../README.md) · [개념 정리](concepts.md) · ▶ [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) · ▶ [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)
 
 | 항목 | 묻는 것 | 보여줄 것 |
 |---|---|---|
@@ -21,7 +21,7 @@ README의 [구조](../README.md#구조) 그림으로 전체를 먼저 보여주�
 
 | 순서 | 할 것 | 답하는 항목 |
 |---|---|---|
-| 1 | README **구조**: 질문마다 맡은 자료구조 표, 파일 구성 그림 | 항목 2 |
+| 1 | README **구조**: 질문마다 맡은 자료구조 표, 파일 구성 그림 → [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)으로 저장소 표와 명령별 읽기 · 쓰기 | 항목 2 |
 | 2 | [따라 치기 2단계](../README.md#2단계-커밋과-브랜치): INIT → COMMIT → BRANCH → SWITCH → 애니메이션으로 hash 만들기, 이름표 이동, 색인 갱신 | 항목 1, 2 |
 | 3 | [3단계](../README.md#3단계-log): LOG → 애니메이션으로 진입 차수와 큐 | 항목 1, 3 |
 | 4 | [4단계](../README.md#4단계-path와-ancestors): PATH, No path, ANCESTORS → 애니메이션으로 거리 표, 같은 BFS에 이웃 함수만 다른 것 | 항목 1, 2, 3 |
@@ -58,7 +58,7 @@ README의 [구조](../README.md#구조) 그림으로 전체를 먼저 보여주�
 
 **보여줄 곳**: [`repository.py`](../minigit/repository.py) `Repository.__init__`
 
-**직접 확인**: [애니메이션 2~13단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) (BRANCH는 이름표 한 줄만 늘고, SWITCH는 `head` 글자만 바뀌고, COMMIT은 현재 브랜치 이름표만 움직이는 것)
+**직접 확인**: [애니메이션 2~13단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) (BRANCH는 이름표 한 줄만 늘고, SWITCH는 `head` 글자만 바뀌고, COMMIT은 현재 브랜치 이름표만 움직이는 것) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (명령을 직접 쳐서 읽은 칸과 쓴 칸을 확인. 맨 아래 표에 명령마다 읽고 쓰는 표가 정리돼 있음)
 
 ![프로젝트 구조](images/architecture.svg)
 
@@ -106,7 +106,7 @@ def _new_hash(self):
 
 **보여줄 곳**: [`repository.py`](../minigit/repository.py) `commit`의 마지막 세 줄, [`index.py`](../minigit/index.py) `tokenize`, `InvertedIndex.add`
 
-**직접 확인**: [애니메이션 5단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-5) (커밋 직후 색인에 줄이 생김) · [6단계 확대](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-6) (commit() 코드 순서) · 테스트 `test_search_keyword_uses_index_and_ignores_case`, `test_same_word_twice_is_indexed_once`
+**직접 확인**: [애니메이션 5단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-5) (커밋 직후 색인에 줄이 생김) · [6단계 확대](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-6) (commit() 코드 순서) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `commit` 실행 (8단계 중 7, 8번째가 색인 쓰기) · 테스트 `test_search_keyword_uses_index_and_ignores_case`, `test_same_word_twice_is_indexed_once`
 
 ![COMMIT 한 번에 일어나는 일](images/commit_process.svg)
 
@@ -251,7 +251,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`index.py`](../minigit/index.py) `InvertedIndex`, [`repository.py`](../minigit/repository.py) `search_keyword`
 
-**직접 확인**: [애니메이션 32~34단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) (색인에서 한 줄만 켜짐) · 따라 치기 [5단계](../README.md#5단계-search)
+**직접 확인**: [애니메이션 32~34단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) (색인에서 한 줄만 켜짐) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `search login` 실행 (예시 상태의 23칸 중 색인 1줄 + 결과 커밋 2줄, 3칸만 읽음) · 따라 치기 [5단계](../README.md#5단계-search)
 
 ![역색인](images/inverted_index.svg)
 
