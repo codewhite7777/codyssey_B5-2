@@ -7,8 +7,11 @@
 <title>Mini Git 작동 원리</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
-/* 화면 짜임: 왼쪽 = 순서(이 명령이 하는 일의 제목만), 오른쪽 위 = 지금 하는 일 하나(크게: 무엇을, 왜, 그 결과, 자료구조),
-   오른쪽 아래 = 그림(그 일이 만든 자료구조 · 저장소 · 커밋 그래프). [처음][이전][다음]은 화면 아래에 고정.
+/* 화면 틀은 네 칸이고, 자리와 크기는 모든 장면에서 같다. 안의 내용만 바뀐다.
+     [순서]  [지금 하는 일]  [저장소]
+     [순서]  [그림]          [저장소]
+   순서 = 이 명령이 하는 일의 제목, 지금 하는 일 = 한 줄(무엇을, 왜, 그 결과), 그림 = 그 줄이 다루는 것, 저장소 = 프로그램이 기억하는 전부.
+   [처음][이전][다음]은 화면 아래에 고정.
    색 = 레포 그림과 같은 약속: 파랑 커밋, 초록 브랜치, 주황 HEAD, 청록 저장소, 보라 지금 보는 곳, 빨강 문제 */
 :root {
   --bg: #F4F4F0;
@@ -62,85 +65,122 @@ code, .mono { font-family: var(--mono); }
 .progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .progress i { display: block; height: 100%; background: var(--cmd); width: 0; transition: width .35s ease; }
 
-.main { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
-@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.main { --H: clamp(588px, calc(100vh - 190px), 680px); --PH: 262px;
+  display: grid; grid-template-columns: 236px 430px minmax(0, 1fr); grid-template-rows: calc(var(--H) - var(--PH) - 12px) var(--PH); gap: 12px 14px; margin-top: 12px; }
 .main[hidden], .wide[hidden] { display: none; }
-.col { display: grid; gap: 12px; min-width: 0; align-content: start; }
 .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 14px; position: relative; min-width: 0; }
-.panel[hidden] { display: none; }
 .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .ph b { font-size: 15px; }
 .ph span { font-size: 12.5px; color: var(--sub); }
+.p-rail { grid-column: 1; grid-row: 1 / 3; padding: 14px 12px; overflow-y: auto; }
+.p-now { grid-column: 2; grid-row: 1; }
+.p-pic { grid-column: 2; grid-row: 2; overflow: hidden; }
+.p-store { grid-column: 3; grid-row: 1 / 3; overflow-y: auto; }
+@media (max-width: 1120px) { .main { grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: 300px var(--PH) auto; }
+  .p-rail { grid-row: 1 / 4; } .p-store { grid-column: 2; grid-row: 3; } }
+@media (max-width: 760px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .p-rail, .p-now, .p-pic, .p-store { grid-column: 1; grid-row: auto; } .p-now { min-height: 300px; } .p-pic { height: calc(var(--PH) + 22px); } .p-rail { min-height: 186px; } }
 
-/* 왼쪽: 순서 */
-.p-rail { padding: 14px 12px; position: sticky; top: 10px; }
-.cmdline { font-family: var(--mono); font-size: 14px; font-weight: 700; background: var(--term); color: var(--term-ink); border-radius: 8px; padding: 7px 12px; overflow-wrap: anywhere; }
-.cmdline i { font-style: normal; font-weight: 400; color: var(--prompt); margin-right: 8px; }
+/* 순서 */
+.cmdline { font-family: var(--mono); font-size: 13.5px; font-weight: 700; background: var(--term); color: var(--term-ink); border-radius: 8px; padding: 7px 10px; overflow-wrap: anywhere; }
+.cmdline i { font-style: normal; font-weight: 400; color: var(--prompt); margin-right: 7px; }
 .rtitle { font-weight: 700; font-size: 15px; padding: 2px 4px; }
 .rsub { font-size: 12.5px; color: var(--sub); margin: 8px 4px 6px; }
-.rrow { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 6px 8px; border-radius: 9px; border: 1.5px solid transparent; align-items: start; font-size: 14px; }
+.rrow { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 5px 6px; border-radius: 9px; border: 1.5px solid transparent; align-items: start; font-size: 13.5px; }
 .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700;
   background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
 .rrow.done .num { background: var(--store-bg); color: var(--store); border-color: var(--store); }
 .rrow.now { border-color: var(--cmd); background: var(--cmd-bg); font-weight: 700; }
 .rrow.now .num { background: var(--cmd); color: var(--paper); border-color: var(--cmd); }
 .rrow.todo { color: var(--faint); }
-.rr { margin: 2px 0 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; font-weight: 400; color: var(--sub); white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (max-width: 860px) { .p-rail { position: static; } .rlist { display: flex; flex-wrap: wrap; gap: 4px; } .rrow { padding: 4px 6px; } .stepping .rrow:not(.now) .rt { display: none; } .stepping .rrow:not(.now) { grid-template-columns: 24px; } .rlist:not(.stepping) { display: block; } }
+.rr { margin: 2px 0 0; font-family: var(--mono); font-size: 11px; line-height: 1.5; font-weight: 400; color: var(--sub); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .rlist.stepping { display: flex; flex-wrap: wrap; gap: 4px; } .stepping .rrow { padding: 4px 6px; } .stepping .rrow:not(.now) .rt { display: none; } .stepping .rrow:not(.now) { grid-template-columns: 24px; } }
 
-/* 오른쪽 위: 지금 하는 일 하나 */
-.p-now { border-color: var(--cmd); box-shadow: inset 0 3px 0 var(--cmd); padding: 14px 20px 16px; min-height: 200px; }
-.nl { font-size: 12.5px; font-weight: 700; color: var(--cmd); }
-.p-now h2 { margin: 2px 0 6px; font-size: 24px; line-height: 1.3; text-wrap: balance; }
-.nw { margin: 0; font-size: 16px; max-width: 70ch; }
-.nfacts { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 12px; align-items: stretch; }
-.nf { border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 12px 8px; background: var(--bg); min-width: 0; }
-.nk { display: block; font-size: 11.5px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
-.nf pre { margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 600; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.nf.ds { border-color: var(--ink); background: var(--paper); font-size: 14.5px; max-width: 46ch; }
-.nf.ds b { font-family: var(--mono); }
-.nf.out { background: var(--term); border-color: var(--term); } .nf.out .nk { color: var(--term-dim); } .nf.out pre { color: var(--term-ink); font-weight: 400; font-size: 12.5px; }
-.where { display: block; margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--sub); }
-.atab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-.atab td { padding: 5px 8px; border-top: 1px solid var(--line); vertical-align: top; }
-.atab td:first-child { width: 26px; } .atab td:nth-child(2) { font-weight: 500; width: 38%; }
-.atab pre { margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-.fnote { margin: 10px 0 0; font-size: 13.5px; color: var(--sub); border-top: 1px dashed var(--line); padding-top: 8px; }
+/* 지금 하는 일: 제목은 위, '그 결과' 상자는 항상 아래 같은 자리 */
+.p-now { border-color: var(--cmd); box-shadow: inset 0 3px 0 var(--cmd); padding: 12px 18px 14px; display: flex; flex-direction: column; overflow-y: auto; }
+.nl { font-size: 12px; font-weight: 700; color: var(--cmd); }
+.nl span { font-family: var(--mono); font-weight: 400; color: var(--sub); }
+.p-now h2 { margin: 2px 0 5px; font-size: 20px; line-height: 1.3; text-wrap: balance; }
+.nw { margin: 0; font-size: 15px; line-height: 1.55; }
+.nds { margin: 6px 0 0; font-size: 13.5px; }
+.nds b { font-family: var(--mono); }
+.nk2 { font-size: 11px; font-weight: 700; color: var(--paper); background: var(--ink); border-radius: 5px; padding: 1px 6px; margin-right: 6px; }
+.fnote { margin: 8px 0 0; font-size: 13px; color: var(--sub); }
+.nres { margin-top: auto; height: 106px; flex: none; border: 1.5px solid var(--line); border-radius: 10px; padding: 5px 12px 6px; background: var(--bg); overflow: auto; }
+.nres.empty { visibility: hidden; flex: 0 1 106px; min-height: 0; }
+.nres .nk { display: block; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+.nres pre { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 600; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nres.out { background: var(--term); border-color: var(--term); } .nres.out .nk { color: var(--term-dim); } .nres.out pre { color: var(--term-ink); font-weight: 400; font-size: 12.5px; }
 
-/* 오른쪽 아래: 그림 */
-.pic { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-.pic.two { grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); }
-@media (max-width: 1040px) { .pic.two { grid-template-columns: minmax(0, 1fr); } }
-.p-draw .ph b { color: var(--ink); }
-.draw { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 6px 2px 4px; }
-.bigbox { font-family: var(--mono); font-size: 17px; font-weight: 700; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); }
-.bigarr { font-size: 22px; color: var(--sub); }
+/* 그림: 같은 크기의 칸 안에 커밋 그래프, 자료구조 그림, 화면 출력 중 하나가 들어간다 */
+.p-pic .ph { margin-bottom: 6px; flex-wrap: nowrap; }
+.p-pic .ph b { white-space: nowrap; } .p-pic .ph span { text-align: right; }
+.p-pic.g .ph b { color: var(--graph); }
+.picb { height: calc(var(--PH) - 64px); position: relative; }
+.draw { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 12px 16px; height: 100%; }
+.bigbox { font-family: var(--mono); font-size: 17px; font-weight: 700; padding: 7px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); }
+.bigbox.ref { border-color: var(--ref); color: var(--ref); background: var(--ref-bg); }
+.bigarr { font-size: 20px; color: var(--sub); }
 .cells { display: flex; }
 .cell { text-align: center; }
-.cell .cv { font-family: var(--mono); font-size: 17px; font-weight: 700; padding: 8px 18px; border: 2px solid var(--ink); background: var(--paper); margin-left: -2px; }
+.cell .cv { font-family: var(--mono); font-size: 17px; font-weight: 700; padding: 7px 16px; border: 2px solid var(--ink); background: var(--paper); margin-left: -2px; }
 .cell:first-child .cv { border-radius: 8px 0 0 8px; margin-left: 0; } .cell:last-child .cv { border-radius: 0 8px 8px 0; }
 .cell .ci { font-family: var(--mono); font-size: 11.5px; color: var(--sub); margin-bottom: 3px; }
 .cell .cn { font-size: 12.5px; font-weight: 700; color: var(--cmd); margin-top: 4px; }
 .cell.hot .cv { background: var(--cmd-bg); border-color: var(--cmd); position: relative; z-index: 1; }
-.dcap { font-size: 13px; color: var(--sub); margin-top: 8px; }
-.dict.big { font-size: 15px; } .dict.big .k, .dict.big .v { padding: 5px 14px; } .dict.big td { padding-bottom: 7px; }
+.dcap { font-size: 12.5px; color: var(--sub); flex-basis: 100%; }
+.dname { font-size: 12.5px; color: var(--sub); margin-bottom: 4px; } .dname code { font-size: 14px; font-weight: 700; color: var(--ink); }
+.dict.big { font-size: 14.5px; } .dict.big .k, .dict.big .v { padding: 4px 12px; } .dict.big td { padding-bottom: 6px; }
 .dict .v.fn { border-color: var(--ink); }
 .dict tr.hotr .k, .dict tr.hotr .v { box-shadow: 0 0 0 3px var(--cmd); }
 .dict tr.faint { opacity: .45; }
+.dict .v.emp, .dict .k.emp { border-style: dashed; border-color: var(--faint); color: var(--faint); font-weight: 400; background: transparent; }
+.tout { margin: 0; height: 100%; overflow: auto; background: var(--term); color: var(--term-ink); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gempty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 13px; text-align: center; }
+/* 구조 그림: 단계마다 일하는 곳 (번호 = 순서의 번호) */
+.vp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 10px; height: 100%; align-content: space-between; }
+.vb { border: 2px solid var(--line); border-radius: 9px; padding: 3px 10px; display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--paper); }
+.vb.full { grid-column: 1 / -1; }
+.vb .pn { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; background: var(--bg); border: 1px solid var(--line); color: var(--sub); }
+.vb b { font-size: 14px; white-space: nowrap; }
+.vb small { font-family: var(--mono); font-size: 11px; color: var(--sub); overflow-wrap: anywhere; line-height: 1.3; }
+.vb.on { border-color: var(--cmd); background: var(--cmd-bg); box-shadow: 0 0 0 3px var(--cmd-bg); }
+.vb.on .pn { background: var(--cmd); border-color: var(--cmd); color: var(--paper); }
+.vb.off { opacity: .35; }
+.vdown { grid-column: 1 / -1; text-align: center; font-size: 12px; line-height: 1.1; color: var(--sub); }
 
 /* 저장소 */
 .p-store { border-color: var(--store); box-shadow: inset 0 3px 0 var(--store); }
-.sgroups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 22px; }
-.sgroups.wide2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "ref com" "idx com"; align-items: start; }
-.sgroups.wide2 #g-ref { grid-area: ref; } .sgroups.wide2 #g-com { grid-area: com; border-top: 0; margin-top: 0; } .sgroups.wide2 #g-idx { grid-area: idx; }
-@media (max-width: 860px) { .sgroups.wide2 { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; } .sgroups.wide2 #g-ref, .sgroups.wide2 #g-com, .sgroups.wide2 #g-idx { grid-area: auto; } }
+.p-store .ph { margin-bottom: 4px; }
+.p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
+.ghost { visibility: hidden; }
+.var.inl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 10px; }
+.var.inl .vh { margin: 0; }
+#refs .var.full { height: 84px; overflow: hidden; }
+.p-store { padding: 8px 14px 6px; }
+.snote { grid-column: 1 / -1; align-self: center; text-align: center; font-size: 13px; color: var(--sub); }
+.vars { position: relative; }
+.p-rail .cmdline, .p-rail .rtitle { min-height: 55px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; box-sizing: border-box; }
+@media (max-width: 760px) { #refs .var.full, #ctab, #idxbody { height: auto; overflow: visible; } #refs .var.full { min-height: 84px; } #ctab { min-height: 118px; overflow-x: auto; } #idxbody { min-height: 150px; } }
+.picb .dict.big td { padding-bottom: 3px; } .picb .dict.big .k, .picb .dict.big .v { padding: 3px 12px; }
+.p-store .rtab td { padding: 2px 6px; }
+#refs .dict .k, #refs .dict .v { padding: 0 9px; line-height: 1.5; }
+#refs .dict td { padding-bottom: 2px; }
+#refs .var.full { padding: 4px 10px 3px; }
+#refs .var.full .vh { margin-bottom: 2px; }
+#ctab { height: 118px; overflow: hidden; }
+#idxbody { height: 170px; overflow: hidden; }
+.p-store .bh2 { margin: 3px 0 2px; }
+.p-store .idx { gap: 2px 8px; }
+.p-store .irow { line-height: 1.5; }
+.p-store .emptyd .ed { padding: 4px 10px 5px; }
 .emptyd { display: flex; flex-wrap: wrap; gap: 8px; }
 .ed { border: 1.5px dashed var(--line); border-radius: 10px; padding: 6px 10px 8px; font-size: 12px; color: var(--sub); }
 .ed code { font-size: 13px; font-weight: 700; color: var(--ink); } .ed .eb { display: block; font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 3px; }
 .ed.hot { border-style: solid; border-color: var(--cmd); background: var(--cmd-bg); box-shadow: 0 0 0 3px var(--cmd-bg); }
 .var[hidden] { display: none; }
 .p-store .ph b { color: var(--store); }
-.sgrp { padding: 8px 8px 6px; margin: 6px -8px 0; border-top: 1px dashed var(--line); border-radius: 8px; }
+.sgrp { padding: 6px 8px 4px; margin: 4px -8px 0; border-top: 1px dashed var(--line); border-radius: 8px; }
 .sgrp:first-of-type { border-top: 0; margin-top: 0; }
 .sgrp[hidden] { display: none; }
 .sgrp.hotg { outline: 2px solid var(--cmd); background: var(--cmd-bg); }
@@ -152,17 +192,17 @@ code, .mono { font-family: var(--mono); }
 .bh2 code { color: var(--store); font-size: 11.5px; font-weight: 700; }
 .ty { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--paper); white-space: nowrap; margin: 0 3px 0 2px; vertical-align: 1px; }
 .vars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-.var { border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 10px 9px; min-width: 0; }
+.var { border: 1.5px solid var(--line); border-radius: 10px; padding: 5px 10px 7px; min-width: 0; }
 .var.full { grid-column: 1 / -1; }
 .var.hot { border-color: var(--cmd); background: var(--cmd-bg); box-shadow: 0 0 0 3px var(--cmd-bg); }
-.vh { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; margin-bottom: 6px; font-size: 12px; color: var(--sub); }
+.vh { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; margin-bottom: 4px; font-size: 12px; color: var(--sub); }
 .vh code { font-size: 13.5px; font-weight: 700; color: var(--ink); }
 .sbox { display: inline-block; font-family: var(--mono); font-size: 13.5px; font-weight: 700; padding: 3px 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); }
 .sbox.ref { border-color: var(--ref); color: var(--ref); background: var(--ref-bg); }
 .sbox.none, .dnone { border: 1.5px dashed var(--faint); color: var(--faint); font-weight: 400; font-size: 12px; font-family: var(--font); border-radius: 6px; padding: 3px 10px; display: inline-block; background: transparent; }
 .dict { border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
 .dict th { font-family: var(--font); font-size: 11px; font-weight: 700; color: var(--sub); text-align: left; padding: 0 8px 4px 0; white-space: nowrap; }
-.dict td { padding: 0 8px 5px 0; vertical-align: middle; white-space: nowrap; }
+.dict td { padding: 0 8px 4px 0; vertical-align: middle; white-space: nowrap; }
 .dict .k, .dict .v { display: inline-block; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); font-weight: 700; }
 .dict .k { border-color: var(--branch); color: var(--branch); background: var(--branch-bg); }
 .dict .v.hash { border-color: var(--graph); color: var(--graph); background: var(--graph-bg); }
@@ -185,7 +225,8 @@ code, .mono { font-family: var(--mono); }
 .idx { display: grid; gap: 3px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; }
 @media (max-width: 520px) { .idx { grid-template-columns: minmax(0, 1fr); } }
 .irow { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 6px; align-items: baseline; font-family: var(--mono); font-size: 11.5px;
-  border: 1px solid var(--line); border-radius: 7px; padding: 1px 7px; }
+  border: 1px solid var(--line); border-radius: 7px; padding: 0 7px; line-height: 1.65; }
+.idx.one { grid-template-columns: minmax(0, 1fr); }
 .irow b { color: var(--store); }
 .irow span { overflow-wrap: anywhere; }
 .irow.hot { border-color: var(--cmd); background: var(--cmd-bg); box-shadow: inset 3px 0 0 var(--cmd); }
@@ -239,28 +280,13 @@ code, .mono { font-family: var(--mono); }
 .gleg .l-cur { background: var(--cmd); border-color: var(--cmd); }
 .gleg .l-done { background: var(--store-bg); border-color: var(--store); }
 .gleg .l-path { background: var(--graph-bg); border-color: var(--graph); border-width: 2.5px; }
-.gbox { aspect-ratio: 520 / 230; }
+.gbox { aspect-ratio: auto; height: calc(100% - 22px); }
 .gleg[hidden] { display: none; }
-@media (max-width: 520px) { .gbox { aspect-ratio: 520 / 300; } }
+
 
 /* 측정 장면 (커지면?) 과 정리 */
 .wide { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 18px; margin-top: 12px; }
 .wide h2 { margin: 0 0 4px; font-size: 19px; }
-/* 구조 그림: 명령 한 줄이 지나가는 곳 (번호 = 왼쪽 순서의 번호) */
-.pipe { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1.1fr) 24px minmax(0, 1fr); gap: 8px 6px; align-items: stretch; }
-.pbox { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; display: grid; gap: 3px; align-content: start; background: var(--paper); min-height: 104px; min-width: 0; }
-.pbox .pn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; font-weight: 700; background: var(--bg); border: 1px solid var(--line); color: var(--sub); }
-.pbox b { font-size: 17px; }
-.pbox small { font-family: var(--mono); font-size: 12px; color: var(--sub); overflow-wrap: anywhere; }
-.pbox code { font-size: 12.5px; background: var(--bg); border-radius: 6px; padding: 2px 7px; overflow-wrap: anywhere; justify-self: start; margin-top: 3px; }
-.pbox.on { border-color: var(--cmd); background: var(--cmd-bg); box-shadow: 0 0 0 4px var(--cmd-bg); }
-.pbox.on .pn { background: var(--cmd); border-color: var(--cmd); color: var(--paper); } .pbox.on code { background: var(--paper); }
-.pbox.off { opacity: .35; }
-.parr { align-self: center; text-align: center; font-size: 20px; color: var(--sub); }
-.pdown { grid-column: 5; grid-row: 2; text-align: center; color: var(--sub); font-size: 12.5px; }
-.pcalc { grid-column: 5; grid-row: 3; min-height: 0; }
-@media (max-width: 800px) { .pipe { grid-template-columns: minmax(0, 1fr); } .parr { transform: rotate(90deg); } .pdown, .pcalc { grid-column: 1; grid-row: auto; }
-  .p1 { order: 1; } .a1 { order: 2; } .p2 { order: 3; } .a2 { order: 4; } .p3 { order: 5; } .pdown { order: 6; } .pcalc { order: 7; } .a3 { order: 8; } .p4 { order: 9; } }
 .wide .wsub { margin: 0 0 12px; color: var(--sub); font-size: 14px; }
 .wk { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 7px; border: 1.5px solid var(--line); background: var(--paper); white-space: nowrap; }
 .wk.cur { background: var(--cmd); border-color: var(--cmd); color: var(--paper); }
@@ -335,7 +361,7 @@ code, .mono { font-family: var(--mono); }
 <div class="wrap">
   <header>
     <h1>Mini Git 작동 원리</h1>
-    <p class="lead">왼쪽이 순서, 가운데가 지금 하는 일, 아래가 그 결과를 그린 그림입니다. [다음] 또는 키보드 → 로 한 줄씩 진행합니다.</p>
+    <p class="lead">왼쪽이 순서, 가운데가 지금 하는 일과 그림, 오른쪽이 저장소입니다. [다음] 또는 키보드 → 로 한 줄씩 진행합니다.</p>
   </header>
 
   <nav class="chapters" id="chapters" aria-label="장"></nav>
@@ -343,35 +369,23 @@ code, .mono { font-family: var(--mono); }
 
   <div class="main" id="main">
     <aside class="panel p-rail" id="rail" aria-label="순서"></aside>
-    <div class="col">
-      <section class="panel p-now" id="pnow" aria-live="polite"></section>
-      <div class="pic" id="pic">
-        <section class="panel p-draw" id="pdraw" hidden></section>
-        <section class="panel p-graph" id="pgraph" hidden>
-          <div class="ph"><b>커밋 그래프</b><span id="gsub"></span></div>
-          <div class="gbox" id="gbox"></div>
-          <div class="gleg" id="gleg"><span><i class="l-wait"></i>기다리는 중</span><span><i class="l-cur"></i>지금 보는 커밋</span><span><i class="l-done"></i>끝난 커밋</span><span><i class="l-path"></i>찾은 길</span></div>
-        </section>
-        <section class="panel p-store" id="pstore" hidden>
-          <div class="dimnote" id="dimnote" hidden>설명용 장면입니다 (그래프는 실제 저장소와 다른 그림)</div>
-          <div class="ph"><b>저장소</b><span>프로그램이 기억하는 전부 · 방금 바뀐 곳에 보라색 테두리</span></div>
-          <div class="sgroups" id="sgroups">
-            <div class="sgrp" id="g-ref">
-              <div class="bh"><i class="gl ref">이름표</i>지금 누가, 어느 브랜치에서 일하나</div>
-              <div class="vars" id="refs"></div>
-            </div>
-            <div class="sgrp" id="g-com">
-              <div class="bh" id="comhead"></div>
-              <div class="rwrap" id="ctab"></div>
-            </div>
-            <div class="sgrp" id="g-idx">
-              <div class="bh"><i class="gl store">찾아보기 (색인)</i>단어나 작성자로 바로 찾으려고 미리 적어 둔 표</div>
-              <div id="idxbody"></div>
-            </div>
-          </div>
-        </section>
+    <section class="panel p-now" id="pnow" aria-live="polite"></section>
+    <section class="panel p-pic" id="ppic"></section>
+    <section class="panel p-store" id="pstore">
+      <div class="ph"><b>저장소</b><span>프로그램이 기억하는 전부 · 방금 바뀐 곳에 보라색 테두리</span></div>
+      <div class="sgrp" id="g-ref">
+        <div class="bh"><i class="gl ref">이름표</i><code>user</code> 지금 사용자 · <code>head</code> 지금 브랜치의 이름</div>
+        <div class="vars" id="refs"></div>
       </div>
-    </div>
+      <div class="sgrp" id="g-com">
+        <div class="bh"><i class="gl graph">커밋 표</i><code>commits</code><span class="ty">dict</span>hash → 커밋 한 장 · <code>children</code><span class="ty">dict</span>hash → 자식 목록</div>
+        <div class="rwrap" id="ctab"></div>
+      </div>
+      <div class="sgrp" id="g-idx">
+        <div class="bh"><i class="gl store">찾아보기 (색인)</i><code>keyword_index</code><span class="ty">dict</span>단어 → 커밋 목록</div>
+        <div id="idxbody"></div>
+      </div>
+    </section>
   </div>
   <section class="wide zoom" id="wide" hidden></section>
 </div>
@@ -437,27 +451,26 @@ code, .mono { font-family: var(--mono); }
   const S = [];
   const PARTS = { 0: ["ref", "com", "idx"], 1: ["ref", "com", "idx"], 2: ["ref", "com", "idx"], 3: ["ref", "com"], 4: ["com"], 5: ["com"], 6: ["com"], 7: ["idx", "com"], 8: ["com"] };
   const GRAPH = { 3: true, 4: true, 5: true, 6: true };
-  let cur = { term: [], repo: newRepo() };
+  let cur = { term: [], repo: newRepo(), layout: "fork" };
   function push(o, extra) {
-    S.push(Object.assign({ repo: clone(cur.repo), term: clone(cur.term), ch: o.ch, cmd: o.cmd || null, title: o.title || null, sub: o.sub || "",
+    S.push(Object.assign({ repo: clone(cur.repo), term: clone(cur.term), layout: cur.layout, ch: o.ch, cmd: o.cmd || null, title: o.title || null, sub: o.sub || "",
       rows: o.rows || [], note: o.note || "", parts: o.parts || PARTS[o.ch] || [], graph: o.graph !== undefined ? o.graph : !!GRAPH[o.ch],
       alt: o.alt || null, gsub: o.gsub || null, dim: !!o.dim, wide: o.wide || null, plain: !!o.plain, pic: o.pic || null, lead: o.lead || null }, extra));
   }
   const END = "결과를 화면에 찍는다";
   // 명령을 한 줄씩 따라가는 장면들. from = 처음 보여 줄 줄(그 앞줄은 이미 지나간 것으로), 마지막 줄(결과)은 바로 앞줄과 함께 나온다
   function flow(o) {
-    const rows = o.rows.concat([{ d: END, r: o.out, at: "main.py" }]);
+    const rows = o.rows.concat([{ d: END, r: o.out, at: "main.py", pic: "out" }]);
     cur.term.push({ c: o.cmd, o: null });
-    const last = rows.length - 1, stop = o.endScene ? last : last - 1;
-    for (let i = 0; i <= stop; i++) {
+    const last = rows.length - 1;
+    for (let i = 0; i <= last; i++) {
       if (rows[i].run) rows[i].run(cur.repo);
       if (i < (o.from || 0)) continue;
-      const done = i === stop;
-      if (done) cur.term[cur.term.length - 1].o = o.out;
-      push(Object.assign({}, o, { rows: rows }), { at: i, upto: done ? rows.length : i + 1, hot: rows[i].hot || {}, g: rows[i].g || {}, pic: rows[i].pic || null });
+      if (i === last) cur.term[cur.term.length - 1].o = o.out;
+      push(Object.assign({}, o, { rows: rows }), { at: i, upto: i + 1, hot: rows[i].hot || {}, g: rows[i].g || {}, pic: rows[i].pic || null });
     }
   }
-  // 앞에서 본 명령을 다시 칠 때: 흐름 전체를 한 장면에
+  // 앞에서 본 명령을 다시 칠 때: 순서 전체를 한 장면에
   function once(o) {
     cur.term.push({ c: o.cmd, o: o.out });
     if (o.run) o.run(cur.repo);
@@ -481,29 +494,29 @@ code, .mono { font-family: var(--mono); }
         w: "결과를 글자로 만들어 화면에 보여 줍니다. 다음 장부터는 명령을 하나씩 치면서 이 순서를 자세히 따라갑니다." }];
     const base = { ch: 0, plain: true, title: "모든 명령의 공통 순서", rows: rows, pic: "pipe" };
     push(Object.assign({ lead: { t: "어떤 명령이든 다섯 단계로 처리됩니다", w: "왼쪽이 그 순서이고, 아래 그림은 단계마다 일하는 곳입니다. [다음]을 누르면 commit \"Add login\" 한 줄을 예로 한 단계씩 따라갑니다." } }, base), { at: -1, upto: 5, hot: {}, g: {}, k: 0 });
-    rows.forEach((_, i) => push(base, { at: i, upto: i + 1, hot: {}, g: {}, k: i + 1 }));
+    rows.forEach((_, i) => push(base, { at: i, upto: i + 1, hot: i === 2 ? { store: true } : {}, g: {}, k: i + 1 }));
   })();
 
   // ===== INIT =====
-  flow({ ch: 1, cmd: 'init "Alice"', out: "Initialized repository.\nCurrent branch: main\nCurrent user: Alice", endScene: true, rows: [
+  flow({ ch: 1, cmd: 'init "Alice"', out: "Initialized repository.\nCurrent branch: main\nCurrent user: Alice", rows: [
     { d: "친 글자를 조각낸다", r: "['init', 'Alice']", ds: "<b>리스트(list)</b><br>순서가 있는 값의 줄. 번호로 꺼냅니다.", at: "main.py · parse_line()", pic: "split",
       w: "글자 한 줄을 공백에서 잘라 리스트로 만듭니다. 0번 칸이 명령이고 그 뒤가 인자입니다. 따옴표 안은 공백이 있어도 한 덩어리로 둡니다." },
     { d: "명령 이름으로 맡을 함수를 찾는다", r: "handlers[\"init\"] → cmd_init", ds: "<b>dict</b><br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "main.py · execute()", pic: "handlers",
       w: "명령 이름을 소문자로 바꿔 handlers 표에서 맡을 함수를 꺼냅니다. 하나씩 비교하지 않고 이름으로 한 번에 찾습니다. 모든 명령이 여기까지는 똑같이 지나갑니다." },
     { d: "user를 만든다", r: "user = \"Alice\"", ds: "<b>문자열(str)</b><br>값 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
-      w: "지금 사용자를 기억합니다. 값이 하나뿐이라 상자 하나면 됩니다. 새 커밋을 만들 때 작성자로 씁니다.", run: (r) => { r.user = "Alice"; r.made.push("user"); }, hot: { ref: ["user"] } },
+      w: "지금 사용자를 기억합니다. 값이 하나뿐이라 상자 하나면 됩니다. 새 커밋을 만들 때 작성자로 씁니다.", pic: "d-user", run: (r) => { r.user = "Alice"; r.made.push("user"); }, hot: { ref: ["user"] } },
     { d: "빈 커밋 표를 만든다", r: "commits = { }\nchildren = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "repository.py · Repository.__init__()",
       w: "커밋을 담을 빈 표 두 개를 만듭니다. commits는 hash로 커밋을, children은 hash로 그 커밋의 자식들을 바로 찾는 표입니다.",
-      run: (r) => { r.made.push("com"); }, hot: { grp: ["g-com"] } },
+      pic: "d-com", run: (r) => { r.made.push("com"); }, hot: { grp: ["g-com"] } },
     { d: "branches를 만든다", r: "branches = {\"main\": None}", ds: "<b>dict</b><br>key = 브랜치 이름, value = 그 브랜치의 끝 커밋.", at: "repository.py · Repository.__init__()",
       w: "브랜치 이름으로 그 브랜치의 끝 커밋을 찾는 표입니다. main 줄이 생기지만 아직 커밋이 없어서 값은 None(없음)입니다.",
-      run: (r) => { r.made.push("branches"); }, hot: { ref: ["branches", "b:main"] } },
+      pic: "d-branches", run: (r) => { r.made.push("branches"); }, hot: { ref: ["branches", "b:main"] } },
     { d: "head를 만든다", r: "head = \"main\"", ds: "<b>문자열(str)</b><br>브랜치의 이름을 담는 상자.", at: "repository.py · Repository.__init__()",
       w: "지금 서 있는 브랜치의 이름을 기억합니다. 커밋이 아니라 이름을 담습니다. 그림에서 '◀ head'가 붙은 줄이 지금 브랜치이고, 그 줄의 value가 지금 커밋입니다.",
-      run: (r) => { r.made.push("head"); }, hot: { ref: ["head"] } },
+      pic: "d-head", run: (r) => { r.made.push("head"); }, hot: { ref: ["head"] } },
     { d: "빈 찾아보기를 만든다", r: "keyword_index = { }\nauthor_index = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key = 단어 또는 작성자, value = 커밋 목록.", at: "repository.py · Repository.__init__()",
       w: "검색용 빈 표 두 개를 만듭니다. 커밋할 때마다 여기에 적어 두고, 검색할 때 꺼내 씁니다. hash를 만들 때 쓰는 번호 _counter도 0으로 둡니다.",
-      run: (r) => { r.made.push("idx"); }, hot: { grp: ["g-idx"] } }] });
+      pic: "d-idx", run: (r) => { r.made.push("idx"); }, hot: { grp: ["g-idx"] } }] });
 
   // ===== COMMIT =====
   (function () {
@@ -664,7 +677,7 @@ code, .mono { font-family: var(--mono); }
 
   // ===== 정렬 =====
   (function () {
-    const n = newRepo(); n.made = ALL.slice(); cur.repo = n; cur.term = [];
+    const n = newRepo(); n.made = ALL.slice(); cur.repo = n; cur.term = []; cur.layout = "chain";
     [["Zoe", "Initial commit"], ["Alice", "Add login"], ["Zoe", "Fix typo"], ["Bob", "Add docs"]].forEach((p) => {
       cur.term.push({ c: 'init "' + p[0] + '"', o: (n.commits.length ? "Repository already initialized.\n" : "Initialized repository.\nCurrent branch: main\n") + "Current user: " + p[0] });
       n.user = p[0]; cur.term.push({ c: 'commit "' + p[1] + '"', o: doCommit(n, p[1]) });
@@ -697,7 +710,10 @@ code, .mono { font-family: var(--mono); }
 
   // ---------- 그리기 ----------
   let idx = 0, shown = null;
-  const LAYOUT = { [C1]: [84, 158], [C2]: [262, 84], [C3]: [262, 226], [C4]: [434, 226] };
+  const LAYOUT = {
+    fork: { [C1]: [84, 160], [C2]: [262, 90], [C3]: [262, 232], [C4]: [434, 232] },
+    chain: { [C1]: [70, 165], [C2]: [196, 165], [C3]: [322, 165], [C4]: [448, 165] }
+  };
 
   function renderTop(s) {
     $("chapters").innerHTML = CH.map((n, i) => '<button type="button" data-ch="' + i + '" aria-current="' + (s.ch === i) + '">' + n + "</button>").join("");
@@ -705,11 +721,11 @@ code, .mono { font-family: var(--mono); }
     $("prog").style.width = (idx / (S.length - 1) * 100) + "%";
     $("prev").disabled = idx === 0; $("first").disabled = idx === 0; $("next").disabled = idx === S.length - 1;
   }
-  // 왼쪽: 순서 (제목만). 지난 줄은 ✓, 지금 줄은 진하게
+  // 순서: 제목만. 지난 줄은 ✓, 지금 줄은 진하게. 한 장면에 전체를 보여 줄 때만 줄마다 결과를 작게 붙인다
   function renderRail(s) {
-    let h = s.cmd ? '<div class="cmdline"><i>mini-git&gt;</i>' + esc(s.cmd) + '</div><div class="rsub">이 한 줄을 치면 일어나는 일</div>' :
+    let h = s.cmd ? '<div class="cmdline"><span><i>mini-git&gt;</i>' + esc(s.cmd) + '</span></div><div class="rsub">이 한 줄을 치면 일어나는 일</div>' :
       '<div class="rtitle">' + esc(s.title) + '</div><div class="rsub">' + (s.ch === 0 ? "모든 명령이 이 순서로 처리됩니다" : "명령 없이 보는 설명") + "</div>";
-    const all = s.at < 0 && !s.lead;                      // 한 장면에 전체를 보여 줄 때는 줄마다 결과를 작게 붙인다
+    const all = s.at < 0 && !s.lead;
     h += '<div class="rlist' + (s.at >= 0 ? " stepping" : "") + '">' + s.rows.map((row, j) => {
       const cls = s.at < 0 ? "" : j === s.at ? "now" : j < s.upto ? "done" : "todo";
       return '<div class="rrow ' + cls + '"><span class="num">' + (cls === "done" ? "✓" : j + 1) + '</span><div class="rt">' + esc(row.d) +
@@ -717,71 +733,107 @@ code, .mono { font-family: var(--mono); }
     }).join("") + "</div>";
     $("rail").innerHTML = h;
   }
-  // 오른쪽 위: 지금 하는 일 하나를 크게
+  // 지금 하는 일: 제목 · 설명은 위에서부터, '그 결과' 상자는 항상 맨 아래 같은 자리
   function renderNow(s) {
-    let h;
+    let h, res = "";
+    const box = (label, text, out) => '<div class="nres' + (out ? " out" : "") + '"><span class="nk">' + label + "</span><pre>" + esc(text) + "</pre></div>";
     if (s.at >= 0) {
-      const row = s.rows[s.at], last = s.rows.length - 1, isEnd = !!s.cmd && s.at === last, fin = !!s.cmd && s.upto === s.rows.length && s.at < last;
-      h = '<div class="nl">지금 하는 일 · ' + (s.at + 1) + " / " + s.rows.length + "</div><h2>" + esc(row.d) + "</h2>" +
-        '<p class="nw">' + esc(row.w || (isEnd ? "main.py가 결과를 글자로 만들어 화면에 보여 줍니다. 이 명령은 여기서 끝납니다." : "")) + '</p><div class="nfacts">' +
-        (row.r ? '<div class="nf' + (isEnd ? " out" : "") + '"><span class="nk">' + (isEnd ? "화면에 나오는 글자" : "그 결과") + "</span><pre>" + esc(row.r) + "</pre></div>" : "") +
-        (row.ds ? '<div class="nf ds"><span class="nk">자료구조</span>' + row.ds + "</div>" : "") +
-        (fin ? '<div class="nf out"><span class="nk">' + (last + 1) + ". 결과를 화면에 찍는다</span><pre>" + esc(s.rows[last].r) + "</pre></div>" : "") + "</div>" +
-        (row.at ? '<span class="where">실행되는 곳: ' + esc(row.at) + "</span>" : "");
+      const row = s.rows[s.at], isEnd = !!s.cmd && s.at === s.rows.length - 1;
+      h = '<div class="nl">지금 하는 일 · ' + (s.at + 1) + " / " + s.rows.length + (row.at ? " <span>· " + esc(row.at) + "</span>" : "") + "</div><h2>" + esc(row.d) + "</h2>" +
+        '<p class="nw">' + esc(row.w || (isEnd ? "main.py가 결과를 글자로 만들어 화면에 보여 줍니다. 아래 그림 칸이 화면에 나오는 글자입니다. 이 명령은 여기서 끝납니다." : "")) + "</p>" +
+        (row.ds ? '<p class="nds"><span class="nk2">자료구조</span>' + row.ds.replace("<br>", " · ") + "</p>" : "");
+      if (row.r && !isEnd) res = box("그 결과", row.r, false);
     } else if (s.lead) {
       h = "<h2>" + esc(s.lead.t) + '</h2><p class="nw">' + esc(s.lead.w) + "</p>";
     } else {
       h = (s.cmd ? '<div class="nl">앞에서 본 명령</div>' : "") + "<h2>" + esc(s.cmd ? "왼쪽 순서가 한 번에 실행됩니다" : s.title) + "</h2>" +
-        (s.sub ? '<p class="nw">' + esc(s.sub) + "</p>" : "") +
-        (s.cmd ? '<div class="nfacts"><div class="nf out"><span class="nk">화면에 나오는 글자</span><pre>' + esc(s.rows[s.rows.length - 1].r) + "</pre></div></div>" : "") +
-        (s.note ? '<p class="fnote">' + esc(s.note) + "</p>" : "");
+        (s.sub ? '<p class="nw">' + esc(s.sub) + "</p>" : "") + (s.note ? '<p class="fnote">' + esc(s.note) + "</p>" : "");
+      if (s.cmd) res = box("화면에 나오는 글자", s.rows[s.rows.length - 1].r, true);
     }
-    $("pnow").innerHTML = h;
+    $("pnow").innerHTML = h + (res || '<div class="nres empty"></div>');
   }
-  // 오른쪽 아래 그림 ①: 구조 그림, 리스트, handlers 표
+
+  // 그림 칸: 커밋 그래프(기본), 자료구조 그림, 화면 출력 중 하나
+  const dictBig = (name, kh, vh, rows) => '<div><div class="dname"><code>' + name + '</code><span class="ty">dict</span></div><table class="dict big"><thead><tr><th>' + kh + "</th><th></th><th>" + vh + "</th><th></th></tr></thead><tbody>" +
+    rows.map((x) => '<tr class="' + (x[3] || "") + '"><td><span class="k' + (x[4] ? " emp" : "") + '">' + x[0] + '</span></td><td class="ar">→</td><td><span class="v ' + (x[1] === null ? "nil" : x[4] ? "emp" : "fn") + '">' + (x[1] === null ? "None" : x[1]) + "</span></td><td>" + (x[2] || "") + "</td></tr>").join("") + "</tbody></table></div>";
+  const emptyRow = [["(아직 없음)", "(아직 없음)", "", "", true]];
   const DRAW = {
     pipe: (s) => {
-      const k = s.k, st = (i) => (k === 0 ? "" : k === i ? " on" : k > i ? "" : " off"), ex = (i, t) => (k === 0 || k >= i ? "<code>" + t + "</code>" : "");
-      const box = (cls, n, role, file, t) => '<div class="pbox ' + cls + st(n) + '"><span class="pn">' + n + "</span><b>" + role + "</b><small>" + file + "</small>" + ex(n, t) + "</div>";
-      return '<div class="ph"><b>단계마다 일하는 곳</b><span>동그라미 번호 = 왼쪽 순서의 번호</span></div><div class="pipe">' +
-        box("p1", 1, "명령을 친다", "터미널", 'commit "Add login"') + '<span class="parr a1">→</span>' + box("p2", 2, "알아듣는다", "main.py", "'commit' + ['Add login']") + '<span class="parr a2">→</span>' +
-        box("p3", 3, "기억한다", "repository.py (저장소)", "커밋 한 줄 추가") + '<span class="parr a3">→</span>' + box("p4", 5, "결과를 찍는다", "main.py → 화면", "[main 356a192] Add login") +
-        '<span class="pdown">↕ 필요할 때만</span>' + box("pcalc", 4, "계산한다", "graph.py · sorting.py · index.py", "찾아보기에 단어 적기") + "</div>";
+      const k = s.k, st = (i) => (k === 0 ? "" : k === i ? " on" : k > i ? "" : " off");
+      const b = (n, role, file, full) => '<div class="vb' + (full ? " full" : "") + st(n) + '"><span class="pn">' + n + "</span><b>" + role + "</b><small>" + file + "</small></div>";
+      return ["단계마다 일하는 곳", "번호 = 순서의 번호", '<div class="vp">' + b(1, "명령을 친다", "터미널", true) + '<span class="vdown">↓</span>' + b(2, "알아듣는다", "main.py", true) + '<span class="vdown">↓</span>' +
+        b(3, "기억한다", "repository.py") + b(4, "계산한다", "graph.py · sorting.py · index.py") + '<span class="vdown">↓</span>' + b(5, "결과를 찍는다", "main.py → 화면", true) + "</div>"];
     },
-    split: () => '<div class="ph"><b>글자 한 줄이 리스트가 됩니다</b><span><span class="ty">list</span>순서가 있는 값의 줄</span></div><div class="draw"><span class="bigbox">init "Alice"</span><span class="bigarr">→</span>' +
-      '<div class="cells"><div class="cell hot"><div class="ci">0번 칸</div><div class="cv">\'init\'</div><div class="cn">명령</div></div><div class="cell"><div class="ci">1번 칸</div><div class="cv">\'Alice\'</div><div class="cn" style="color:var(--sub)">인자</div></div></div></div>',
-    handlers: () => '<div class="ph"><b>handlers</b><span><span class="ty">dict</span>명령 이름(key)으로 맡을 함수(value)를 찾는 표</span></div>' +
-      '<table class="dict big"><thead><tr><th>key (명령 이름)</th><th></th><th>value (맡을 함수)</th><th></th></tr></thead><tbody>' +
-      [["init", "cmd_init", "hotr", "◀ 이번에 꺼낸 줄"], ["commit", "cmd_commit", "faint", ""], ["branch", "cmd_branch", "faint", ""], ["log", "cmd_log", "faint", ""]].map((x) =>
-        '<tr class="' + x[2] + '"><td><span class="k">"' + x[0] + '"</span></td><td class="ar">→</td><td><span class="v fn">' + x[1] + '</span></td><td style="font-family:var(--font);font-size:12.5px;font-weight:700;color:var(--cmd)">' + x[3] + "</td></tr>").join("") +
-      '</tbody></table><div class="dcap">표에는 명령 8개와 help가 모두 들어 있습니다. 여기서는 네 줄만 그렸습니다.</div>'
+    split: () => ["글자 한 줄이 리스트가 됩니다", '<span class="ty">list</span>순서가 있는 값의 줄', '<div class="draw"><span class="bigbox">init "Alice"</span><span class="bigarr">→</span>' +
+      '<div class="cells"><div class="cell hot"><div class="ci">0번 칸</div><div class="cv">\'init\'</div><div class="cn">명령</div></div><div class="cell"><div class="ci">1번 칸</div><div class="cv">\'Alice\'</div><div class="cn" style="color:var(--sub)">인자</div></div></div></div>'],
+    handlers: () => ["명령 이름으로 함수를 찾는 표", "key로 value를 한 번에 찾는다", '<div class="draw">' + dictBig("handlers", "key (명령 이름)", "value (맡을 함수)",
+      [['"init"', "cmd_init", '<span style="font-family:var(--font);font-size:12px;font-weight:700;color:var(--cmd)">◀ 이번에 꺼낸 줄</span>', "hotr"], ['"commit"', "cmd_commit", "", "faint"], ['"branch"', "cmd_branch", "", "faint"], ["…", "…", "", "faint"]]) + "</div>"],
+    "d-user": () => ["방금 만든 것: user", '<span class="ty">str</span>값 하나를 담는 상자', '<div class="draw"><div><div class="dname"><code>user</code><span class="ty">str</span></div><span class="bigbox">"Alice"</span></div><div class="dcap">오른쪽 저장소의 이름표 묶음에 같은 상자가 생겼습니다.</div></div>'],
+    "d-com": () => ["방금 만든 것: 빈 표 두 개", '<span class="ty">dict</span>key로 value를 찾는 표', '<div class="draw">' + dictBig("commits", "key (hash)", "value (커밋 한 장)", emptyRow) + dictBig("children", "key (hash)", "value (자식 목록)", emptyRow) + "</div>"],
+    "d-branches": () => ["방금 만든 것: branches", '<span class="ty">dict</span>key로 value를 찾는 표', '<div class="draw">' + dictBig("branches", "key (브랜치 이름)", "value (끝 커밋)", [['"main"', null, "", "hotr"]]) + '<div class="dcap">None = 아직 가리킬 커밋이 없다는 뜻입니다.</div></div>'],
+    "d-head": () => ["방금 만든 것: head", '<span class="ty">str</span>브랜치의 이름을 담는 상자', '<div class="draw"><div><div class="dname"><code>head</code><span class="ty">str</span></div><span class="bigbox ref">"main"</span></div><span class="bigarr">→</span>' +
+      dictBig("branches", "key", "value", [['"main"', null, '<span class="hd">◀ head</span>', "hotr"]]) + '<div class="dcap">head에 적힌 이름으로 branches에서 줄을 찾으면 지금 커밋이 나옵니다.</div></div>'],
+    "d-idx": () => ["방금 만든 것: 빈 찾아보기 두 개", '<span class="ty">dict</span>key로 value를 찾는 표', '<div class="draw">' + dictBig("keyword_index", "key (단어)", "value (커밋 목록)", emptyRow) + dictBig("author_index", "key (작성자)", "value (커밋 목록)", emptyRow) + "</div>"],
+    out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
-  function renderDraw(s) { const e = $("pdraw"); e.hidden = !s.pic; if (s.pic) e.innerHTML = DRAW[s.pic](s); }
+  function graphHTML(s) {
+    let nodes, edges = [], notes = [];
+    const r = s.repo, m = s.g, pos = LAYOUT[s.layout];
+    if (s.alt) { nodes = s.alt.nodes; edges = s.alt.edges; notes = s.alt.notes || []; }
+    else {
+      nodes = r.commits.map((c) => ({ id: c.hash, x: pos[c.hash][0], y: pos[c.hash][1], l1: c.hash, l2: c.author + " · " + c.time.slice(11, 16),
+        cls: (m.n && m.n[c.hash]) || "", badge: m.b && m.b[c.hash], tags: r.branches.filter((b) => b[1] === c.hash).map((b) => b[0]) }));
+      r.commits.forEach((c) => c.parents.forEach((p) => edges.push([c.hash, p, (m.e && m.e[c.hash + ">" + p]) || ""])));
+    }
+    const head = s.alt ? null : r.head, at = {};
+    nodes.forEach((n) => { at[n.id] = n; });
+    let html = '<svg viewBox="0 0 520 300" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+      ["", "hl", "dimmed", "bad", "done"].map((c) => '<marker id="mk-' + (c || "base") + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="' + (c === "hl" ? 5 : 7) + '" markerHeight="' + (c === "hl" ? 5 : 7) + '" orient="auto"><path d="M0,0L10,5L0,10z" class="mk ' + c + '"/></marker>').join("") + "</defs>";
+    edges.forEach((e) => {
+      const a = at[e[0]], b = at[e[1]], t = 0.56;
+      html += '<polyline class="ge ' + (e[2] || "") + '" points="' + a.x + "," + a.y + " " + (a.x + (b.x - a.x) * t) + "," + (a.y + (b.y - a.y) * t) + " " + b.x + "," + b.y +
+        '" marker-mid="url(#mk-' + (e[2] || "base") + ')" vector-effect="non-scaling-stroke"/>';
+    });
+    html += "</svg>";
+    nodes.forEach((n) => {
+      html += '<div class="gn ' + (n.cls || "") + (n.l1.length <= 2 ? " small" : "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%" data-k="n-' + n.id + '">' +
+        '<div class="gnb"><b>' + esc(n.l1) + "</b>" + (n.l2 ? "<small>" + esc(n.l2) + "</small>" : "") + "</div>";
+      if (n.tags && n.tags.length) html += '<div class="gtags">' + n.tags.map((t) => '<span class="gtrow">' + (t === head ? '<span class="gt head" data-k="t-HEAD">HEAD →</span>' : "") +
+        '<span class="gt" data-k="t-' + esc(t) + '">' + esc(t) + "</span></span>").join("") + "</div>";
+      if (n.badge) html += '<div class="gbadge">' + esc(n.badge) + "</div>";
+      html += "</div>";
+    });
+    notes.forEach((n) => { html += '<div class="gnote ' + (n.cls || "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%">' + esc(n.text) + "</div>"; });
+    if (!nodes.length) html += '<div class="gempty">아직 커밋이 없습니다.<br>커밋 표에 줄이 생기면 여기에 그려집니다.</div>';
+    const leg = s.ch >= 4 && s.ch <= 6 && !s.alt;
+    return '<div class="gbox" id="gbox">' + html + '</div><div class="gleg"' + (leg ? "" : ' style="visibility:hidden"') + '><span><i class="l-wait"></i>기다리는 중</span><span><i class="l-cur"></i>지금 보는 커밋</span><span><i class="l-done"></i>끝난 커밋</span><span><i class="l-path"></i>찾은 길</span></div>';
+  }
+  function renderPic(s) {
+    const e = $("ppic");
+    const d = s.pic ? DRAW[s.pic](s) : ["커밋 그래프", s.gsub || '커밋 표를 그린 그림 · 화살표 = "내 부모는 저 커밋"', graphHTML(s)];
+    e.classList.toggle("g", !s.pic);
+    e.innerHTML = '<div class="ph"><b>' + d[0] + "</b><span>" + d[1] + '</span></div><div class="picb">' + d[2] + "</div>";
+  }
 
-  // 오른쪽 아래 그림 ②: 저장소. 자료구조 모양으로 그리고, 아직 만들지 않은 것은 보이지 않는다
+  // 저장소: 묶음과 칸의 자리는 항상 같다. 아직 만들지 않은 것은 자리만 차지하고 보이지 않는다
   function renderStore(s, p) {
     const r = s.repo, pr = p ? p.repo : null, hot = s.hot;
-    const has = (list, k) => !!list && list.indexOf(k) >= 0, part = (k) => s.parts.indexOf(k) >= 0;
-    const showRef = part("ref") && (made(r, "user") || made(r, "branches") || made(r, "head")), showCom = part("com") && made(r, "com"), showIdx = part("idx") && made(r, "idx");
-    $("pstore").hidden = s.ch === 0 || s.dim || !(showRef || showCom || showIdx);     // 설명용 장면(dim)은 그래프만 보여 준다
-    if ($("pstore").hidden) return;
-    $("g-ref").hidden = !showRef; $("g-com").hidden = !showCom; $("g-idx").hidden = !showIdx;
-    $("sgroups").classList.toggle("wide2", part("ref") && part("com") && part("idx") && !s.graph);
-    $("pstore").classList.toggle("dim", s.dim); $("dimnote").hidden = !s.dim;
+    const has = (list, k) => !!list && list.indexOf(k) >= 0;
+    $("pstore").classList.toggle("hotp", !!hot.store);
     const chg = (now, before) => (p && JSON.stringify(now) !== JSON.stringify(before) ? " new" : "");
-    const card = (k, ty, gloss, body, cls) => '<div class="var' + (cls || "") + (has(hot.ref, k) ? " hot" : "") + '"><div class="vh"><code>' + k + '</code><span class="ty">' + ty + "</span>" + gloss + "</div>" + body + "</div>";
-    $("refs").innerHTML =
-      (made(r, "user") ? card("user", "str", "지금 사용자", '<span class="sbox' + chg(r.user, pr && pr.user) + '">"' + esc(r.user) + '"</span>') : "") +
-      (made(r, "head") ? card("head", "str", "지금 브랜치의 이름", '<span class="sbox ref' + chg(r.head, pr && made(pr, "head") ? pr.head : null) + '">"' + esc(r.head) + '"</span>') : "") +
-      (made(r, "branches") ? card("branches", "dict", "브랜치 이름으로 끝 커밋을 찾는 표", '<table class="dict"><thead><tr><th>key (브랜치 이름)</th><th></th><th>value (끝 커밋)</th><th></th></tr></thead><tbody>' +
+    const card = (k, ty, gloss, body, cls, on) => '<div class="var' + (cls || "") + (on ? "" : " ghost") + (has(hot.ref, k) ? " hot" : "") + '"><div class="vh"><code>' + k + '</code><span class="ty">' + ty + "</span>" + gloss + "</div>" + body + "</div>";
+    $("refs").innerHTML = (made(r, "user") ? "" : '<div class="snote" style="position:absolute;left:0;right:0;top:44px">아직 init 전이라 비어 있습니다. INIT에서 하나씩 만들어집니다.</div>') +
+      card("user", "str", "", '<span class="sbox' + chg(r.user, pr && pr.user) + '">"' + esc(r.user || "-") + '"</span>', " inl", made(r, "user")) +
+      card("head", "str", "", '<span class="sbox ref' + chg(r.head, pr && made(pr, "head") ? pr.head : null) + '">"' + esc(r.head) + '"</span>', " inl", made(r, "head")) +
+      card("branches", "dict", "key 브랜치 이름 → value 그 브랜치의 끝 커밋", '<table class="dict"><tbody>' +
         r.branches.map((b) => {
           const before = pr && made(pr, "branches") ? (pr.branches.find((x) => x[0] === b[0]) || [null, "-"])[1] : "-";
           return '<tr><td><span class="k">"' + esc(b[0]) + '"</span></td><td class="ar">→</td><td><span class="v ' + (b[1] ? "hash" : "nil") + (has(hot.ref, "b:" + b[0]) ? " hot" : "") + chg(b[1], before) + '">' + (b[1] ? '"' + b[1] + '"' : "None") + "</span></td><td>" +
             (made(r, "head") && r.head === b[0] ? '<span class="hd">◀ head</span>' : "") + "</td></tr>";
-        }).join("") + "</tbody></table>", " full") : "");
+        }).join("") + "</tbody></table>", " full", made(r, "branches"));
     const empty = (name, kv, isHot) => '<div class="ed' + (isHot ? " hot" : "") + '"><code>' + name + '</code><span class="ty">dict</span>' + kv + '<span class="eb">{ } 비어 있음</span></div>';
-    $("comhead").innerHTML = '<i class="gl graph">커밋 표</i>' + (r.commits.length ? '<code>commits</code><span class="ty">dict</span>hash → 커밋 한 장 · <code>children</code><span class="ty">dict</span>hash → 자식 목록' : "커밋을 담는 표 두 개");
-    if (!r.commits.length) $("ctab").innerHTML = '<div class="emptyd">' + empty("commits", "hash → 커밋 한 장", has(hot.grp, "g-com")) + empty("children", "hash → 자식 목록", has(hot.grp, "g-com")) + "</div>";
+    if (!made(r, "com")) $("ctab").innerHTML = "";
+    else if (!r.commits.length) $("ctab").innerHTML = '<div class="emptyd">' + empty("commits", "hash → 커밋 한 장", has(hot.grp, "g-com")) + empty("children", "hash → 자식 목록", has(hot.grp, "g-com")) + "</div>";
     else {
       let h = '<table class="rtab"><thead><tr><th>hash (키)</th><th>message</th><th>author</th><th>parents 부모</th><th>children 자식</th></tr></thead><tbody>';
       r.commits.forEach((c) => {
@@ -797,48 +849,9 @@ code, .mono { font-family: var(--mono); }
       const b = before && before.find((x) => x[0] === row[0]);
       return '<div class="irow' + (has(hotKeys, row[0]) ? " hot" : "") + (p && (!b || b[1].length !== row[1].length) ? " new" : "") + '"><b>' + esc(row[0]) + "</b><span>[" + row[1].join(", ") + "]</span></div>";
     }).join("");
-    $("idxbody").innerHTML = !r.kw.length ? '<div class="emptyd">' + empty("keyword_index", "단어 → 커밋 목록", has(hot.grp, "g-idx")) + empty("author_index", "작성자 → 커밋 목록", has(hot.grp, "g-idx")) + "</div>" :
-      '<div class="bh2"><code>keyword_index</code><span class="ty">dict</span>단어 → 커밋 목록</div><div class="idx">' + idxHTML(r.kw, pr && pr.kw, hot.kw) + "</div>" +
-      '<div class="bh2"><code>author_index</code><span class="ty">dict</span>작성자 → 커밋 목록</div><div class="idx">' + idxHTML(r.au, pr && pr.au, hot.au) + "</div>";
-  }
-
-  function graphSpec(s) {
-    if (s.alt) return s.alt;
-    const r = s.repo, m = s.g;
-    const nodes = r.commits.map((c) => ({ id: c.hash, x: LAYOUT[c.hash][0], y: LAYOUT[c.hash][1], l1: c.hash, l2: c.author + " · " + c.time.slice(11, 16),
-      cls: (m.n && m.n[c.hash]) || "", badge: m.b && m.b[c.hash], tags: r.branches.filter((b) => b[1] === c.hash).map((b) => b[0]) }));
-    const edges = [];
-    r.commits.forEach((c) => c.parents.forEach((p) => edges.push([c.hash, p, (m.e && m.e[c.hash + ">" + p]) || ""])));
-    return { nodes: nodes, edges: edges, notes: [] };
-  }
-  function renderGraph(s) {
-    $("pgraph").hidden = !s.graph;
-    if (!s.graph) return;
-    const g = graphSpec(s), head = s.alt ? null : s.repo.head, at = {};
-    g.nodes.forEach((n) => { at[n.id] = n; });
-    let svg = '<svg viewBox="0 0 520 300" preserveAspectRatio="none" aria-hidden="true"><defs>' +
-      ["", "hl", "dimmed", "bad", "done"].map((c) => '<marker id="mk-' + (c || "base") + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="' + (c === "hl" ? 5 : 7) + '" markerHeight="' + (c === "hl" ? 5 : 7) + '" orient="auto"><path d="M0,0L10,5L0,10z" class="mk ' + c + '"/></marker>').join("") + "</defs>";
-    g.edges.forEach((e) => {
-      const a = at[e[0]], b = at[e[1]], t = 0.56;
-      svg += '<polyline class="ge ' + (e[2] || "") + '" points="' + a.x + "," + a.y + " " + (a.x + (b.x - a.x) * t) + "," + (a.y + (b.y - a.y) * t) + " " + b.x + "," + b.y +
-        '" marker-mid="url(#mk-' + (e[2] || "base") + ')" vector-effect="non-scaling-stroke"/>';
-    });
-    let html = svg + "</svg>";
-    g.nodes.forEach((n) => {
-      const small = n.l1.length <= 2;
-      html += '<div class="gn ' + (n.cls || "") + (small ? " small" : "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%" data-k="n-' + n.id + '">' +
-        '<div class="gnb"><b>' + esc(n.l1) + "</b>" + (n.l2 ? "<small>" + esc(n.l2) + "</small>" : "") + "</div>";
-      if (n.tags && n.tags.length) {
-        html += '<div class="gtags">' + n.tags.map((t) => '<span class="gtrow">' + (t === head ? '<span class="gt head" data-k="t-HEAD">HEAD →</span>' : "") +
-          '<span class="gt" data-k="t-' + esc(t) + '">' + esc(t) + "</span></span>").join("") + "</div>";
-      }
-      if (n.badge) html += '<div class="gbadge">' + esc(n.badge) + "</div>";
-      html += "</div>";
-    });
-    (g.notes || []).forEach((n) => { html += '<div class="gnote ' + (n.cls || "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%">' + esc(n.text) + "</div>"; });
-    $("gbox").innerHTML = html;
-    $("gsub").textContent = s.gsub || '커밋 표를 그린 그림 · 화살표 = "내 부모는 저 커밋"';
-    $("gleg").hidden = s.ch < 4 || s.ch > 6 || !!s.alt;
+    $("idxbody").innerHTML = !made(r, "idx") ? "" : !r.kw.length ? '<div class="emptyd">' + empty("keyword_index", "단어 → 커밋 목록", has(hot.grp, "g-idx")) + empty("author_index", "작성자 → 커밋 목록", has(hot.grp, "g-idx")) + "</div>" :
+      '<div class="idx">' + idxHTML(r.kw, pr && pr.kw, hot.kw) + "</div>" +
+      '<div class="bh2"><code>author_index</code><span class="ty">dict</span>작성자 → 커밋 목록</div><div class="idx one">' + idxHTML(r.au, pr && pr.au, hot.au) + "</div>";
   }
 
   // ---------- 측정 장면과 정리 (표와 카드) ----------
@@ -920,14 +933,12 @@ code, .mono { font-family: var(--mono); }
   function render(i) {
     idx = Math.max(0, Math.min(S.length - 1, i));
     const s = S[idx], forward = shown !== null && idx === shown + 1, p = forward ? S[idx - 1] : null;
-    const before = reduce || !forward || !S[idx - 1].graph || !s.graph ? null : capture();
+    const isGraph = (x) => !x.wide && !x.pic;
+    const before = reduce || !forward || !isGraph(S[idx - 1]) || !isGraph(s) ? null : capture();
     renderTop(s); renderWide(s);
-    if (!s.wide) {
-      renderRail(s); renderNow(s); renderDraw(s); renderGraph(s); renderStore(s, p && !p.wide ? p : null);
-      $("pic").classList.toggle("two", !$("pgraph").hidden && !$("pstore").hidden);
-    }
+    if (!s.wide) { renderRail(s); renderNow(s); renderPic(s); renderStore(s, p && !p.wide ? p : null); }
     if (before) flip(before);
-    // 넘길 때 '지금 하는 일' 칸이 화면 밖이면 그 칸으로 (좁은 화면에서 아래로 내려가 있었을 때)
+    // 좁은 화면에서 아래로 내려가 있었다면 '지금 하는 일' 칸으로 돌아온다
     if (shown !== null) {
       const b = (s.wide ? $("wide") : $("pnow")).getBoundingClientRect();
       if (b.top < 0 || b.top > window.innerHeight * 0.55) window.scrollTo({ top: Math.max(0, window.scrollY + b.top - 12), behavior: reduce ? "auto" : "smooth" });

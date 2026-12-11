@@ -143,20 +143,20 @@ Found 1 commit:
 | 에러 메시지 표준 (`Invalid args`, `Unknown branch`, `Unknown commit`) | `MiniGitCLI.execute`, `MiniGitError` | [7단계](#7단계-에러-처리) `07_errors`, `test_error_messages` |
 | 커밋 필드 hash / message / author / timestamp / parents | [`repository.py`](minigit/repository.py) `Commit` | `test_commit_fields` |
 | 부모 0개 이상 | `Commit.parents` (목록) | 첫 커밋은 `[]`, [2단계](#2단계-커밋과-브랜치) |
-| 커밋 그래프는 DAG | 부모는 항상 이미 있는 커밋(HEAD) + `topological_order`의 사이클 검사 | `test_topological_order_detects_cycle`, [애니메이션 사이클 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-35) |
+| 커밋 그래프는 DAG | 부모는 항상 이미 있는 커밋(HEAD) + `topological_order`의 사이클 검사 | `test_topological_order_detects_cycle`, [애니메이션 사이클 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-39) |
 | hash로 빠르게 찾기 (해시맵) | `Repository.commits` (`dict`) | [규모가 커지면](#규모가-커지면): 10만 개에서도 0.06 µs |
 | hash 세션 내 유일 | `Repository._new_hash` (카운터 + 있으면 다시) | `test_unique_even_when_seven_chars_collide`, `test_collision_is_retried`, [애니메이션 hash 만들기](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-16) |
-| 역색인 2종 (keyword, author), 순회 없이 검색 | [`index.py`](minigit/index.py) `InvertedIndex`, `Repository.search_keyword`, `search_author` | [5단계](#5단계-search), `test_search_keyword_uses_index_and_ignores_case`, [애니메이션 SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) |
+| 역색인 2종 (keyword, author), 순회 없이 검색 | [`index.py`](minigit/index.py) `InvertedIndex`, `Repository.search_keyword`, `search_author` | [5단계](#5단계-search), `test_search_keyword_uses_index_and_ignores_case`, [애니메이션 SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-55) |
 | 키워드 = 공백으로 나누고 소문자로 | `tokenize` | `test_tokenize_split_and_lower` |
-| 정렬 직접 구현, 기준을 바꿀 수 있게 | [`sorting.py`](minigit/sorting.py) `merge_sort(items, key)` | `TestSorting` 3개, [애니메이션 정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-55) |
+| 정렬 직접 구현, 기준을 바꿀 수 있게 | [`sorting.py`](minigit/sorting.py) `merge_sort(items, key)` | `TestSorting` 3개, [애니메이션 정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-62) |
 | `INIT`: main 브랜치, HEAD, 사용자 | `MiniGitCLI.cmd_init`, `Repository.__init__` | [2단계](#2단계-커밋과-브랜치), `test_init_sets_branch_head_user` |
-| `BRANCH`: 현재 HEAD 커밋을 가리키는 새 브랜치 | `Repository.create_branch` | [2단계](#2단계-커밋과-브랜치), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-21) |
-| `SWITCH`: HEAD 이동 | `Repository.switch` | [2단계](#2단계-커밋과-브랜치), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-23) |
+| `BRANCH`: 현재 HEAD 커밋을 가리키는 새 브랜치 | `Repository.create_branch` | [2단계](#2단계-커밋과-브랜치), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-22) |
+| `SWITCH`: HEAD 이동 | `Repository.switch` | [2단계](#2단계-커밋과-브랜치), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-25) |
 | `COMMIT`: HEAD를 부모로 새 커밋, 그때 역색인 갱신 | `Repository.commit` | `test_commit_goes_to_current_branch`, `test_branches_grow_separately`, [애니메이션 COMMIT 흐름](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-15) |
-| `LOG`: 부모가 항상 자식보다 먼저 | [`graph.py`](minigit/graph.py) `topological_order` | [3단계](#3단계-log), `test_log_parents_before_children`, [애니메이션 LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-29) |
+| `LOG`: 부모가 항상 자식보다 먼저 | [`graph.py`](minigit/graph.py) `topological_order` | [3단계](#3단계-log), `test_log_parents_before_children`, [애니메이션 LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) |
 | `LOG --sort-by=date\|author` | `Repository.log_sorted` → `merge_sort` | [6단계](#6단계-정렬), `test_log_sort_by_author_and_date` |
-| `PATH`: 무방향 최단 경로, 없으면 `No path` | `shortest_path` + `Repository._undirected_neighbors` | [4단계](#4단계-path와-ancestors), `test_path`, `test_no_path_between_unconnected_commits`, [애니메이션 PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-36) |
-| 최단 경로가 여러 개면 사전순 최소 | `shortest_path` (거리가 줄어드는 이웃 중 가장 작은 hash) | `test_shortest_path_picks_smallest_when_tied`, [애니메이션 설명용 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-42) |
+| `PATH`: 무방향 최단 경로, 없으면 `No path` | `shortest_path` + `Repository._undirected_neighbors` | [4단계](#4단계-path와-ancestors), `test_path`, `test_no_path_between_unconnected_commits`, [애니메이션 PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-40) |
+| 최단 경로가 여러 개면 사전순 최소 | `shortest_path` (거리가 줄어드는 이웃 중 가장 작은 hash) | `test_shortest_path_picks_smallest_when_tied`, [애니메이션 설명용 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-47) |
 | `ANCESTORS`: 모든 조상을 빠짐없이 | `find_ancestors` → `bfs_order` | [4단계](#4단계-path와-ancestors), `test_ancestors`, `test_ancestors_all_and_no_duplicates` |
 | `SEARCH <keyword>`, `SEARCH --author=` | `search_keyword`, `search_author` | [5단계](#5단계-search) `05_search` |
 | `mini-git>` REPL, exit / quit | `main.py` `main` | [1단계](#1단계-실행과-종료) |
@@ -225,7 +225,7 @@ Bye!
 
 ### 2단계. 커밋과 브랜치
 
-INIT으로 main · HEAD · 사용자가 정해지고, BRANCH → SWITCH 뒤의 COMMIT이 그 브랜치에만 쌓이는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 구조 분리](docs/evaluation.md#e2-1) · [hash 중복 방지](docs/evaluation.md#e2-2) · ▶ [INIT · COMMIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) · [브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-20) · 파일: `practice/01_commit_branch`
+INIT으로 main · HEAD · 사용자가 정해지고, BRANCH → SWITCH 뒤의 COMMIT이 그 브랜치에만 쌓이는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 구조 분리](docs/evaluation.md#e2-1) · [hash 중복 방지](docs/evaluation.md#e2-2) · ▶ [INIT · COMMIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) · [브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-21) · 파일: `practice/01_commit_branch`
 
 `python3 main.py`를 띄워서 칩니다.
 
@@ -307,7 +307,7 @@ mini-git> commit "Fix login bug"
 
 ### 3단계. LOG
 
-부모 커밋이 항상 자식 커밋보다 먼저 출력되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 3 왜 DAG](docs/evaluation.md#e3-1) · [위상 정렬](docs/evaluation.md#e3-2) · ▶ [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-29) (큐에서 하나씩 꺼내 출력) · [사이클이 있다면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-35) · 파일: `practice/02_log`
+부모 커밋이 항상 자식 커밋보다 먼저 출력되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 3 왜 DAG](docs/evaluation.md#e3-1) · [위상 정렬](docs/evaluation.md#e3-2) · ▶ [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) (큐에서 하나씩 꺼내 출력) · [사이클이 있다면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-39) · 파일: `practice/02_log`
 
 ![위상 정렬](docs/images/topo_sort.svg)
 
@@ -356,7 +356,7 @@ LOG():  # 부모가 항상 먼저 나오는 순서로 출력 (위상 정렬, Kah
 
 ### 4단계. PATH와 ANCESTORS
 
-두 커밋 사이의 가장 짧은 길, 길이 없을 때의 `No path`, 그리고 조상이 빠짐없이 나오는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 탐색 재사용](docs/evaluation.md#e2-4) · [항목 3 BFS와 무방향](docs/evaluation.md#e3-3) · ▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-36) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-42) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-43) · [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-44) · 파일: `practice/03_path_ancestors`, `practice/04_no_path`
+두 커밋 사이의 가장 짧은 길, 길이 없을 때의 `No path`, 그리고 조상이 빠짐없이 나오는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 탐색 재사용](docs/evaluation.md#e2-4) · [항목 3 BFS와 무방향](docs/evaluation.md#e3-3) · ▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-40) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-47) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-48) · [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) · 파일: `practice/03_path_ancestors`, `practice/04_no_path`
 
 **4-1. 최단 경로**
 
@@ -471,7 +471,7 @@ No ancestors: da4b923 is a root commit
 
 ### 5단계. SEARCH
 
-단어와 작성자로 커밋을 찾는지, 대소문자를 가리지 않는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 색인 갱신 시점](docs/evaluation.md#e2-3) · [항목 3 역색인이 빠른 이유](docs/evaluation.md#e3-5) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) · [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-19) · 파일: `practice/05_search`
+단어와 작성자로 커밋을 찾는지, 대소문자를 가리지 않는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 색인 갱신 시점](docs/evaluation.md#e2-3) · [항목 3 역색인이 빠른 이유](docs/evaluation.md#e3-5) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-55) · [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-19) · 파일: `practice/05_search`
 
 ![역색인](docs/images/inverted_index.svg)
 
@@ -530,7 +530,7 @@ SEARCH --author=name:
 
 ### 6단계. 정렬
 
-작성자순 · 날짜순으로 정렬되고, 같은 작성자의 커밋은 만든 순서가 유지되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 3 정렬 복잡도와 안정성](docs/evaluation.md#e3-4) · ▶ [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-55) · [값이 같을 때](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-58) · 파일: `practice/06_sort`
+작성자순 · 날짜순으로 정렬되고, 같은 작성자의 커밋은 만든 순서가 유지되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 3 정렬 복잡도와 안정성](docs/evaluation.md#e3-4) · ▶ [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-62) · [값이 같을 때](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-65) · 파일: `practice/06_sort`
 
 앞의 저장소는 작성자순으로 정렬해도 순서가 그대로라서, **새로 실행해** 작성자를 섞어 커밋합니다 (Zoe → Alice → Zoe → Bob).
 
@@ -711,7 +711,7 @@ Unknown command: hello (type HELP)
 
 | 함께 보는 문서 | 내용 |
 |---|---|
-| [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 왼쪽에 순서, 가운데에 지금 하는 일 하나(무엇을, 왜, 그 결과, 자료구조), 아래에 그 결과를 그린 그림. 한 장면에 한 줄씩 진행. 구조(명령 한 줄이 지나가는 길) → INIT → COMMIT → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 순서이고, 그 줄이 바꾼 저장소 칸이 옆에 표시됨. 저장소는 자료구조 모양(문자열 상자, dict의 key → value)으로 그림 |
+| [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 왼쪽에 순서, 가운데 위에 지금 하는 일 하나(무엇을, 왜, 그 결과, 자료구조), 그 아래에 그림, 오른쪽에 저장소. 네 칸의 자리와 크기는 처음부터 끝까지 같고 안의 내용만 바뀝니다. 한 장면에 한 줄씩 진행. 구조(명령 한 줄이 지나가는 길) → INIT → COMMIT → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 순서이고, 그 줄이 바꾼 저장소 칸이 옆에 표시됨. 저장소는 자료구조 모양(문자열 상자, dict의 key → value)으로 그림 |
 | [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (`docs/memory.html`) | **명령을 직접 쳐 보는 저장소 표.** 실제 프로그램과 같은 규칙으로 동작하고, 방금 명령이 읽은 칸과 쓴 칸, 명령별 읽기 · 쓰기 표, B5-1(Mini Redis)과의 구조 비교를 보여 줌 |
 | [practice/](practice/) | 따라 치기 2~7단계의 명령(`.txt`)과 나와야 할 화면(`.expected`) |
 | [docs/evaluation.md](docs/evaluation.md) | **평가표 항목 1~4 정리.** 질문마다 보여줄 곳(그림, 코드 위치, 애니메이션 장면)과 말하기 예시 |
