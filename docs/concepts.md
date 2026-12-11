@@ -53,7 +53,7 @@ Git이 기록하는 것은 "파일이 이렇게 바뀌었다"는 **커밋**과, 
 - `SWITCH`는 `head` 글자만 바꿉니다.
 - `COMMIT`은 새 커밋을 만들고 **`branches[head]`만** 새 커밋으로 옮깁니다. 다른 브랜치는 그 자리에 남습니다. 그래서 가지가 갈라집니다.
 
-▶ 이름표가 움직이는 모습: [애니메이션 2. 브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-10) · 명령을 직접 쳐서 표가 바뀌는 것 보기: [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)
+▶ 이름표가 움직이는 모습: [애니메이션 브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-12) · 명령을 직접 쳐서 표가 바뀌는 것 보기: [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)
 
 ### B5-1(Mini Redis)과 무엇이 다른가
 
@@ -125,7 +125,7 @@ Git이 기록하는 것은 "파일이 이렇게 바뀌었다"는 **커밋**과, 
 
 **Mini Git에서 사이클이 생길 수 없는 이유**: 새 커밋의 부모는 `branches[head]`, 즉 **이미 만들어진 커밋**입니다. 나중에 만들 커밋을 부모로 삼을 방법이 없으니 화살표는 언제나 먼저 만든 커밋을 향합니다.
 
-▶ [사이클이 있을 때 LOG가 멈추는 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-22) · 코드: [`graph.py`](../minigit/graph.py) `topological_order`의 마지막 `raise ValueError`
+▶ [사이클이 있을 때 LOG가 멈추는 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-27) · 코드: [`graph.py`](../minigit/graph.py) `topological_order`의 마지막 `raise ValueError`
 
 ---
 
@@ -164,7 +164,7 @@ self.commits["da4b923"]           # 한 번에 꺼냄, 평균 O(1)
 - 실제로 커밋 10만 개를 만들면 17번, 100만 개를 만들면 1,894번 겹칩니다. 확인 덕분에 덮어쓰인 커밋은 0개입니다.
 - 카운터로 만들기 때문에 **같은 순서로 명령하면 언제나 같은 hash**가 나옵니다. 이 문서와 테스트가 hash를 그대로 적을 수 있는 이유입니다.
 
-▶ [hash 만드는 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-6) · 코드: [`repository.py`](../minigit/repository.py) `_new_hash`
+▶ [hash 만드는 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-8) · 코드: [`repository.py`](../minigit/repository.py) `_new_hash`
 
 ---
 
@@ -202,7 +202,7 @@ self.commits["da4b923"]           # 한 번에 꺼냄, 평균 O(1)
 - 사이클이 있으면 진입 차수가 0이 되지 않는 커밋이 남아 출력 개수가 모자랍니다. 코드는 이때 에러를 냅니다.
 - 커밋과 연결을 한 번씩만 보므로 O(V + E).
 
-▶ [3. LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-17) (큐에서 꺼낼 때마다 터미널에 한 커밋씩 찍힘) · 코드: [`graph.py`](../minigit/graph.py) `topological_order`
+▶ [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-21) (큐에서 꺼낼 때마다 터미널에 한 커밋씩 찍힘) · 코드: [`graph.py`](../minigit/graph.py) `topological_order`
 
 ---
 
@@ -285,7 +285,7 @@ def bfs_order(start, neighbors):         # neighbors = "이 커밋의 이웃을 
 - **길이가 같은 길이 여러 개면**: 과제 규칙은 `hash1->hash2->…` 문자열이 사전순으로 가장 작은 길입니다. 걷다가 갈림길을 만나면 남은 거리가 1 줄어드는 이웃 중 **hash가 가장 작은 것**을 고릅니다. hash 길이가 모두 7자리라, 앞 칸에서 작은 것을 고르면 문자열 전체도 작습니다.
 - **도착점에서 끝까지 넓혀도 출발점이 안 나오면** 두 커밋은 이어져 있지 않습니다 → `No path`.
 
-▶ [4. PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-23) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-28) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-29) · [5. ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-30) · 코드: [`graph.py`](../minigit/graph.py) `bfs_order`, `bfs_distances`, `shortest_path`, `find_ancestors`
+▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-28) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-34) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-35) · [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-36) · 코드: [`graph.py`](../minigit/graph.py) `bfs_order`, `bfs_distances`, `shortest_path`, `find_ancestors`
 
 ---
 
@@ -339,7 +339,7 @@ else:                                # 같으면 왼쪽(원래 앞에 있던 것
 
 비교 기준은 `key` 함수로 넘깁니다. 같은 `merge_sort`가 `key=작성자`면 작성자순, `key=timestamp`면 날짜순이 됩니다.
 
-▶ [7. 정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-39) · 코드: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
+▶ [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-47) · 코드: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
 
 ---
 
@@ -397,7 +397,7 @@ else:                                # 같으면 왼쪽(원래 앞에 있던 것
 | 메시지를 전부 읽기 | 26.9 ms |
 | 역색인 | 0.36 µs (약 7만 배) |
 
-▶ [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-8) · [6. SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-35) · 코드: [`index.py`](../minigit/index.py) · [`repository.py`](../minigit/repository.py) `commit`, `search_keyword`
+▶ [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-11) · [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-41) · 코드: [`index.py`](../minigit/index.py) · [`repository.py`](../minigit/repository.py) `commit`, `search_keyword`
 
 ---
 
