@@ -154,6 +154,27 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.sx { border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.sxh { display: flex; align-items: baseline; gap: 6px; padding: 2px 12px 3px; background: var(--ink); color: var(--paper); font-size: 12px; white-space: nowrap; }
+.sxh code { font-size: 14px; font-weight: 700; } .sxh .ty { background: var(--paper); color: var(--ink); }
+.fr { box-sizing: border-box; overflow: hidden; padding: 2px 10px 2px 14px; border-top: 1.5px solid var(--ink); }
+#sx .fr:first-child { border-top: 0; }
+.fk { display: flex; align-items: baseline; gap: 4px; height: 20px; font-size: 12px; color: var(--sub); white-space: nowrap; }
+.fk code { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.fr.s { display: flex; align-items: center; height: var(--fs); } .fr.s .fk { flex: none; width: 250px; height: auto; }
+.fr.un .fk code { font-weight: 400; color: var(--sub); } .fr.un .ty { opacity: .45; }
+.fr.hot { background: var(--cmd-bg); box-shadow: inset 5px 0 0 var(--cmd); } .fr.sub { box-shadow: inset 5px 0 0 var(--cmd); }
+.fr .sbox { padding: 0 10px; font-size: 13px; line-height: 1.55; }
+.fr .dnone { padding: 0 10px; line-height: 1.6; }
+.emp0 { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+.f-commits { height: var(--fc); } .f-children { height: var(--fch); } .f-branches { height: var(--fb); } .f-keyword_index { height: var(--fk); } .f-author_index { height: var(--fa); }
+.p-store { --fs: 30px; --fc: 132px; --fch: 66px; --fb: 50px; --fk: 109px; --fa: 66px; }
+.dict.bl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; } .bp { display: inline-flex; align-items: center; gap: 4px; }
+.dict.bl .k, .dict.bl .v { padding: 0 6px; line-height: 1.5; } .dict.bl .hd { padding: 0 7px; font-size: 11px; }
+.fr .rtab th { padding: 0 6px 1px; } .p-store .fr .rtab td { padding: 1px 6px; }
+.irow.c b { color: var(--graph); } .irow .nil { color: var(--faint); }
+.f-author_index .idx { display: flex; flex-wrap: wrap; gap: 3px 8px; } .f-author_index .irow { grid-template-columns: auto auto; } .f-author_index .irow span { white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 760px) { .fr { height: auto !important; min-height: var(--fs); overflow-x: auto; } .fr.s .fk { width: auto; margin-right: 12px; } }
 .var.un { border-style: dashed; } .var.un .vh { color: var(--sub); }
 #refs .var.inl { display: block; padding: 4px 10px 5px; height: 60px; box-sizing: border-box; overflow: hidden; } #refs .var.inl .vh { margin: 0 0 3px; }
 #refs .var.inl .sbox { display: block; width: fit-content; padding: 2px 10px; font-size: 13px; } .var.inl .sbox.none { padding: 2px 10px; font-size: 12px; }
@@ -387,18 +408,10 @@ code, .mono { font-family: var(--mono); }
     <section class="panel p-now" id="pnow" aria-live="polite"></section>
     <section class="panel p-pic" id="ppic"></section>
     <section class="panel p-store" id="pstore">
-      <div class="ph"><b>저장소</b><span>Repository 구조체 하나 · 칸 8개 · 방금 바뀐 곳에 보라색 테두리</span></div>
-      <div class="sgrp" id="g-ref">
-        <div class="bh"><i class="gl ref">이름표</i><code>user</code> 사용자 · <code>head</code> 지금 브랜치 · <code>_counter</code> hash용 번호</div>
-        <div class="vars" id="refs"></div>
-      </div>
-      <div class="sgrp" id="g-com">
-        <div class="bh"><i class="gl graph">커밋 표</i><code>commits</code><span class="ty">dict</span>hash → 커밋 한 장 · <code>children</code><span class="ty">dict</span>hash → 자식 목록</div>
-        <div class="rwrap" id="ctab"></div>
-      </div>
-      <div class="sgrp" id="g-idx">
-        <div class="bh"><i class="gl store">찾아보기 (색인)</i><code>keyword_index</code><span class="ty">dict</span>단어 → 커밋 목록</div>
-        <div id="idxbody"></div>
+      <div class="ph"><b>저장소</b><span>프로그램이 기억하는 전부 = 구조체 하나 · 방금 바뀐 칸에 보라색</span></div>
+      <div class="sx">
+        <div class="sxh"><code>Repository</code><span class="ty">구조체</span>칸 8개 · INIT이 위에서부터 채웁니다</div>
+        <div id="sx"></div>
       </div>
     </section>
   </div>
@@ -518,22 +531,22 @@ code, .mono { font-family: var(--mono); }
       w: "글자 한 줄을 공백에서 잘라 리스트로 만듭니다. 0번 칸이 명령이고 그 뒤가 인자입니다. 따옴표 안은 공백이 있어도 한 덩어리로 둡니다." },
     { d: "명령 이름으로 맡을 함수를 찾는다", r: "handlers[\"init\"] → cmd_init", ds: "<b>dict</b><br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "main.py · execute()", pic: "handlers",
       w: "명령 이름을 소문자로 바꿔 handlers 표에서 맡을 함수를 꺼냅니다. 하나씩 비교하지 않고 이름으로 한 번에 찾습니다. 모든 명령이 여기까지는 똑같이 지나갑니다." },
-    { d: "user 칸을 채운다", r: "user = \"Alice\"", ds: "<b>문자열(str)</b><br>값 하나를 담는 상자.", at: "repository.py · Repository.__init__()", pic: "struct",
-      w: "Repository는 칸 8개짜리 구조체입니다(파이썬에서는 클래스). INIT은 이 칸들을 위에서부터 하나씩 채웁니다. 첫 칸 user에는 지금 사용자를 적습니다. 새 커밋의 작성자로 씁니다.",
+    { d: "user 칸을 채운다", r: "user = \"Alice\"", ds: "<b>문자열(str)</b><br>값 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
+      w: "오른쪽 상자가 Repository 구조체입니다(파이썬에서는 클래스). INIT은 이 상자의 칸 8개를 위에서부터 하나씩 채웁니다. 첫 칸 user에는 지금 사용자를 적습니다.",
       run: (r) => { r.user = "Alice"; r.made.push("user"); }, hot: { ref: ["user"] } },
-    { d: "commits, children 칸을 채운다", r: "commits = { }\nchildren = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "repository.py · Repository.__init__()", pic: "struct",
+    { d: "commits, children 칸을 채운다", r: "commits = { }\nchildren = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "repository.py · Repository.__init__()",
       w: "커밋을 담을 빈 표 두 칸입니다. commits는 hash로 커밋 한 장을, children은 hash로 그 커밋의 자식들을 바로 찾는 표입니다. 아직 커밋이 없어서 둘 다 비어 있습니다.",
       run: (r) => { r.made.push("com"); }, hot: { grp: ["g-com"] } },
-    { d: "branches 칸을 채운다", r: "branches = {\"main\": None}", ds: "<b>dict</b><br>key = 브랜치 이름, value = 그 브랜치의 끝 커밋.", at: "repository.py · Repository.__init__()", pic: "struct",
+    { d: "branches 칸을 채운다", r: "branches = {\"main\": None}", ds: "<b>dict</b><br>key = 브랜치 이름, value = 그 브랜치의 끝 커밋.", at: "repository.py · Repository.__init__()",
       w: "브랜치 이름으로 그 브랜치의 끝 커밋을 찾는 표입니다. main 줄 하나를 넣은 채로 시작합니다. 아직 커밋이 없어서 값은 None(없음)입니다.",
       run: (r) => { r.made.push("branches"); }, hot: { ref: ["branches", "b:main"] } },
-    { d: "head 칸을 채운다", r: "head = \"main\"", ds: "<b>문자열(str)</b><br>브랜치의 이름을 담는 상자.", at: "repository.py · Repository.__init__()", pic: "struct",
-      w: "지금 서 있는 브랜치의 이름을 적습니다. 커밋이 아니라 이름입니다. 오른쪽 저장소에서 '◀ head'가 붙은 줄이 지금 브랜치이고, 그 줄의 value가 지금 커밋입니다.",
+    { d: "head 칸을 채운다", r: "head = \"main\"", ds: "<b>문자열(str)</b><br>브랜치의 이름을 담는 상자.", at: "repository.py · Repository.__init__()",
+      w: "지금 서 있는 브랜치의 이름을 적습니다. 커밋이 아니라 이름입니다. branches 칸에서 '◀ head'가 붙은 쪽이 지금 브랜치이고, 그 value가 지금 커밋입니다.",
       run: (r) => { r.made.push("head"); }, hot: { ref: ["head"] } },
-    { d: "찾아보기 두 칸을 채운다", r: "keyword_index = { }\nauthor_index = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key = 단어 또는 작성자, value = 커밋 목록.", at: "repository.py · Repository.__init__()", pic: "struct",
+    { d: "찾아보기 두 칸을 채운다", r: "keyword_index = { }\nauthor_index = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key = 단어 또는 작성자, value = 커밋 목록.", at: "repository.py · Repository.__init__()",
       w: "검색용 빈 표 두 칸입니다. 커밋할 때마다 여기에 적어 두고, 검색할 때 꺼내 씁니다. 코드에서는 InvertedIndex라는 이름으로 dict 하나씩을 감싸 둡니다.",
       run: (r) => { r.made.push("idx"); }, hot: { grp: ["g-idx"] } },
-    { d: "_counter 칸을 채운다", r: "_counter = 0", ds: "<b>정수(int)</b><br>숫자 하나를 담는 상자.", at: "repository.py · Repository.__init__()", pic: "struct",
+    { d: "_counter 칸을 채운다", r: "_counter = 0", ds: "<b>정수(int)</b><br>숫자 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
       w: "커밋에 이름(hash)을 붙일 때 쓰는 번호입니다. 커밋할 때마다 1씩 올립니다. 이것으로 칸 8개가 모두 채워져 저장소가 완성됐습니다.",
       run: (r) => { r.made.push("counter"); }, hot: { ref: ["_counter"] } }] });
 
@@ -790,15 +803,6 @@ code, .mono { font-family: var(--mono); }
       '<div class="cells"><div class="cell hot"><div class="ci">0번 칸</div><div class="cv">\'init\'</div><div class="cn">명령</div></div><div class="cell"><div class="ci">1번 칸</div><div class="cv">\'Alice\'</div><div class="cn" style="color:var(--sub)">인자</div></div></div></div>'],
     handlers: () => ["명령 이름으로 함수를 찾는 표", "key로 value를 한 번에 찾는다", '<div class="draw">' + dictBig("handlers", "key (명령 이름)", "value (맡을 함수)",
       [['"init"', "cmd_init", '<span style="font-family:var(--font);font-size:12px;font-weight:700;color:var(--cmd)">◀ 이번에 꺼낸 줄</span>', "hotr"], ['"commit"', "cmd_commit", "", "faint"], ['"branch"', "cmd_branch", "", "faint"], ["…", "…", "", "faint"]]) + "</div>"],
-    struct: (s) => {
-      const r = s.repo, i = S.indexOf(s), prev = i > 0 ? S[i - 1].repo : null;
-      const val = { user: '"' + r.user + '"', commits: "{ }", children: "{ }", branches: '{"main": None}', head: '"' + r.head + '"', keyword_index: "{ }", author_index: "{ }", _counter: String(r.counter) };
-      return ["Repository 구조체", "칸(필드) 8개 · INIT이 위에서부터 채웁니다", '<div class="stbox"><table class="stt"><tbody>' + FIELDS.map((f) => {
-        const on = made(r, f[2]), now = on && !(prev && made(prev, f[2]));
-        return '<tr class="' + (now ? "now" : on ? "on" : "un") + '"><td class="sn">' + f[0] + '</td><td class="st"><span class="ty">' + f[1] + '</span></td><td class="sv">' + (on ? esc(val[f[0]]) : "아직 없음") +
-          '</td><td class="sm">' + (now ? "◀ 지금 채움" : "") + "</td></tr>";
-      }).join("") + "</tbody></table></div>"];
-    },
     out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
@@ -829,7 +833,7 @@ code, .mono { font-family: var(--mono); }
       html += "</div>";
     });
     notes.forEach((n) => { html += '<div class="gnote ' + (n.cls || "") + '" style="left:' + (n.x / 520 * 100) + "%;top:" + (n.y / 300 * 100) + '%">' + esc(n.text) + "</div>"; });
-    if (!nodes.length) html += '<div class="gempty">아직 커밋이 없습니다.<br>커밋 표에 줄이 생기면 여기에 그려집니다.</div>';
+    if (!nodes.length) html += '<div class="gempty">아직 커밋이 없습니다.<br>commits 칸에 커밋이 들어오면 여기에 그려집니다.</div>';
     const leg = s.ch >= 4 && s.ch <= 6 && !s.alt;
     return '<div class="gbox" id="gbox">' + html + '</div><div class="gleg"' + (leg ? "" : ' style="visibility:hidden"') + '><span><i class="l-wait"></i>기다리는 중</span><span><i class="l-cur"></i>지금 보는 커밋</span><span><i class="l-done"></i>끝난 커밋</span><span><i class="l-path"></i>찾은 길</span></div>';
   }
@@ -840,44 +844,50 @@ code, .mono { font-family: var(--mono); }
     e.innerHTML = '<div class="ph"><b>' + d[0] + "</b><span>" + d[1] + '</span></div><div class="picb">' + d[2] + "</div>";
   }
 
-  // 저장소: 칸 8개의 자리는 항상 같다. 아직 채우지 않은 칸은 점선 "아직 없음" 으로 보인다
+  // 저장소 = Repository 구조체 하나. 칸 8개가 __init__ 순서대로 한 상자 안에 쌓여 있고, 칸의 자리와 크기는 항상 같다.
+  // 아직 채우지 않은 칸은 "아직 없음", 채웠지만 빈 dict 는 "{ } 비어 있음" 으로 보인다
   function renderStore(s, p) {
     const r = s.repo, pr = p ? p.repo : null, hot = s.hot;
-    const has = (list, k) => !!list && list.indexOf(k) >= 0;
+    const has = (list, k) => !!list && list.indexOf(k) >= 0, any = (list) => !!list && list.length > 0;
     $("pstore").classList.toggle("hotp", !!hot.store);
     const chg = (now, before) => (p && JSON.stringify(now) !== JSON.stringify(before) ? " new" : "");
-    const NONE = '<span class="sbox none">아직 없음</span>';
-    const card = (k, ty, gloss, body, cls, on) => '<div class="var' + (cls || "") + (on ? "" : " un") + (has(hot.ref, k) ? " hot" : "") + '"><div class="vh"><code>' + k + '</code><span class="ty">' + ty + "</span>" + gloss + "</div>" + (on ? body : NONE) + "</div>";
-    $("refs").innerHTML =
-      card("user", "str", "", '<span class="sbox' + chg(r.user, pr && pr.user) + '">"' + esc(r.user || "-") + '"</span>', " inl", made(r, "user")) +
-      card("head", "str", "", '<span class="sbox ref' + chg(r.head, pr && made(pr, "head") ? pr.head : null) + '">"' + esc(r.head) + '"</span>', " inl", made(r, "head")) +
-      card("_counter", "int", "", '<span class="sbox' + chg(r.counter, pr && made(pr, "counter") ? pr.counter : null) + '">' + r.counter + "</span>", " inl", made(r, "counter")) +
-      card("branches", "dict", "key 브랜치 이름 → value 그 브랜치의 끝 커밋", '<table class="dict"><tbody>' +
-        r.branches.map((b) => {
-          const before = pr && made(pr, "branches") ? (pr.branches.find((x) => x[0] === b[0]) || [null, "-"])[1] : "-";
-          return '<tr><td><span class="k">"' + esc(b[0]) + '"</span></td><td class="ar">→</td><td><span class="v ' + (b[1] ? "hash" : "nil") + (has(hot.ref, "b:" + b[0]) ? " hot" : "") + chg(b[1], before) + '">' + (b[1] ? '"' + b[1] + '"' : "None") + "</span></td><td>" +
-            (made(r, "head") && r.head === b[0] ? '<span class="hd">◀ head</span>' : "") + "</td></tr>";
-        }).join("") + "</tbody></table>", " full", made(r, "branches"));
-    const empty = (name, kv, isHot, on) => '<div class="ed' + (on ? " on" : " un") + (isHot ? " hot" : "") + '"><code>' + name + '</code><span class="ty">dict</span>' + kv + '<span class="eb">' + (on ? "{ } 비어 있음" : "아직 없음") + "</span></div>";
-    if (!r.commits.length) $("ctab").innerHTML = '<div class="emptyd">' + empty("commits", "hash → 커밋 한 장", has(hot.grp, "g-com"), made(r, "com")) + empty("children", "hash → 자식 목록", has(hot.grp, "g-com"), made(r, "com")) + "</div>";
-    else {
-      let h = '<table class="rtab"><thead><tr><th>hash (키)</th><th>message</th><th>author</th><th>parents 부모</th><th>children 자식</th></tr></thead><tbody>';
-      r.commits.forEach((c) => {
-        const isNew = p && !(pr && pr.commits.some((x) => x.hash === c.hash)), kids = r.children[c.hash], kb = pr && pr.children[c.hash];
-        const kchg = p && !isNew && JSON.stringify(kids) !== JSON.stringify(kb);
-        h += '<tr class="' + (has(hot.rows, c.hash) ? "hot" : "") + '"><td class="h' + (isNew ? " new" : "") + '"><code>' + c.hash + "</code></td><td>" + esc(c.msg) + "</td><td>" + esc(c.author) + "</td>" +
-          '<td class="' + (has(hot.par, c.hash) ? "hot" : "") + '"><code' + (c.parents.length ? "" : ' class="nil"') + ">" + (c.parents.length ? "[" + c.parents.join(", ") + "]" : "[ ]") + "</code></td>" +
-          '<td class="kids' + (has(hot.kids, c.hash) ? " hot" : "") + (kchg ? " new" : "") + '"><code' + (kids.length ? "" : ' class="nil"') + ">" + (kids.length ? "[" + kids.join(", ") + "]" : "[ ]") + "</code></td></tr>";
-      });
-      $("ctab").innerHTML = h + "</tbody></table>";
+    const NONE = '<span class="dnone">아직 없음</span>', EMPTY = '<span class="emp0">{ } 비어 있음</span>';
+    // 칸 하나: lvl 2 = 이 칸 전체가 지금 바뀌는 곳, 1 = 칸 안의 일부가 바뀌거나 읽히는 곳
+    const fr = (k, ty, gloss, body, key, lvl, small) => '<div class="fr f-' + k + (small ? " s" : "") + (made(r, key) ? "" : " un") + (lvl === 2 ? " hot" : lvl === 1 ? " sub" : "") +
+      '"><div class="fk"><code>' + k + '</code><span class="ty">' + ty + "</span>" + gloss + '</div><div class="fv">' + (made(r, key) ? body : NONE) + "</div></div>";
+
+    let ct = EMPTY, kt = EMPTY;
+    if (r.commits.length) {
+      ct = '<table class="rtab"><thead><tr><th>key: hash</th><th>message</th><th>author</th><th>parents 부모</th></tr></thead><tbody>' + r.commits.map((c) => {
+        const isNew = p && !(pr && pr.commits.some((x) => x.hash === c.hash));
+        return '<tr class="' + (has(hot.rows, c.hash) ? "hot" : "") + '"><td class="h' + (isNew ? " new" : "") + '"><code>' + c.hash + "</code></td><td>" + esc(c.msg) + "</td><td>" + esc(c.author) + "</td>" +
+          '<td class="' + (has(hot.par, c.hash) ? "hot" : "") + '"><code' + (c.parents.length ? "" : ' class="nil"') + ">" + (c.parents.length ? "[" + c.parents.join(", ") + "]" : "[ ]") + "</code></td></tr>";
+      }).join("") + "</tbody></table>";
+      kt = '<div class="idx">' + r.commits.map((c) => {
+        const kids = r.children[c.hash], kb = pr && pr.children[c.hash];
+        return '<div class="irow c' + (has(hot.kids, c.hash) ? " hot" : "") + (p && JSON.stringify(kids) !== JSON.stringify(kb) ? " new" : "") + '"><b>' + c.hash + "</b><span" + (kids.length ? "" : ' class="nil"') + ">" +
+          (kids.length ? "[" + kids.join(", ") + "]" : "[ ]") + "</span></div>";
+      }).join("") + "</div>";
     }
-    const idxHTML = (tbl, before, hotKeys) => tbl.map((row) => {
+    const bt = '<div class="dict bl">' + r.branches.map((b) => {
+      const before = pr && made(pr, "branches") ? (pr.branches.find((x) => x[0] === b[0]) || [null, "-"])[1] : "-";
+      return '<span class="bp"><span class="k">"' + esc(b[0]) + '"</span><span class="ar">→</span><span class="v ' + (b[1] ? "hash" : "nil") + (has(hot.ref, "b:" + b[0]) ? " hot" : "") + chg(b[1], before) + '">' + (b[1] ? '"' + b[1] + '"' : "None") + "</span>" +
+        (made(r, "head") && r.head === b[0] ? '<span class="hd">◀ head</span>' : "") + "</span>";
+    }).join("") + "</div>";
+    const idxHTML = (tbl, before, hotKeys) => (!tbl.length ? EMPTY : '<div class="idx">' + tbl.map((row) => {
       const b = before && before.find((x) => x[0] === row[0]);
       return '<div class="irow' + (has(hotKeys, row[0]) ? " hot" : "") + (p && (!b || b[1].length !== row[1].length) ? " new" : "") + '"><b>' + esc(row[0]) + "</b><span>[" + row[1].join(", ") + "]</span></div>";
-    }).join("");
-    $("idxbody").innerHTML = !r.kw.length ? '<div class="emptyd">' + empty("keyword_index", "단어 → 커밋 목록", has(hot.grp, "g-idx"), made(r, "idx")) + empty("author_index", "작성자 → 커밋 목록", has(hot.grp, "g-idx"), made(r, "idx")) + "</div>" :
-      '<div class="idx">' + idxHTML(r.kw, pr && pr.kw, hot.kw) + "</div>" +
-      '<div class="bh2"><code>author_index</code><span class="ty">dict</span>작성자 → 커밋 목록</div><div class="idx">' + idxHTML(r.au, pr && pr.au, hot.au) + "</div>";
+    }).join("") + "</div>");
+    const refB = (hot.ref || []).some((x) => x.indexOf("b:") === 0);
+    $("sx").innerHTML =
+      fr("user", "str", "지금 사용자", '<span class="sbox' + chg(r.user, pr && pr.user) + '">"' + esc(r.user) + '"</span>', "user", has(hot.ref, "user") ? 2 : 0, true) +
+      fr("commits", "dict", "커밋 표 · hash → 커밋 한 장", ct, "com", has(hot.grp, "g-com") ? 2 : any(hot.rows) || any(hot.par) ? 1 : 0) +
+      fr("children", "dict", "hash → 자식 목록", kt, "com", has(hot.grp, "g-com") ? 2 : any(hot.kids) ? 1 : 0) +
+      fr("branches", "dict", "브랜치 이름 → 그 브랜치의 끝 커밋", bt, "branches", has(hot.ref, "branches") ? 2 : refB ? 1 : 0) +
+      fr("head", "str", "지금 브랜치의 이름", '<span class="sbox ref' + chg(r.head, pr && made(pr, "head") ? pr.head : null) + '">"' + esc(r.head) + '"</span>', "head", has(hot.ref, "head") ? 2 : 0, true) +
+      fr("keyword_index", "dict", "찾아보기 · 단어 → 커밋 목록", idxHTML(r.kw, pr && pr.kw, hot.kw), "idx", has(hot.grp, "g-idx") ? 2 : any(hot.kw) ? 1 : 0) +
+      fr("author_index", "dict", "찾아보기 · 작성자 → 커밋 목록", idxHTML(r.au, pr && pr.au, hot.au), "idx", has(hot.grp, "g-idx") ? 2 : any(hot.au) ? 1 : 0) +
+      fr("_counter", "int", "hash를 만들 때 쓰는 번호", '<span class="sbox' + chg(r.counter, pr && made(pr, "counter") ? pr.counter : null) + '">' + r.counter + "</span>", "counter", has(hot.ref, "_counter") ? 2 : 0, true);
   }
 
   // ---------- 측정 장면과 정리 (표와 카드) ----------

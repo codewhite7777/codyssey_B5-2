@@ -711,7 +711,7 @@ Unknown command: hello (type HELP)
 
 | 함께 보는 문서 | 내용 |
 |---|---|
-| [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 왼쪽에 순서, 가운데 위에 지금 하는 일 하나(무엇을, 왜, 그 결과, 자료구조), 그 아래에 그림, 오른쪽에 저장소. 네 칸의 자리와 크기는 처음부터 끝까지 같고 안의 내용만 바뀝니다. 한 장면에 한 줄씩 진행. 구조(명령 한 줄이 지나가는 길) → INIT → COMMIT → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 순서이고, 그 줄이 바꾼 저장소 칸이 옆에 표시됨. 저장소는 Repository 구조체의 칸 8개를 처음부터 보여 주고(아직 채우지 않은 칸은 점선), INIT이 위에서부터 한 칸씩 채움. 칸은 자료구조 모양(문자열 상자, dict의 key → value)으로 그림 |
+| [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 왼쪽에 순서, 가운데 위에 지금 하는 일 하나(무엇을, 왜, 그 결과, 자료구조), 그 아래에 그림, 오른쪽에 저장소. 네 칸의 자리와 크기는 처음부터 끝까지 같고 안의 내용만 바뀝니다. 한 장면에 한 줄씩 진행. 구조(명령 한 줄이 지나가는 길) → INIT → COMMIT → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 순서이고, 그 줄이 바꾼 저장소 칸이 옆에 표시됨. 저장소는 Repository 구조체를 상자 하나로 그리고, 그 안에 칸 8개가 `__init__` 순서대로 쌓여 있음(아직 채우지 않은 칸은 "아직 없음"). INIT이 위에서부터 한 칸씩 채움. 칸 안은 자료구조 모양(문자열 상자, dict의 key → value)으로 그림 |
 | [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (`docs/memory.html`) | **명령을 직접 쳐 보는 저장소 표.** 실제 프로그램과 같은 규칙으로 동작하고, 방금 명령이 읽은 칸과 쓴 칸, 명령별 읽기 · 쓰기 표, B5-1(Mini Redis)과의 구조 비교를 보여 줌 |
 | [practice/](practice/) | 따라 치기 2~7단계의 명령(`.txt`)과 나와야 할 화면(`.expected`) |
 | [docs/evaluation.md](docs/evaluation.md) | **평가표 항목 1~4 정리.** 질문마다 보여줄 곳(그림, 코드 위치, 애니메이션 장면)과 말하기 예시 |
