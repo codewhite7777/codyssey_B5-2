@@ -38,7 +38,7 @@ README의 [구조](../README.md#구조) 그림으로 전체를 먼저 보여주�
 | 평가 질문 | 상태 | 보여줄 곳 |
 |---|---|---|
 | `INIT <user_name>` 실행 후 main 브랜치 / HEAD / 현재 사용자가 정상 초기화되는가? | ✅ | 따라 치기 [2단계](../README.md#2단계-커밋과-브랜치) 2-1, `test_init_sets_branch_head_user`, [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-11) |
-| `BRANCH <name>` 생성 후 `SWITCH <name>`으로 전환되며, 이후 COMMIT이 해당 브랜치에 반영되는가? | ✅ | [2단계](../README.md#2단계-커밋과-브랜치) 2-2, 2-3 (`practice/01_commit_branch`), `test_commit_goes_to_current_branch`, `test_branches_grow_separately`, [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-27) |
+| `BRANCH <name>` 생성 후 `SWITCH <name>`으로 전환되며, 이후 COMMIT이 해당 브랜치에 반영되는가? | ✅ | [2단계](../README.md#2단계-커밋과-브랜치) 2-2, 2-3 (`practice/01_commit_branch`), `test_commit_goes_to_current_branch`, `test_branches_grow_separately`, [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-28) |
 | LOG가 "부모 커밋이 자식 커밋보다 먼저" 출력되는가? | ✅ | [3단계](../README.md#3단계-log) (`practice/02_log`), `test_log_parents_before_children` |
 | `PATH <a> <b>`가 경로가 있으면 최단 경로를, 없으면 `No path`를 출력하는가? | ✅ | [4단계](../README.md#4단계-path와-ancestors) 4-1, 4-3 (`practice/03`, `04_no_path`), `test_path`, `test_no_path_between_unconnected_commits`, 사전순 규칙은 `test_shortest_path_picks_smallest_when_tied` |
 | `ANCESTORS <hash>`가 모든 조상을 빠짐없이 출력하는가? | ✅ | [4단계](../README.md#4단계-path와-ancestors) 4-2, `test_ancestors`, `test_ancestors_all_and_no_duplicates` |
@@ -56,9 +56,9 @@ README의 [구조](../README.md#구조) 그림으로 전체를 먼저 보여주�
 <a id="e2-1"></a>
 ### Q. 커밋 저장소 / 브랜치 / HEAD / 사용자 정보를 어떤 구조로 분리했고, 각 책임은?
 
-**보여줄 곳**: [`repository.py`](../minigit/repository.py) `Repository.__init__` · [애니메이션 INIT 9~14단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-9) (INIT이 자료구조를 하나씩 만드는 모습: user와 head는 문자열, branches · commits · children · 찾아보기는 dict)
+**보여줄 곳**: [`repository.py`](../minigit/repository.py) `Repository.__init__` · [애니메이션 INIT 9~14단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-9) (Repository 구조체의 칸 8개를 INIT이 위에서부터 하나씩 채우는 모습: user와 head는 문자열, branches · commits · children · 찾아보기는 dict, _counter는 정수)
 
-**직접 확인**: [애니메이션 21~31단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-21) (BRANCH는 이름표 한 줄만 늘고, SWITCH는 `head` 글자만 바뀌고, COMMIT은 현재 브랜치 이름표만 움직이는 것) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (명령을 직접 쳐서 읽은 칸과 쓴 칸을 확인. 맨 아래 표에 명령마다 읽고 쓰는 표가 정리돼 있음)
+**직접 확인**: [애니메이션 22~32단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-22) (BRANCH는 이름표 한 줄만 늘고, SWITCH는 `head` 글자만 바뀌고, COMMIT은 현재 브랜치 이름표만 움직이는 것) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (명령을 직접 쳐서 읽은 칸과 쓴 칸을 확인. 맨 아래 표에 명령마다 읽고 쓰는 표가 정리돼 있음)
 
 ![프로젝트 구조](images/architecture.svg)
 
@@ -81,7 +81,7 @@ README의 [구조](../README.md#구조) 그림으로 전체를 먼저 보여주�
 
 **보여줄 곳**: [`repository.py`](../minigit/repository.py) `get_commit`, `_new_hash`
 
-**직접 확인**: [애니메이션 16단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-16) (카운터 → SHA-1 → 앞 7자리 → 있는지 확인) · 테스트 `test_collision_is_retried` (첫 후보를 일부러 막아 두면 다음 후보를 씀), `test_unique_even_when_seven_chars_collide`
+**직접 확인**: [애니메이션 17단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-17) (카운터 → SHA-1 → 앞 7자리 → 있는지 확인) · 테스트 `test_collision_is_retried` (첫 후보를 일부러 막아 두면 다음 후보를 씀), `test_unique_even_when_seven_chars_collide`
 
 ```python
 def _new_hash(self):
@@ -106,7 +106,7 @@ def _new_hash(self):
 
 **보여줄 곳**: [`repository.py`](../minigit/repository.py) `commit`의 마지막 세 줄, [`index.py`](../minigit/index.py) `tokenize`, `InvertedIndex.add`
 
-**직접 확인**: [애니메이션 19단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-19) (커밋 직후 색인에 줄이 생김) · [15~20단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-15) (commit() 코드 순서) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `commit` 실행 (8단계 중 7, 8번째가 색인 쓰기) · 테스트 `test_search_keyword_uses_index_and_ignores_case`, `test_same_word_twice_is_indexed_once`
+**직접 확인**: [애니메이션 20단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-20) (커밋 직후 색인에 줄이 생김) · [16~21단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-16) (commit() 코드 순서) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `commit` 실행 (8단계 중 7, 8번째가 색인 쓰기) · 테스트 `test_search_keyword_uses_index_and_ignores_case`, `test_same_word_twice_is_indexed_once`
 
 ![COMMIT 한 번에 일어나는 일](images/commit_process.svg)
 
@@ -125,7 +125,7 @@ def _new_hash(self):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) 맨 위 설명과 `bfs_order`, [`repository.py`](../minigit/repository.py) `_parents_of`, `_children_of`, `_undirected_neighbors`
 
-**직접 확인**: [애니메이션 54단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-54) (ANCESTORS는 부모만, PATH는 부모 + 자식을 이웃으로) · 흐름: [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-40), [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) · 테스트 `TestGraph` (저장소 없이 딕셔너리만으로 탐색 함수를 확인)
+**직접 확인**: [애니메이션 55단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-55) (ANCESTORS는 부모만, PATH는 부모 + 자식을 이웃으로) · 흐름: [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-41), [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-50) · 테스트 `TestGraph` (저장소 없이 딕셔너리만으로 탐색 함수를 확인)
 
 `graph.py`의 함수는 저장소를 모르고, **"이 노드의 이웃을 돌려주는 함수"를 인자로 받습니다.** 같은 BFS에 넘기는 함수만 바꿔 다른 질문에 답합니다.
 
@@ -171,7 +171,7 @@ def path(self, start, goal):
 <a id="e3-1"></a>
 ### Q. 커밋 그래프가 왜 DAG여야 하는지, 사이클이 생기면 어떤 문제가 발생하나?
 
-**직접 확인**: [애니메이션 39단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-39) (사이클이 있으면 진입 차수 0인 커밋이 없어 LOG가 시작도 못 함) · 테스트 `test_topological_order_detects_cycle`
+**직접 확인**: [애니메이션 40단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-40) (사이클이 있으면 진입 차수 0인 커밋이 없어 LOG가 시작도 못 함) · 테스트 `test_topological_order_detects_cycle`
 
 ![DAG와 사이클](images/dag.svg)
 
@@ -191,7 +191,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) `topological_order`
 
-**직접 확인**: [애니메이션 32~38단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) (부모 수 세기 → 대기 줄에서 꺼낼 때마다 한 커밋씩 출력) · 따라 치기 [3단계](../README.md#3단계-log)
+**직접 확인**: [애니메이션 33~39단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-33) (부모 수 세기 → 대기 줄에서 꺼낼 때마다 한 커밋씩 출력) · 따라 치기 [3단계](../README.md#3단계-log)
 
 ![위상 정렬](images/topo_sort.svg)
 
@@ -212,7 +212,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) `shortest_path`, `bfs_distances`
 
-**직접 확인**: [애니메이션 40~46단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-40) (도착점에서 거리 0, 1, 2, 3 → 출발점에서 걷기) · [47단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-47) (사전순) · [48단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-48) (No path) · 따라 치기 [4단계](../README.md#4단계-path와-ancestors)
+**직접 확인**: [애니메이션 41~47단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-41) (도착점에서 거리 0, 1, 2, 3 → 출발점에서 걷기) · [48단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-48) (사전순) · [49단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) (No path) · 따라 치기 [4단계](../README.md#4단계-path와-ancestors)
 
 ![BFS 최단 경로](images/bfs_path.svg)
 
@@ -228,7 +228,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
 
-**직접 확인**: [애니메이션 62~66단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-62) (Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
+**직접 확인**: [애니메이션 63~67단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-63) (Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
 
 ![병합 정렬](images/merge_sort.svg)
 
@@ -251,7 +251,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`index.py`](../minigit/index.py) `InvertedIndex`, [`repository.py`](../minigit/repository.py) `search_keyword`
 
-**직접 확인**: [애니메이션 55~60단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-55) (색인에서 한 줄만 켜짐) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `search login` 실행 (예시 상태의 23칸 중 색인 1줄 + 결과 커밋 2줄, 3칸만 읽음) · 따라 치기 [5단계](../README.md#5단계-search)
+**직접 확인**: [애니메이션 56~61단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-56) (색인에서 한 줄만 켜짐) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `search login` 실행 (예시 상태의 23칸 중 색인 1줄 + 결과 커밋 2줄, 3칸만 읽음) · 따라 치기 [5단계](../README.md#5단계-search)
 
 ![역색인](images/inverted_index.svg)
 
@@ -276,7 +276,7 @@ N = 커밋 수, L = 메시지 길이, K = 결과 개수. 측정은 `bench/scale_
 
 **보여줄 곳**: [`bench/scale_bench.py`](../bench/scale_bench.py) (측정), [`graph.py`](../minigit/graph.py) `bfs_distances(stop_at=...)`와 [`repository.py`](../minigit/repository.py) `branch_labels` (고친 코드)
 
-**직접 확인**: `python3 bench/scale_bench.py` (약 25초, 아래 표 5개가 그대로 출력됨) · [애니메이션 67~70단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-67) · 테스트 `test_early_stop_gives_same_distances_on_the_path`
+**직접 확인**: `python3 bench/scale_bench.py` (약 25초, 아래 표 5개가 그대로 출력됨) · [애니메이션 68~71단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-68) · 테스트 `test_early_stop_gives_same_distances_on_the_path`
 
 예측만 하지 않고 **① 재고 → ② 느린 곳을 찾아 고치고 → ③ 남은 것은 방향을 정하고 → ④ 한 대를 넘어설 때의 분산까지** 정리했습니다.
 
