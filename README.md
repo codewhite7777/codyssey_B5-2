@@ -711,7 +711,7 @@ Unknown command: hello (type HELP)
 
 | 함께 보는 문서 | 내용 |
 |---|---|
-| [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 명령 하나가 안에서 하는 일을 "순서 → 하는 일 → 그 결과"로 한 장면에 한 줄씩. 구조(명령 한 줄이 지나가는 길) → INIT → COMMIT → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 순서이고, 그 줄이 바꾼 저장소 칸이 옆에 표시됨. 저장소는 자료구조 모양(문자열 상자, dict의 key → value)으로 그림 |
+| [작동 원리 애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html) (`docs/animation.html`) | **[다음] 버튼으로 보는 작동 원리.** 왼쪽에 순서, 가운데에 지금 하는 일 하나(무엇을, 왜, 그 결과, 자료구조), 아래에 그 결과를 그린 그림. 한 장면에 한 줄씩 진행. 구조(명령 한 줄이 지나가는 길) → INIT → COMMIT → 브랜치 → LOG → PATH → ANCESTORS → SEARCH → 정렬 → 커지면? 순서이고, 그 줄이 바꾼 저장소 칸이 옆에 표시됨. 저장소는 자료구조 모양(문자열 상자, dict의 key → value)으로 그림 |
 | [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html) (`docs/memory.html`) | **명령을 직접 쳐 보는 저장소 표.** 실제 프로그램과 같은 규칙으로 동작하고, 방금 명령이 읽은 칸과 쓴 칸, 명령별 읽기 · 쓰기 표, B5-1(Mini Redis)과의 구조 비교를 보여 줌 |
 | [practice/](practice/) | 따라 치기 2~7단계의 명령(`.txt`)과 나와야 할 화면(`.expected`) |
 | [docs/evaluation.md](docs/evaluation.md) | **평가표 항목 1~4 정리.** 질문마다 보여줄 곳(그림, 코드 위치, 애니메이션 장면)과 말하기 예시 |
