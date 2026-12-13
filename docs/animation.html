@@ -635,8 +635,8 @@ code, .mono { font-family: var(--mono); }
   flow({ ch: 3, cmd: "branch feature", out: "Created branch: feature", rows: [
     ...hear("branch", "cmd_branch", ["feature"]),
     { d: "같은 이름의 브랜치가 있는지 본다", r: "\"feature\" in branches → 없음", at: "repository.py · create_branch()", w: "이미 있으면 Branch already exists 를 찍고 여기서 끝납니다." },
-    { d: "지금 커밋에 새 이름표를 붙인다", chg: [["branches[\"feature\"]", "(없음)", "\"356a192\""]], cnote: "값은 지금 커밋 = branches[\"main\"]에서 가져옴", at: "repository.py · create_branch()",
-      w: "커밋은 복사하지 않습니다. 같은 커밋을 가리키는 이름표가 하나 늘어날 뿐입니다.", run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, hot: { ref: ["b:feature"] }, g: { n: { [C1]: "cur" }, b: { [C1]: "main과 feature가 모두 이 커밋" } } }] });
+    { d: "지금 커밋에 새 이름표를 붙인다", chg: [["branches[\"feature\"]", "(없음)", "\"356a192\""]], cnote: "값 = 지금 커밋 = branches[head] → head가 \"main\"이라 356a192", at: "repository.py · create_branch()",
+      w: "새 브랜치는 지금 서 있는 커밋에서 갈라져 나갑니다. 그래서 지금 커밋(356a192)을 출발점으로 적습니다. None으로 두면 feature의 첫 커밋이 부모 없는 커밋이 되어 이력이 끊깁니다. 커밋은 복사하지 않고 이름표만 하나 늘어납니다.", run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, hot: { ref: ["b:feature"] }, g: { n: { [C1]: "cur" }, b: { [C1]: "main과 feature가 모두 이 커밋" } } }] });
   // ===== SWITCH: head 만 바꾸고, 그다음 커밋이 어느 브랜치를 움직이는지 본다 =====
   flow({ ch: 4, cmd: "switch feature", out: "Switched to branch: feature", rows: [
     ...hear("switch", "cmd_switch", ["feature"]),
