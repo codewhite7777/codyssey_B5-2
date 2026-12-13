@@ -155,6 +155,7 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.nres.chg .cnote { line-height: 1.35; margin-top: 2px; }
 .nres.chg .ct { border-collapse: collapse; font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 1.5; }
 .nres.chg .ct td { padding: 0 8px 0 0; white-space: nowrap; vertical-align: baseline; }
 .nres.chg .ck { color: var(--ink); } .nres.chg .ck::after { content: ":"; }
@@ -586,7 +587,7 @@ code, .mono { font-family: var(--mono); }
         w: "새 커밋의 부모는 지금 커밋, 곧 branches[head]입니다. head와 branches는 읽기만 하고 바꾸지 않습니다. 첫 커밋이라 None이어서 부모 목록이 비어 있습니다.", hot: { ref: ["head", "b:main"] } },
       { d: "새 커밋의 이름(hash)을 만든다", chg: [["_counter", "0", "1"]], cnote: "새 이름 = SHA-1(\"1\")의 앞 7자리 = 356a192 · 커밋 표에 없음 → 사용", at: "repository.py · _new_hash()",
         w: "같은 이름이 커밋 표에 이미 있으면 번호를 올려 다시 만듭니다. 그래서 이름이 겹치지 않습니다.", run: (r) => { h = K.hash(r); }, hot: { ref: ["_counter"] } },
-      { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "새 커밋"], ["children[\"356a192\"]", "(없음)", "[ ]"]], cnote: "새 커밋 = Initial commit · Alice · 부모 없음", at: "repository.py · commit()",
+      { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "Commit 한 장"], ["children[\"356a192\"]", "(없음)", "[ ]"]], cnote: "Commit 한 장 = { message: \"Initial commit\", author: \"Alice\", time: 09:00, parents: [ ] }", at: "repository.py · commit()",
         w: "커밋의 내용이 저장되는 곳은 여기 한 곳뿐입니다. 부모가 있으면 부모의 children 칸에도 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"main\"]", "None", "\"356a192\""]], at: "repository.py · commit()",
         w: "head에 적힌 이름(\"main\")으로 branches의 줄을 찾아, 그 줄의 value만 새 커밋으로 바꿉니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
@@ -600,7 +601,7 @@ code, .mono { font-family: var(--mono); }
     ...hear("branch", "cmd_branch", ["feature"]),
     { d: "같은 이름의 브랜치가 있는지 본다", r: "\"feature\" in branches → 없음", at: "repository.py · create_branch()", w: "이미 있으면 Branch already exists 를 찍고 여기서 끝납니다." },
     { d: "지금 커밋에 새 이름표를 붙인다", chg: [["branches[\"feature\"]", "(없음)", "\"356a192\""]], cnote: "값은 지금 커밋 = branches[\"main\"]에서 가져옴", at: "repository.py · create_branch()",
-      w: "커밋은 복사하지 않습니다. 같은 커밋을 가리키는 이름표가 하나 늘어날 뿐입니다.", run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, hot: { ref: ["b:feature"] } }] });
+      w: "커밋은 복사하지 않습니다. 같은 커밋을 가리키는 이름표가 하나 늘어날 뿐입니다.", run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, hot: { ref: ["b:feature"] }, g: { n: { [C1]: "cur" }, b: { [C1]: "main과 feature가 모두 이 커밋" } } }] });
   // ===== SWITCH: head 만 바꾸고, 그다음 커밋이 어느 브랜치를 움직이는지 본다 =====
   flow({ ch: 4, cmd: "switch feature", out: "Switched to branch: feature", rows: [
     ...hear("switch", "cmd_switch", ["feature"]),
@@ -610,7 +611,7 @@ code, .mono { font-family: var(--mono); }
   once({ ch: 4, cmd: 'commit "Add login feature"', out: "[feature da4b923] Add login feature", run: (r) => { doCommit(r, "Add login feature"); },
     sub: "COMMIT은 앞에서 본 순서 그대로입니다. 이번에는 부모가 있어서 부모의 children 칸에도 적힙니다.",
     rows: [{ d: "부모를 정한다", r: "부모 = branches[\"feature\"] = 356a192" }, { d: "새 커밋의 이름을 만든다", r: "_counter: 1 → 2\n새 이름 da4b923" },
-      { d: "커밋 표에 넣는다", r: "commits[\"da4b923\"]: (없음) → 새 커밋\nchildren[\"356a192\"]: [ ] → [da4b923]" },
+      { d: "커밋 표에 넣는다", r: "commits[\"da4b923\"]: (없음) → Commit 한 장 (부모 356a192)\nchildren[\"356a192\"]: [ ] → [da4b923]" },
       { d: "브랜치를 새 커밋으로 옮긴다", r: "branches[\"feature\"]: \"356a192\" → \"da4b923\"\n(main은 그대로)" },
       { d: "찾아보기에 적는다", r: "단어 add, login, feature + 작성자 alice 줄에 da4b923" }],
     hot: { rows: [C2], kids: [C1], ref: ["b:feature"] }, g: { n: { [C2]: "cur" }, e: { [C2 + ">" + C1]: "hl" } } });
@@ -620,7 +621,7 @@ code, .mono { font-family: var(--mono); }
   once({ ch: 4, cmd: 'commit "Add payment feature"', out: "[main 77de68d] Add payment feature", run: (r) => { doCommit(r, "Add payment feature"); },
     sub: "같은 부모(356a192)에서 커밋이 둘 나왔습니다. 그래프에서 가지가 갈라집니다.",
     rows: [{ d: "부모를 정한다", r: "부모 = branches[\"main\"] = 356a192" }, { d: "새 커밋의 이름을 만든다", r: "_counter: 2 → 3\n새 이름 77de68d" },
-      { d: "커밋 표에 넣는다", r: "commits[\"77de68d\"]: (없음) → 새 커밋\nchildren[\"356a192\"]: [da4b923] → [da4b923, 77de68d]" },
+      { d: "커밋 표에 넣는다", r: "commits[\"77de68d\"]: (없음) → Commit 한 장 (부모 356a192)\nchildren[\"356a192\"]: [da4b923] → [da4b923, 77de68d]" },
       { d: "브랜치를 새 커밋으로 옮긴다", r: "branches[\"main\"]: \"356a192\" → \"77de68d\"" }, { d: "찾아보기에 적는다", r: "단어 add, payment, feature + 작성자 alice 줄에 77de68d" }],
     hot: { rows: [C3], kids: [C1], ref: ["b:main"] }, g: { n: { [C3]: "cur" }, e: { [C3 + ">" + C1]: "hl" } } });
   once({ ch: 4, cmd: 'init "Bob"', out: "Repository already initialized.\nCurrent user: Bob", run: (r) => { r.user = "Bob"; },
@@ -629,7 +630,7 @@ code, .mono { font-family: var(--mono); }
   once({ ch: 4, cmd: 'commit "Fix login bug"', out: "[main 1b64538] Fix login bug", run: (r) => { doCommit(r, "Fix login bug"); },
     sub: "작성자가 Bob인 커밋입니다. 이제 이 커밋 4개에 LOG, PATH, ANCESTORS, SEARCH로 질문합니다.",
     rows: [{ d: "부모를 정한다", r: "부모 = branches[\"main\"] = 77de68d" }, { d: "새 커밋의 이름을 만든다", r: "_counter: 3 → 4\n새 이름 1b64538" },
-      { d: "커밋 표에 넣는다", r: "commits[\"1b64538\"]: (없음) → 새 커밋 (Bob)\nchildren[\"77de68d\"]: [ ] → [1b64538]" },
+      { d: "커밋 표에 넣는다", r: "commits[\"1b64538\"]: (없음) → Commit 한 장 (Bob, 부모 77de68d)\nchildren[\"77de68d\"]: [ ] → [1b64538]" },
       { d: "브랜치를 새 커밋으로 옮긴다", r: "branches[\"main\"]: \"77de68d\" → \"1b64538\"" }, { d: "찾아보기에 적는다", r: "단어 fix, login, bug + 작성자 bob 줄에 1b64538" }],
     hot: { rows: [C4], kids: [C3], ref: ["b:main"] }, g: { n: { [C4]: "cur" }, e: { [C4 + ">" + C3]: "hl" } } });
 
