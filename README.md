@@ -235,7 +235,7 @@ COMMIT(message):  # 현재 HEAD를 부모로 하는 새 커밋을 만드는 명�
     children[parent]에 hash 추가  # 부모 쪽에도 "내 자식"을 적어 둠 (LOG, PATH가 씀)
     branches[head] = hash  # 현재 브랜치 이름표만 새 커밋으로 한 칸 이동
     message를 공백으로 나누고 소문자로 바꾼 단어마다:  # tokenize
-        keyword_index[단어]에 hash 추가  # 커밋하는 순간 색인도 같이
+        keyword_index[단어]에 hash 추가  # 단어마다 한 줄: 어느 단어로 찾든 줄 하나만 꺼내면 되게
     author_index[user 소문자]에 hash 추가
     return hash  # 화면에 [브랜치 hash] message
 ```
@@ -460,6 +460,7 @@ Found 3 commits:
 ```
 
 - `search login`: 색인의 `login` 줄을 꺼낸 것이 곧 답. 메시지를 하나씩 읽지 않음
+- **왜 메시지를 단어로 나눠 등록하나**: SEARCH는 메시지 속 단어 하나로 찾는 명령입니다. 커밋할 때 `"Fix login bug"`를 `fix`, `login`, `bug` 세 줄에 각각 적어 두면, 어느 단어로 찾든 줄 하나만 꺼내면 됩니다. 메시지를 통째로 key로 넣으면 `search login`에 맞는 key가 없어 결국 전부 뒤져야 합니다
 - 단어가 여러 개면 **모든 단어가 든** 커밋만. 단어 · 작성자 모두 대소문자를 가리지 않음
 
 ![역색인](docs/images/inverted_index.svg)

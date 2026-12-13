@@ -155,6 +155,14 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.tokw { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.tokr { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+.tokm { padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 6px; } .toka { font-family: var(--font); font-size: 11.5px; font-weight: 400; color: var(--sub); }
+.tokk { padding: 2px 8px; border: 1.5px solid var(--cmd); border-radius: 6px; background: var(--cmd-bg); color: var(--cmd); }
+.tokc { display: grid; grid-template-columns: 92px 1fr; column-gap: 8px; row-gap: 1px; padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--line); font-size: 12px; }
+.tokc b { grid-row: span 2; align-self: center; font-size: 12px; } .tokc code { font-family: var(--mono); font-size: 12px; font-weight: 700; } .tokc span { color: var(--sub); }
+.tokc.bad b { color: var(--bad, #b42318); } .tokc.good { border-color: var(--cmd); background: var(--cmd-bg); } .tokc.good b, .tokc.good span { color: var(--cmd); }
+.tokn { font-size: 11.5px; color: var(--sub); }
 .cobox .coh .cokey { color: #fff; background: rgba(255,255,255,.18); border-radius: 4px; padding: 0 6px; }
 .cobox .cok { width: 96px; }
 .clibox { border: 2px solid var(--cmd); border-radius: 10px; overflow: hidden; background: var(--paper); min-width: 270px; }
@@ -619,7 +627,7 @@ code, .mono { font-family: var(--mono); }
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"main\"]", "None", "\"356a192\""]], at: "repository.py · commit()",
         w: "커밋은 부모만 가리키고, 자기 뒤에 올 커밋은 모릅니다. 그래서 '이 브랜치의 가장 최신 커밋'은 branches에만 적혀 있습니다. 여기를 새 커밋으로 바꿔야 다음 커밋의 부모가 이 커밋이 됩니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
       { d: "찾아보기에 적는다", chg: [["keyword_index[\"initial\"]", "(없음)", "[356a192]"], ["keyword_index[\"commit\"]", "(없음)", "[356a192]"], ["author_index[\"alice\"]", "(없음)", "[356a192]"]], at: "index.py · InvertedIndex.add()",
-        w: "단어마다 keyword_index에, 작성자는 author_index에 이 커밋의 hash를 적습니다. 목록에 든 것은 hash 글자뿐이고 커밋 내용은 없습니다. SEARCH는 이 목록을 꺼낸 뒤 hash로 commits에서 내용을 가져옵니다.", cnote: "값 = hash 목록 · 커밋 내용은 commits에",
+        pic: "tok", w: "메시지를 통째로가 아니라 단어로 나눠 등록합니다. SEARCH는 메시지 속 단어 하나로 찾는 명령이라, 단어마다 줄이 있어야 줄 하나만 꺼내서 답할 수 있습니다. 값은 hash 목록이고, 커밋 내용은 commits에서 가져옵니다.", cnote: "값 = hash 목록 · 커밋 내용은 commits에",
         run: (r) => { K.index(r, h, "Initial commit"); }, hot: { kw: ["initial", "commit"], au: ["alice"] } }] });
   })();
 
@@ -925,6 +933,11 @@ code, .mono { font-family: var(--mono); }
     clirepo: () => ["init이 보는 곳: MiniGitCLI.repo", "Repository 를 담는 칸 하나", '<div class="draw" style="flex-direction:column;gap:6px">' +
       '<div class="clibox"><div class="coh">MiniGitCLI</div><div class="clir"><span class="cok">repo</span><span class="cliv">→ Repository</span></div><div class="clir"><span class="cok">handlers</span><span class="cliv">{ init: cmd_init, … }</span></div></div>' +
       '<pre class="clicode">if self.repo is not None:   # 이미 있다\n    self.repo.user = user   # user 칸만\nelse:                       # 처음 init\n    self.repo = Repository(user)</pre></div>'],
+    tok: () => ["왜 단어로 나눠 등록하나", "SEARCH는 단어 하나로 찾는다", '<div class="tokw">' +
+      '<div class="tokr"><span class="tokm">"Initial commit"</span><span class="toka">→ 나누고 소문자로 →</span><span class="tokk">initial</span><span class="tokk">commit</span></div>' +
+      '<div class="tokc bad"><b>통째로 넣으면</b><code>keyword_index["Initial commit"]</code><span>search initial → 그런 줄 없음 → 전부 뒤져야 함</span></div>' +
+      '<div class="tokc good"><b>단어로 넣으면</b><code>keyword_index["initial"]</code><span>search initial → 줄 하나 꺼냄 → 356a192</span></div>' +
+      '<div class="tokn">여러 단어로 찾으면(search "initial commit") 두 줄에 모두 든 커밋만 남깁니다.</div></div>'],
     out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout' + (s.rows[s.rows.length - 1].r.split("\n").length > 9 ? " long" : "") + '"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
