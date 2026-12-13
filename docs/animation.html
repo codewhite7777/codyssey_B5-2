@@ -155,6 +155,12 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.cobox { border: 2px solid var(--cmd); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.cobox .coh { background: var(--cmd); color: var(--paper); font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 2px 10px; }
+.cobox .cot { border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; }
+.cobox .cot td { padding: 1px 10px; border-top: 1px solid var(--line); white-space: nowrap; }
+.cobox .cok { color: var(--cmd); font-weight: 600; background: var(--cmd-bg); } .cobox .cov { font-weight: 700; color: var(--ink); }
+.coto { display: flex; align-items: center; gap: 8px; } .coto code { font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 4px 8px; border: 1.5px solid var(--graph); border-radius: 6px; color: var(--graph); } .coto small { font-size: 11px; color: var(--sub); }
 .qwrap { display: flex; flex-direction: column; gap: 3px; height: 100%; }
 .ql { font-size: 11.5px; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 5px; } .ql small { font-weight: 400; margin-left: auto; }
 .qrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -601,7 +607,7 @@ code, .mono { font-family: var(--mono); }
         w: "새 커밋의 부모는 지금 커밋, 곧 branches[head]입니다. head와 branches는 읽기만 하고 바꾸지 않습니다. 첫 커밋이라 None이어서 부모 목록이 비어 있습니다.", hot: { ref: ["head", "b:main"] } },
       { d: "새 커밋의 이름(hash)을 만든다", chg: [["_counter", "0", "1"]], cnote: "새 이름 = SHA-1(\"1\")의 앞 7자리 = 356a192 · 커밋 표에 없음 → 사용", at: "repository.py · _new_hash()",
         w: "같은 이름이 커밋 표에 이미 있으면 번호를 올려 다시 만듭니다. 그래서 이름이 겹치지 않습니다.", run: (r) => { h = K.hash(r); }, hot: { ref: ["_counter"] } },
-      { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "Commit 한 장"], ["children[\"356a192\"]", "(없음)", "[ ]"]], cnote: "Commit 한 장 = { message: \"Initial commit\", author: \"Alice\", time: 09:00, parents: [ ] }", at: "repository.py · commit()",
+      { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "Commit 객체"], ["children[\"356a192\"]", "(없음)", "[ ]"]], pic: "cobj", cobj: [["hash", "\"356a192\""], ["message", "\"Initial commit\""], ["author", "\"Alice\""], ["timestamp", "09:00"], ["parents", "[ ]"]], at: "repository.py · commit()",
         w: "커밋의 내용이 저장되는 곳은 여기 한 곳뿐입니다. 부모가 있으면 부모의 children 칸에도 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"main\"]", "None", "\"356a192\""]], at: "repository.py · commit()",
         w: "head에 적힌 이름(\"main\")으로 branches의 줄을 찾아, 그 줄의 value만 새 커밋으로 바꿉니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
@@ -645,8 +651,8 @@ code, .mono { font-family: var(--mono); }
         w: o.wParent, hot: { ref: ["head", "b:" + head] }, g: { n: { [parent]: "cur" }, b: { [parent]: "부모" } } },
       { d: "새 커밋의 이름(hash)을 만든다", chg: [["_counter", String(n), String(n + 1)]], cnote: "새 이름 = SHA-1(\"" + (n + 1) + "\")의 앞 7자리 = " + nh + " · 커밋 표에 없음 → 사용",
         at: "repository.py · _new_hash()", w: "번호를 하나 올리고, 그 번호로 7자리 이름을 만듭니다.", run: (r) => { h = K.hash(r); }, hot: { ref: ["_counter"] } },
-      { d: "커밋 표에 넣는다", chg: [["commits[\"" + nh + "\"]", "(없음)", "Commit 한 장"], ["children[\"" + parent + "\"]", L(kids), L(kids.concat([nh]))]],
-        cnote: "Commit 한 장 = { message: \"" + o.msg + "\", author: \"" + r0.user + "\", parents: [" + parent + "] }", at: "repository.py · commit()",
+      { d: "커밋 표에 넣는다", chg: [["commits[\"" + nh + "\"]", "(없음)", "Commit 객체"], ["children[\"" + parent + "\"]", L(kids), L(kids.concat([nh]))]],
+        pic: "cobj", cobj: [["hash", "\"" + nh + "\""], ["message", "\"" + o.msg + "\""], ["author", "\"" + r0.user + "\""], ["timestamp", timeOf(r0.commits.length).slice(11, 16)], ["parents", "[" + parent + "]"]], at: "repository.py · commit()",
         w: o.wPut, run: (r) => { K.put(r, h, o.msg); }, hot: { rows: [nh], kids: [parent] }, g: { n: { [nh]: "cur" }, e: { [nh + ">" + parent]: "hl" } } },
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"" + head + "\"]", "\"" + parent + "\"", "\"" + nh + "\""]], at: "repository.py · commit()",
         w: o.wMove, run: (r) => { K.move(r, h); }, hot: { ref: ["b:" + head] }, g: { n: { [nh]: "cur" } } },
@@ -862,7 +868,8 @@ code, .mono { font-family: var(--mono); }
         (row.ds ? '<p class="nds"><span class="nk2">자료구조</span>' + row.ds.replace("<br>", " · ") + "</p>" : "") +
         (row.rd ? '<p class="nds"><span class="nk2 rdk">읽기만 한 칸</span><code>' + esc(row.rd) + "</code></p>" : "");
       if (row.chg) res = '<div class="nres chg"><span class="nk">바뀐 칸</span><table class="ct' + (row.chg.length > 3 || row.chg.some((c) => (c[0] + c[1] + c[2]).length > 40) ? " many" : "") + '">' + row.chg.map((c) => '<tr><td class="ck">' + esc(c[0]) + '</td><td class="cb">' + esc(c[1]) +
-        '</td><td class="ca">→</td><td class="cn">' + esc(c[2]) + "</td></tr>").join("") + "</table>" + (row.cnote ? '<div class="cnote">' + esc(row.cnote) + "</div>" : "") + "</div>";
+        '</td><td class="ca">→</td><td class="cn">' + esc(c[2]) + "</td></tr>").join("") + "</table>" + (row.cnote ? '<div class="cnote">' + esc(row.cnote) + "</div>" : "") +
+        "</div>";
       else if (row.r && !isEnd) res = box("그 결과", row.r, false);
     } else if (s.lead) {
       h = "<h2>" + esc(s.lead.t) + '</h2><p class="nw">' + esc(s.lead.w) + "</p>";
@@ -904,6 +911,9 @@ code, .mono { font-family: var(--mono); }
         '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
         '<div class="ql">출력 순서</div><div class="qo">' + (q.out.length ? q.out.join(" → ") : "-") + "</div></div>"];
     },
+    cobj: (s) => { const row = s.rows[s.at], key = row.chg[0][0];
+      return ["commits에 넣는 값 = Commit 객체", "칸(필드) 5개를 묶은 값 하나", '<div class="draw" style="flex-direction:column;gap:4px"><div class="coto"><code>' + esc(key) + ' =</code><small>이 key 자리에 아래 값 하나를 넣는다</small></div><div class="cobox"><div class="coh">Commit</div><table class="cot">' +
+        row.cobj.map((f) => '<tr><td class="cok">' + f[0] + '</td><td class="cov">' + esc(f[1]) + "</td></tr>").join("") + "</table></div></div>"]; },
     out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout' + (s.rows[s.rows.length - 1].r.split("\n").length > 9 ? " long" : "") + '"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
