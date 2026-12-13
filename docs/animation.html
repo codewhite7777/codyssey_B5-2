@@ -155,6 +155,7 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.tout.long { font-size: 10.5px; line-height: 1.24; padding-top: 6px; padding-bottom: 6px; }
 .draw.vsplit { flex-direction: column; gap: 6px; } .draw.vsplit .cells { flex-wrap: nowrap; } .draw.vsplit .cell { min-width: 0; } .draw.vsplit .cv { white-space: nowrap; }
 .dict .k.cur { box-shadow: 0 0 0 3px var(--ref); }
 .fr.s .fv { display: flex; align-items: center; white-space: nowrap; min-width: 0; }
@@ -743,6 +744,11 @@ code, .mono { font-family: var(--mono); }
       { d: "둘씩 합친다", r: "Zoe vs Alice → Alice 먼저\nZoe vs Bob → Bob 먼저\n[Alice·da4b, Zoe·356a] [Bob·1b64, Zoe·77de]", at: "sorting.py · _merge()", w: "두 줄의 맨 앞끼리 비교해 작은 쪽을 먼저 넣습니다. 두 줄이 이미 정렬돼 있어서 맨 앞만 보면 됩니다." },
       { d: "한 번 더 합친다. 값이 같으면 왼쪽 먼저", r: "Alice vs Bob → Alice\nZoe vs Bob → Bob\nZoe = Zoe → 왼쪽 (Zoe·356a)\n[Alice·da4b, Bob·1b64, Zoe·356a, Zoe·77de]", at: "sorting.py · _merge()",
         w: "같을 때 왼쪽(먼저 만든 커밋)을 먼저 넣으므로 같은 작성자의 커밋은 만든 순서가 유지됩니다(안정 정렬). 걸리는 시간은 입력 모양과 상관없이 O(n log n)입니다." }] });
+    once({ ch: 9, cmd: "log --sort-by=date", out: [C1, C2, C3, C4].map((h) => fmtCommit(n, byHash(n, h))).join("\n"),
+      sub: "같은 병합 정렬에 비교 기준만 작성자 대신 만든 시각(timestamp)으로 바꿉니다. 시각이 이른 커밋부터 나옵니다.",
+      rows: [...hear("log", "cmd_log", ["--sort-by=date"]).map((x) => ({ d: x.d, r: x.r })),
+        { d: "만든 시각을 기준으로 병합 정렬한다", r: "09:00 356a192 → 09:01 da4b923\n→ 09:02 77de68d → 09:03 1b64538" }],
+      hot: { rows: [C1, C2, C3, C4] }, g: {}, pic: "out" });
   })();
 
   // ===== 커지면? (측정) =====
@@ -798,7 +804,7 @@ code, .mono { font-family: var(--mono); }
     } else {
       h = (s.cmd ? '<div class="nl">앞에서 본 명령</div>' : "") + "<h2>" + esc(s.cmd ? "왼쪽 순서가 한 번에 실행됩니다" : s.title) + "</h2>" +
         (s.sub ? '<p class="nw">' + esc(s.sub) + "</p>" : "") + (s.note ? '<p class="fnote">' + esc(s.note) + "</p>" : "");
-      if (s.cmd) res = box("화면에 나오는 글자", s.rows[s.rows.length - 1].r, true);
+      if (s.cmd && s.pic !== "out") res = box("화면에 나오는 글자", s.rows[s.rows.length - 1].r, true);
     }
     $("pnow").innerHTML = h + (res || '<div class="nres empty"></div>');
   }
@@ -823,7 +829,7 @@ code, .mono { font-family: var(--mono); }
       const pick = [0, 1, 2].map((k) => all[(i + k - (i === 0 ? 0 : 1) + all.length) % all.length]);
       return ["명령 이름으로 함수를 찾는 표", "key로 value를 한 번에 찾는다", '<div class="draw">' + dictBig("handlers", "key (명령 이름)", "value (맡을 함수)",
         pick.map((n) => n === row.hname ? ['"' + n + '"', row.hfn, '<span style="font-family:var(--font);font-size:12px;font-weight:700;color:var(--cmd)">◀ 이번에 꺼낸 줄</span>', "hotr"] : ['"' + n + '"', "cmd_" + n, "", "faint"]).concat([["…", "…", "", "faint"]])) + "</div>"]; },
-    out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
+    out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout' + (s.rows[s.rows.length - 1].r.split("\n").length > 9 ? " long" : "") + '"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
     let nodes, edges = [], notes = [];

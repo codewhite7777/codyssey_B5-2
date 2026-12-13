@@ -137,29 +137,29 @@ Found 1 commit:
 
 | 과제 요구 | 구현 위치 | 확인 |
 |---|---|---|
-| 명령어 대소문자 구분 없음 | [`main.py`](main.py) `parse_line` (`tokens[0].lower()`) | [1단계](#1단계-실행과-종료), `test_command_name_ignores_case_and_quotes_keep_spaces` |
-| 공백 있는 인자는 따옴표 | `parse_line` (`shlex.split`) | [2단계](#2단계-커밋과-브랜치) |
-| 옵션 표기 `--author=`, `--sort-by=` | `MiniGitCLI.cmd_search`, `cmd_log` | [5단계](#5단계-search), [6단계](#6단계-정렬) |
+| 명령어 대소문자 구분 없음 | [`main.py`](main.py) `parse_line` (`tokens[0].lower()`) | [0단계](#0단계-준비), `test_command_name_ignores_case_and_quotes_keep_spaces` |
+| 공백 있는 인자는 따옴표 | `parse_line` (`shlex.split`) | [2단계](#2단계-branch--switch--commit) |
+| 옵션 표기 `--author=`, `--sort-by=` | `MiniGitCLI.cmd_search`, `cmd_log` | [6단계](#6단계-search와-정렬) |
 | 에러 메시지 표준 (`Invalid args`, `Unknown branch`, `Unknown commit`) | `MiniGitCLI.execute`, `MiniGitError` | [7단계](#7단계-에러-처리) `07_errors`, `test_error_messages` |
 | 커밋 필드 hash / message / author / timestamp / parents | [`repository.py`](minigit/repository.py) `Commit` | `test_commit_fields` |
-| 부모 0개 이상 | `Commit.parents` (목록) | 첫 커밋은 `[]`, [2단계](#2단계-커밋과-브랜치) |
+| 부모 0개 이상 | `Commit.parents` (목록) | 첫 커밋은 `[]`, [2단계](#2단계-branch--switch--commit) |
 | 커밋 그래프는 DAG | 부모는 항상 이미 있는 커밋(HEAD) + `topological_order`의 사이클 검사 | `test_topological_order_detects_cycle`, [애니메이션 사이클 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-48) |
 | hash로 빠르게 찾기 (해시맵) | `Repository.commits` (`dict`) | [규모가 커지면](#규모가-커지면): 10만 개에서도 0.06 µs |
 | hash 세션 내 유일 | `Repository._new_hash` (카운터 + 있으면 다시) | `test_unique_even_when_seven_chars_collide`, `test_collision_is_retried`, [애니메이션 hash 만들기](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-19) |
-| 역색인 2종 (keyword, author), 순회 없이 검색 | [`index.py`](minigit/index.py) `InvertedIndex`, `Repository.search_keyword`, `search_author` | [5단계](#5단계-search), `test_search_keyword_uses_index_and_ignores_case`, [애니메이션 SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-70) |
+| 역색인 2종 (keyword, author), 순회 없이 검색 | [`index.py`](minigit/index.py) `InvertedIndex`, `Repository.search_keyword`, `search_author` | [6단계](#6단계-search와-정렬), `test_search_keyword_uses_index_and_ignores_case`, [애니메이션 SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-70) |
 | 키워드 = 공백으로 나누고 소문자로 | `tokenize` | `test_tokenize_split_and_lower` |
 | 정렬 직접 구현, 기준을 바꿀 수 있게 | [`sorting.py`](minigit/sorting.py) `merge_sort(items, key)` | `TestSorting` 3개, [애니메이션 정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-79) |
-| `INIT`: main 브랜치, HEAD, 사용자 | `MiniGitCLI.cmd_init`, `Repository.__init__` | [2단계](#2단계-커밋과-브랜치), `test_init_sets_branch_head_user` |
-| `BRANCH`: 현재 HEAD 커밋을 가리키는 새 브랜치 | `Repository.create_branch` | [2단계](#2단계-커밋과-브랜치), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-27) |
-| `SWITCH`: HEAD 이동 | `Repository.switch` | [2단계](#2단계-커밋과-브랜치), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) |
+| `INIT`: main 브랜치, HEAD, 사용자 | `MiniGitCLI.cmd_init`, `Repository.__init__` | [1단계](#1단계-init), `test_init_sets_branch_head_user` |
+| `BRANCH`: 현재 HEAD 커밋을 가리키는 새 브랜치 | `Repository.create_branch` | [2단계](#2단계-branch--switch--commit), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-27) |
+| `SWITCH`: HEAD 이동 | `Repository.switch` | [2단계](#2단계-branch--switch--commit), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) |
 | `COMMIT`: HEAD를 부모로 새 커밋, 그때 역색인 갱신 | `Repository.commit` | `test_commit_goes_to_current_branch`, `test_branches_grow_separately`, [애니메이션 COMMIT 흐름](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-18) |
 | `LOG`: 부모가 항상 자식보다 먼저 | [`graph.py`](minigit/graph.py) `topological_order` | [3단계](#3단계-log), `test_log_parents_before_children`, [애니메이션 LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-41) |
-| `LOG --sort-by=date\|author` | `Repository.log_sorted` → `merge_sort` | [6단계](#6단계-정렬), `test_log_sort_by_author_and_date` |
-| `PATH`: 무방향 최단 경로, 없으면 `No path` | `shortest_path` + `Repository._undirected_neighbors` | [4단계](#4단계-path와-ancestors), `test_path`, `test_no_path_between_unconnected_commits`, [애니메이션 PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-51) |
+| `LOG --sort-by=date\|author` | `Repository.log_sorted` → `merge_sort` | [6단계](#6단계-search와-정렬), `test_log_sort_by_author_and_date` |
+| `PATH`: 무방향 최단 경로, 없으면 `No path` | `shortest_path` + `Repository._undirected_neighbors` | [4단계](#4단계-path), `test_path`, `test_no_path_between_unconnected_commits`, [애니메이션 PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-51) |
 | 최단 경로가 여러 개면 사전순 최소 | `shortest_path` (거리가 줄어드는 이웃 중 가장 작은 hash) | `test_shortest_path_picks_smallest_when_tied`, [애니메이션 설명용 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-58) |
-| `ANCESTORS`: 모든 조상을 빠짐없이 | `find_ancestors` → `bfs_order` | [4단계](#4단계-path와-ancestors), `test_ancestors`, `test_ancestors_all_and_no_duplicates` |
-| `SEARCH <keyword>`, `SEARCH --author=` | `search_keyword`, `search_author` | [5단계](#5단계-search) `05_search` |
-| `mini-git>` REPL, exit / quit | `main.py` `main` | [1단계](#1단계-실행과-종료) |
+| `ANCESTORS`: 모든 조상을 빠짐없이 | `find_ancestors` → `bfs_order` | [5단계](#5단계-ancestors), `test_ancestors`, `test_ancestors_all_and_no_duplicates` |
+| `SEARCH <keyword>`, `SEARCH --author=` | `search_keyword`, `search_author` | [6단계](#6단계-search와-정렬) `05_search` |
+| `mini-git>` REPL, exit / quit | `main.py` `main` | [0단계](#0단계-준비) |
 | `sorted()`, `list.sort()`, 그래프 라이브러리 금지 | 제품 코드(`main.py`, `minigit/`)에서 사용 안 함 | `test_no_sort_api_and_no_graph_library` (코드를 읽어 검사) |
 | 알고리즘 로직은 독립 함수/클래스, docstring | `minigit/` 파일 3개, 모든 모듈 · 클래스 · 주요 함수 | 각 파일 맨 위 설명 |
 | 파일 내용 추적, 네트워크, 파일 저장 없음 | 구현하지 않음 | - |
@@ -169,79 +169,58 @@ Found 1 commit:
 
 ## 따라 치며 검증하기
 
-단계마다 제목 아래 **무엇을 확인하는지**와 **평가 질문**이 한 줄씩 있습니다. 회색 화면 블록이 쳤을 때 나와야 하는 화면 그대로이고, `mini-git>` 뒤의 명령을 한 줄씩 친 다음 아래 목록에서 그 줄의 뜻을 확인합니다. 2단계에서 만든 저장소를 **끄지 않고 5단계까지 이어서** 씁니다.
+평가 질문 순서대로 1~6단계가 이어집니다. `python3 main.py`를 띄우고 `mini-git>` 뒤의 명령을 한 줄씩 치면, 회색 블록과 같은 화면이 나와야 합니다. **0단계에서 띄운 창 하나를 6-1까지 이어서** 씁니다 (새 창이 필요한 곳은 따로 적었습니다).
 
-| 단계 | 확인하는 것 | 평가 |
+| 단계 | 평가 질문 | 애니메이션 |
 |---|---|---|
-| [0](#0단계-준비) | 레포 받기 | - |
-| [1](#1단계-실행과-종료) | 실행과 종료, 대소문자 | 1 |
-| [2](#2단계-커밋과-브랜치) | INIT, COMMIT, BRANCH, SWITCH | 1, 2 |
-| [3](#3단계-log) | LOG: 부모가 먼저 | 1, 3 |
-| [4](#4단계-path와-ancestors) | PATH 최단 경로 / No path, ANCESTORS | 1, 2, 3 |
-| [5](#5단계-search) | SEARCH 단어 / 작성자 | 1, 3 |
-| [6](#6단계-정렬) | LOG --sort-by=author / date | 1, 3 |
-| [7](#7단계-에러-처리) | 에러 메시지 | 1 |
+| [1](#1단계-init) | INIT 후 main 브랜치 / HEAD / 현재 사용자가 초기화되는가? | [INIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) |
+| [2](#2단계-branch--switch--commit) | BRANCH 생성 → SWITCH 전환 → COMMIT이 그 브랜치에 반영되는가? | [브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-24) · [SWITCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-29) |
+| [3](#3단계-log) | LOG가 부모 커밋을 자식 커밋보다 먼저 출력하는가? | [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-39) |
+| [4](#4단계-path) | PATH가 최단 경로를, 길이 없으면 `No path`를 출력하는가? | [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-59) |
+| [5](#5단계-ancestors) | ANCESTORS가 모든 조상을 빠짐없이 출력하는가? | [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-60) |
+| [6](#6단계-search와-정렬) | SEARCH 단어 / `--author` / `LOG --sort-by=date\|author`가 요구대로 동작하는가? | [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-68) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-77) |
+| [7](#7단계-에러-처리) | (추가) 잘못된 입력에 표준 에러 메시지가 나오는가? | - |
 
-> **같은 명령을 파일로 한 번에**: `python3 main.py < practice/03_path_ancestors.txt`처럼 넣으면 `.expected`와 같은 화면이 나옵니다(입력한 줄은 다시 찍히지 않습니다). LOG가 들어간 `02_log`, `06_sort`는 **시간 칸만** 실행한 시각으로 달라지고, 나머지는 `diff`로 그대로 비교됩니다. 테스트 `TestPractice`는 고정된 시계를 넣어 7개 파일 모두 글자 하나까지 같은지 확인합니다.
+> **파일로 한 번에**: `python3 main.py < practice/03_path_ancestors.txt`처럼 넣으면 `.expected`와 같은 화면이 나옵니다. LOG가 들어간 `02_log`, `06_sort`는 시간 칸만 실행 시각으로 달라집니다. 테스트 `TestPractice`가 7개 파일을 글자 하나까지 비교합니다.
 
 ### 0단계. 준비
 
 ```bash
 git clone https://github.com/codewhite7777/codyssey_B5-2.git
 cd codyssey_B5-2
-python3 --version
+python3 main.py     # Python 3.10 이상
 ```
 
-Python 3.10 이상이면 됩니다. 이후 모든 명령은 이 폴더 안에서 칩니다.
-
-### 1단계. 실행과 종료
-
-`mini-git>`에서 입력 → 실행 → 출력이 반복되는지, 종료되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1)
-
-```text
-$ python3 main.py
-mini-git> help
-Commands:
-  INIT <user_name>
-  BRANCH <branch_name>
-  SWITCH <branch_name>
-  COMMIT <message>
-  LOG [--sort-by=date|author]
-  PATH <commit1> <commit2>
-  ANCESTORS <commit_hash>
-  SEARCH <keyword> | SEARCH --author=<name>
-  EXIT | QUIT
-mini-git>
-mini-git> exit
-Bye!
-```
-
-- `python3 main.py`: `mini-git>`가 나오면 입력을 기다리는 상태. 한 줄 읽기 → 나누기 → 실행 → 출력을 반복합니다 (REPL)
-- `help`: 명령 이름은 대소문자를 가리지 않습니다 (`HELP`, `Help`와 같음)
-- 빈 줄(아무것도 안 치고 Enter): 아무것도 출력하지 않고 다시 `mini-git>`
-- `exit`: 종료. `quit`, `Ctrl+D`도 됩니다. 데이터는 메모리에만 있어서 끄면 사라집니다 (파일 저장은 과제 범위 밖)
+`mini-git>`가 나오면 입력을 기다리는 상태입니다. 한 줄 읽기 → 나누기 → 실행 → 출력을 반복하고(REPL), `help`로 명령 목록, `exit`(또는 `quit`, `Ctrl+D`)로 종료합니다. 명령 이름은 대소문자를 가리지 않습니다. 데이터는 메모리에만 있어서 끄면 사라집니다. · 평가: [항목 1](docs/evaluation.md#e1)
 
 ![REPL 흐름](docs/images/repl_flow.svg)
 
-### 2단계. 커밋과 브랜치
+### 1단계. INIT
 
-INIT으로 main · HEAD · 사용자가 정해지고, BRANCH → SWITCH 뒤의 COMMIT이 그 브랜치에만 쌓이는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 구조 분리](docs/evaluation.md#e2-1) · [hash 중복 방지](docs/evaluation.md#e2-2) · ▶ [INIT · COMMIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) · [브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-26) · 파일: `practice/01_commit_branch`
-
-`python3 main.py`를 띄워서 칩니다.
-
-**2-1. 저장소 만들기와 첫 커밋**
+**확인**: INIT 후 main 브랜치 / HEAD / 현재 사용자가 정해지는가? · 평가: [항목 1](docs/evaluation.md#e1) · [구조 분리](docs/evaluation.md#e2-1) · ▶ [INIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7)
 
 ```text
 mini-git> init "Alice"
 Initialized repository.
 Current branch: main
 Current user: Alice
+```
+
+- `Current branch: main` = HEAD가 main에 있음. 아직 커밋이 없어 main은 아무것도 가리키지 않음 (`branches = {"main": None}`)
+- `Current user: Alice` = 이제부터 커밋의 작성자
+
+### 2단계. BRANCH → SWITCH → COMMIT
+
+**확인**: 만든 브랜치로 옮겨 간 뒤의 커밋이 **그 브랜치에만** 쌓이는가? · 평가: [항목 1](docs/evaluation.md#e1) · [hash 중복 방지](docs/evaluation.md#e2-2) · ▶ [COMMIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-16) · [브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-24) · [SWITCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-29) · 파일: `practice/01_commit_branch`
+
+**2-1. 첫 커밋** (브랜치가 가리킬 커밋을 하나 만듭니다)
+
+```text
 mini-git> commit "Initial commit"
 [main 356a192] Initial commit
 ```
 
-- `init "Alice"`: main 브랜치가 생기고, HEAD는 main, 사용자는 Alice. 아직 커밋이 없어 main은 아무것도 가리키지 않음
-- `commit "Initial commit"`: 큰따옴표는 메시지의 경계 표시라 저장되지 않음. `[main 356a192]` = main 브랜치에 hash 356a192로 저장됐다는 뜻. 부모가 없는 첫 커밋(root)
+- `[main 356a192]` = main 브랜치에 hash 356a192로 저장. 부모가 없는 첫 커밋(root)
 
 <details>
 <summary>안에서는: COMMIT 의사코드</summary>
@@ -276,25 +255,17 @@ mini-git> commit "Add login feature"
 [feature da4b923] Add login feature
 ```
 
-- `branch feature`: 지금 HEAD가 있는 커밋(356a192)을 가리키는 이름표가 하나 더 생김. 커밋은 늘지 않음
-- `switch feature`: HEAD가 feature로. HEAD는 커밋이 아니라 **브랜치 이름**을 담음
-- `commit "Add login feature"`: `[feature da4b923]` → feature에 저장. 부모는 356a192. main은 그대로 356a192
+- `branch feature`: 지금 커밋(356a192)에 이름표가 하나 더 붙음. 커밋은 늘지 않음
+- `switch feature`: HEAD만 feature로 바뀜
+- `[feature da4b923]` = **feature에 반영**. 부모는 356a192, main은 그대로 356a192
 
-**2-3. main으로 돌아와 커밋 (가지가 갈라짐)**
+**2-3. main으로 돌아와 커밋** (3~6단계에서 쓸 커밋 4개를 마저 만듭니다)
 
 ```text
 mini-git> switch main
 Switched to branch: main
 mini-git> commit "Add payment feature"
 [main 77de68d] Add payment feature
-```
-
-- `switch main`: HEAD가 main으로. main은 아직 356a192를 가리킴
-- `commit "Add payment feature"`: 부모가 da4b923이 아니라 **356a192**. 같은 부모에서 가지 두 개가 갈라짐
-
-**2-4. 다른 사람으로 커밋**
-
-```text
 mini-git> init "Bob"
 Repository already initialized.
 Current user: Bob
@@ -302,14 +273,12 @@ mini-git> commit "Fix login bug"
 [main 1b64538] Fix login bug
 ```
 
-- `init "Bob"`: 이미 저장소가 있으면 기록은 그대로 두고 **사용자만** 바꿈 (작성자 검색 · 정렬을 보려고 이렇게 만듦)
-- `commit "Fix login bug"`: 작성자 Bob, 부모 77de68d. 이제 커밋 4개
+- `[main 77de68d]` = 이번엔 main에 반영. 부모가 da4b923이 아니라 356a192 → 가지가 갈라짐
+- `init "Bob"`: 저장소가 이미 있으면 기록은 두고 **사용자만** 바꿈. 작성자 검색 · 정렬을 보려고 넣은 커밋
 
 ### 3단계. LOG
 
-부모 커밋이 항상 자식 커밋보다 먼저 출력되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 3 왜 DAG](docs/evaluation.md#e3-1) · [위상 정렬](docs/evaluation.md#e3-2) · ▶ [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-41) (큐에서 하나씩 꺼내 출력) · [사이클이 있다면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-48) · 파일: `practice/02_log`
-
-![위상 정렬](docs/images/topo_sort.svg)
+**확인**: 부모 커밋이 항상 자식 커밋보다 먼저 나오는가? · 평가: [항목 1](docs/evaluation.md#e1) · [왜 DAG](docs/evaluation.md#e3-1) · [위상 정렬](docs/evaluation.md#e3-2) · ▶ [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-39) · [사이클이 있다면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-48) · 파일: `practice/02_log`
 
 ```text
 mini-git> log
@@ -327,10 +296,10 @@ commit 1b64538 (Bob, 2026-01-01 09:03:00) [HEAD -> main]
     Fix login bug
 ```
 
-- 커밋마다 3줄: `commit hash (작성자, 시각) [브랜치]` / `parents:` / 메시지. 시각은 실행한 때로 나옵니다
-- **확인 방법**: 각 커밋의 `parents:`에 적힌 hash를 위쪽에서 찾을 수 있어야 합니다. 77de68d의 부모 356a192는 두 칸 위, 1b64538의 부모 77de68d는 바로 위
-- `[feature]`, `[HEAD -> main]`: 그 커밋을 가리키는 브랜치. HEAD가 있는 브랜치에는 `HEAD ->`가 붙음
-- 함께 나갈 수 있는 커밋(da4b923과 77de68d)끼리는 먼저 만든 것이 먼저
+- **확인 방법**: 각 커밋의 `parents:` hash가 그보다 위에 있어야 함 (시각은 실행한 때로 나옴)
+- `[HEAD -> main]` = 이 커밋을 가리키는 브랜치와 HEAD 위치
+
+![위상 정렬](docs/images/topo_sort.svg)
 
 <details>
 <summary>안에서는: LOG 의사코드</summary>
@@ -354,9 +323,9 @@ LOG():  # 부모가 항상 먼저 나오는 순서로 출력 (위상 정렬, Kah
 
 </details>
 
-### 4단계. PATH와 ANCESTORS
+### 4단계. PATH
 
-두 커밋 사이의 가장 짧은 길, 길이 없을 때의 `No path`, 그리고 조상이 빠짐없이 나오는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 탐색 재사용](docs/evaluation.md#e2-4) · [항목 3 BFS와 무방향](docs/evaluation.md#e3-3) · ▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-51) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-58) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-59) · [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-62) · 파일: `practice/03_path_ancestors`, `practice/04_no_path`
+**확인**: 최단 경로를, 길이 없으면 `No path`를 출력하는가? · 평가: [항목 1](docs/evaluation.md#e1) · [탐색 재사용](docs/evaluation.md#e2-4) · [BFS와 무방향](docs/evaluation.md#e3-3) · ▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-49) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-58) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-59) · 파일: `practice/03_path_ancestors`, `practice/04_no_path`
 
 **4-1. 최단 경로**
 
@@ -369,9 +338,8 @@ mini-git> path 77de68d 77de68d
 Path: 77de68d
 ```
 
-- `path da4b923 1b64538`: 서로 다른 가지의 두 커밋. 부모(356a192)로 올라갔다가 다른 가지로 내려오는 3칸짜리 길. 부모-자식 연결을 **양쪽으로 다닐 수 있는 길(무방향)**로 보기 때문에 가능
-- `path 356a192 77de68d`: 부모와 자식 사이는 1칸
-- `path 77de68d 77de68d`: 자기 자신은 0칸
+- 다른 가지의 두 커밋: 부모로 올라갔다 다른 가지로 내려오는 3칸. 부모-자식 연결을 **양쪽으로 다니는 길(무방향)**로 봄
+- 부모-자식 사이는 1칸, 자기 자신은 0칸
 
 ![BFS 최단 경로](docs/images/bfs_path.svg)
 
@@ -403,7 +371,31 @@ PATH(start, goal):  # 두 커밋 사이 가장 짧은 길 (간선 수 최소)
 
 </details>
 
-**4-2. 조상 찾기**
+**4-2. 길이 없을 때** (터미널 창을 **하나 더** 열어 `python3 main.py`)
+
+```text
+mini-git> init "Alice"
+Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> branch island
+Created branch: island
+mini-git> commit "Initial commit"
+[main 356a192] Initial commit
+mini-git> switch island
+Switched to branch: island
+mini-git> commit "Island root"
+[island da4b923] Island root
+mini-git> path 356a192 da4b923
+No path
+```
+
+- 첫 커밋 **전에** 만든 브랜치 island에서 커밋하면, 부모 없는 커밋이 둘 생겨 서로 이어지지 않음 → `No path`
+- 확인 후 이 창은 `exit`. 원래 창으로 돌아가 5단계
+
+### 5단계. ANCESTORS
+
+**확인**: 모든 조상을 빠짐없이 출력하는가? · 평가: [항목 1](docs/evaluation.md#e1) · [탐색 재사용](docs/evaluation.md#e2-4) · ▶ [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-60) · 파일: `practice/03_path_ancestors`
 
 ```text
 mini-git> ancestors 1b64538
@@ -417,9 +409,10 @@ mini-git> ancestors 356a192
 No ancestors: 356a192 is a root commit
 ```
 
-- `ancestors 1b64538`: 부모 방향으로만 끝까지. 77de68d → 356a192. **da4b923은 다른 가지라 조상이 아님**
-- `ancestors da4b923`: feature 가지의 조상은 356a192 하나
-- `ancestors 356a192`: 첫 커밋은 조상이 없음
+- 부모 방향으로만 끝까지: 1b64538 → 77de68d → 356a192. **da4b923은 다른 가지라 조상이 아님**
+- 첫 커밋은 조상이 없음
+
+![조상 찾기](docs/images/ancestors.svg)
 
 <details>
 <summary>안에서는: ANCESTORS 의사코드</summary>
@@ -440,54 +433,17 @@ ANCESTORS(hash):  # 부모 방향으로 닿을 수 있는 모든 커밋
 
 </details>
 
-**4-3. 길이 없을 때 (다른 터미널 창에서 확인)**
+### 6단계. SEARCH와 정렬
 
-2단계의 저장소는 그대로 두고, **터미널 창을 하나 더 열어** `python3 main.py`를 띄운 뒤 칩니다. 첫 커밋 **전에** 브랜치를 만들어 두면, 두 브랜치에서 각각 부모 없는 커밋이 생겨 서로 이어지지 않습니다.
+**확인**: 단어 검색, 작성자 검색, 날짜순 · 작성자순 정렬이 요구대로 되는가? · 평가: [항목 1](docs/evaluation.md#e1) · [색인 갱신 시점](docs/evaluation.md#e2-3) · [역색인](docs/evaluation.md#e3-5) · [정렬 안정성](docs/evaluation.md#e3-4) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-68) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-77) · [날짜순](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-84) · 파일: `practice/05_search`, `practice/06_sort`
 
-```text
-mini-git> init "Alice"
-Initialized repository.
-Current branch: main
-Current user: Alice
-mini-git> branch island
-Created branch: island
-mini-git> commit "Initial commit"
-[main 356a192] Initial commit
-mini-git> switch island
-Switched to branch: island
-mini-git> commit "Island root"
-[island da4b923] Island root
-mini-git> path 356a192 da4b923
-No path
-mini-git> ancestors da4b923
-No ancestors: da4b923 is a root commit
-```
-
-- `branch island`: 커밋이 없을 때 만든 브랜치는 아무것도 가리키지 않음
-- `commit "Island root"`: island에는 부모로 삼을 커밋이 없어서 이 커밋도 root
-- `path 356a192 da4b923`: 도착점에서 아무리 넓혀도 출발점이 안 나옴 → `No path`
-
-확인이 끝나면 이 창은 `exit`로 닫고, 원래 창에서 5단계로 갑니다.
-
-### 5단계. SEARCH
-
-단어와 작성자로 커밋을 찾는지, 대소문자를 가리지 않는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 2 색인 갱신 시점](docs/evaluation.md#e2-3) · [항목 3 역색인이 빠른 이유](docs/evaluation.md#e3-5) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-70) · [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-22) · 파일: `practice/05_search`
-
-![역색인](docs/images/inverted_index.svg)
+**6-1. SEARCH 단어 / 작성자** (2단계의 창 그대로)
 
 ```text
 mini-git> search login
 Found 2 commits:
 - da4b923: Add login feature (Alice)
 - 1b64538: Fix login bug (Bob)
-mini-git> search LOGIN
-Found 2 commits:
-- da4b923: Add login feature (Alice)
-- 1b64538: Fix login bug (Bob)
-mini-git> search "add feature"
-Found 2 commits:
-- da4b923: Add login feature (Alice)
-- 77de68d: Add payment feature (Alice)
 mini-git> search "login bug"
 Found 1 commit:
 - 1b64538: Fix login bug (Bob)
@@ -503,11 +459,10 @@ Found 3 commits:
 - 77de68d: Add payment feature (Alice)
 ```
 
-- `search login`: 색인의 `login` 줄 `[da4b923, 1b64538]`을 꺼낸 것이 곧 답. 커밋 메시지를 하나씩 읽지 않음
-- `search LOGIN`: 검색어도 소문자로 바꿔 같은 줄을 찾음
-- `search "add feature"`, `search "login bug"`: 단어가 여러 개면 **모든 단어가 들어 있는** 커밋만 (목록끼리 겹치는 것)
-- `search nothing`: 색인에 없는 단어
-- `search --author=bob`, `--author=ALICE`: 작성자 색인. 역시 대소문자를 가리지 않음
+- `search login`: 색인의 `login` 줄을 꺼낸 것이 곧 답. 메시지를 하나씩 읽지 않음
+- 단어가 여러 개면 **모든 단어가 든** 커밋만. 단어 · 작성자 모두 대소문자를 가리지 않음
+
+![역색인](docs/images/inverted_index.svg)
 
 <details>
 <summary>안에서는: SEARCH 의사코드</summary>
@@ -528,11 +483,7 @@ SEARCH --author=name:
 
 </details>
 
-### 6단계. 정렬
-
-작성자순 · 날짜순으로 정렬되고, 같은 작성자의 커밋은 만든 순서가 유지되는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · [항목 3 정렬 복잡도와 안정성](docs/evaluation.md#e3-4) · ▶ [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-79) · [값이 같을 때](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-82) · 파일: `practice/06_sort`
-
-앞의 저장소는 작성자순으로 정렬해도 순서가 그대로라서, **새로 실행해** 작성자를 섞어 커밋합니다 (Zoe → Alice → Zoe → Bob).
+**6-2. LOG --sort-by=author / date** (새로 실행. 작성자를 섞어 커밋: Zoe → Alice → Zoe → Bob)
 
 ```text
 mini-git> init "Zoe"
@@ -584,9 +535,9 @@ commit 1b64538 (Bob, 2026-01-01 09:03:00) [HEAD -> main]
     Add docs
 ```
 
-- `log --sort-by=author`: Alice → Bob → Zoe. **Zoe의 두 커밋은 만든 순서(356a192 → 77de68d) 그대로** = 안정 정렬
-- 이 정렬에서는 부모(356a192)가 자식(da4b923)보다 아래에 올 수 있습니다. 과제 요구가 "작성자 기준"이기 때문이고, 부모 순서까지 지키려면 [평가 4 Q3](docs/evaluation.md#e4-3)처럼 바꿉니다
-- `log --sort-by=date`: 시각이 이른 순서
+- `--sort-by=author`: Alice → Bob → Zoe. **Zoe의 두 커밋은 만든 순서 그대로** = 안정 정렬
+- `--sort-by=date`: 시각이 이른 순서
+- 작성자순에서는 부모가 자식보다 아래에 올 수 있음. 과제 요구가 "작성자 기준"이기 때문 ([평가 4 Q3](docs/evaluation.md#e4-3))
 
 ![병합 정렬](docs/images/merge_sort.svg)
 
@@ -619,9 +570,7 @@ LOG --sort-by=date   → merge_sort(커밋들, key = timestamp)
 
 ### 7단계. 에러 처리
 
-잘못된 입력에 표준 메시지가 나오고 프로그램이 죽지 않는지 봅니다. · 평가: [항목 1](docs/evaluation.md#e1) · 파일: `practice/07_errors`
-
-새로 실행해서 칩니다.
+**확인**: 잘못된 입력에 표준 메시지가 나오고 프로그램이 죽지 않는가? (새로 실행) · 평가: [항목 1](docs/evaluation.md#e1) · 파일: `practice/07_errors`
 
 ```text
 mini-git> log
@@ -642,21 +591,14 @@ Usage: PATH <commit1> <commit2>
 mini-git> log --sort-by=size
 Invalid args
 Usage: LOG [--sort-by=date|author]
-mini-git> commit
-Invalid args
-Usage: COMMIT <message>
 mini-git> branch main
 Branch already exists: main
-mini-git> commit "oops
-Invalid args (check your quotes)
 mini-git> hello
 Unknown command: hello (type HELP)
 ```
 
-- `log` (INIT 전): 저장소가 없다는 안내
-- `switch dev` → `Unknown branch: <name>`, `ancestors abc1234` → `Unknown commit: <hash>`: 과제 표준 메시지
-- `path 356a192`, `log --sort-by=size`, `commit`: 인자 개수나 값이 틀리면 `Invalid args` + 올바른 쓰는 법
-- `branch main`, `commit "oops`, `hello`: 과제 외 추가 에러 (이미 있는 브랜치, 따옴표 짝, 모르는 명령)
+- `Unknown branch`, `Unknown commit`, `Invalid args` + 쓰는 법: 과제 표준 메시지
+- `Not initialized`, `Branch already exists`, `Unknown command`: 추가 안내
 
 ---
 
