@@ -155,6 +155,10 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.dict .k.cur { box-shadow: 0 0 0 3px var(--ref); }
+.fr.s .fv { display: flex; align-items: center; white-space: nowrap; min-width: 0; }
+#sx .f-head .fk { width: 180px; }
+.hlk { margin-left: 8px; font-size: 11.5px; font-weight: 700; color: var(--ref); white-space: nowrap; }
 .wide.zoom { position: static; z-index: auto; box-shadow: none; box-sizing: border-box; height: var(--H); overflow-y: auto; margin-top: 12px; border: 1.5px solid var(--cmd); border-radius: 12px; padding: 16px 20px; }
 .p-rail .cmdline { height: 56px; min-height: 0; }
 .p-now .nres:not(.empty) { flex-shrink: 0; }
@@ -545,8 +549,8 @@ code, .mono { font-family: var(--mono); }
     { d: "branches 칸을 채운다", r: "branches = {\"main\": None}", ds: "<b>dict</b><br>key = 브랜치 이름, value = 그 브랜치의 끝 커밋.", at: "repository.py · Repository.__init__()",
       w: "브랜치 이름으로 그 브랜치의 끝 커밋을 찾는 표입니다. main 줄 하나를 넣은 채로 시작합니다. 아직 커밋이 없어서 값은 None(없음)입니다.",
       run: (r) => { r.made.push("branches"); }, hot: { ref: ["branches", "b:main"] } },
-    { d: "head 칸을 채운다", r: "head = \"main\"", ds: "<b>문자열(str)</b><br>브랜치의 이름을 담는 상자.", at: "repository.py · Repository.__init__()",
-      w: "지금 서 있는 브랜치의 이름을 적습니다. 커밋이 아니라 이름입니다. branches 칸에서 '◀ head'가 붙은 쪽이 지금 브랜치이고, 그 value가 지금 커밋입니다.",
+    { d: "head 칸을 채운다", r: "head = \"main\"\n지금 커밋 = branches[\"main\"] = None", ds: "<b>문자열(str)</b><br>브랜치 이름 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
+      w: "branches에는 브랜치가 여러 개 들어가서, 지금 서 있는 브랜치의 이름을 따로 적어 둡니다. 지금 커밋은 이 이름으로 branches를 찾아 얻습니다(주황 테두리).",
       run: (r) => { r.made.push("head"); }, hot: { ref: ["head"] } },
     { d: "찾아보기 두 칸을 채운다", r: "keyword_index = { }\nauthor_index = { }", ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key = 단어 또는 작성자, value = 커밋 목록.", at: "repository.py · Repository.__init__()",
       w: "검색용 빈 표 두 칸입니다. 커밋할 때마다 여기에 적어 두고, 검색할 때 꺼내 씁니다. 코드에서는 InvertedIndex라는 이름으로 dict 하나씩을 감싸 둡니다.",
@@ -567,7 +571,7 @@ code, .mono { font-family: var(--mono); }
       { d: "커밋 표에 넣는다", r: "commits[\"356a192\"] = 새 커밋\n  (메시지, 작성자 Alice, 시각, 부모 없음)\nchildren[\"356a192\"] = []", at: "repository.py · commit()",
         w: "커밋의 내용이 저장되는 곳은 여기 한 곳뿐입니다. 부모가 있으면 부모의 children 칸에도 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
       { d: "브랜치를 새 커밋으로 옮긴다", r: "branches[\"main\"] = \"356a192\"", at: "repository.py · commit()",
-        w: "head는 그대로 \"main\"입니다. 움직이는 것은 main 이름표 하나입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
+        w: "head에 적힌 이름(\"main\")으로 branches의 줄을 찾아, 그 줄의 value만 새 커밋으로 바꿉니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
       { d: "찾아보기에 적는다", r: "\"Initial commit\" → initial, commit\ninitial → [356a192]\ncommit  → [356a192]\nalice   → [356a192]", at: "index.py · InvertedIndex.add()",
         w: "메시지를 공백으로 나누고 소문자로 바꾼 단어마다 이 커밋의 hash를 적습니다. 나중에 검색할 때는 이 줄만 꺼내면 됩니다.",
         run: (r) => { K.index(r, h, "Initial commit"); }, hot: { kw: ["initial", "commit"], au: ["alice"] } }] });
@@ -876,8 +880,8 @@ code, .mono { font-family: var(--mono); }
     }
     const bt = '<div class="dict bl">' + r.branches.map((b) => {
       const before = pr && made(pr, "branches") ? (pr.branches.find((x) => x[0] === b[0]) || [null, "-"])[1] : "-";
-      return '<span class="bp"><span class="k">"' + esc(b[0]) + '"</span><span class="ar">→</span><span class="v ' + (b[1] ? "hash" : "nil") + (has(hot.ref, "b:" + b[0]) ? " hot" : "") + chg(b[1], before) + '">' + (b[1] ? '"' + b[1] + '"' : "None") + "</span>" +
-        (made(r, "head") && r.head === b[0] ? '<span class="hd">◀ head</span>' : "") + "</span>";
+      return '<span class="bp"><span class="k' + (made(r, "head") && r.head === b[0] ? " cur" : "") + '">"' + esc(b[0]) + '"</span><span class="ar">→</span><span class="v ' + (b[1] ? "hash" : "nil") + (has(hot.ref, "b:" + b[0]) ? " hot" : "") + chg(b[1], before) + '">' + (b[1] ? '"' + b[1] + '"' : "None") + "</span>" +
+        "</span>";
     }).join("") + "</div>";
     const idxHTML = (tbl, before, hotKeys) => (!tbl.length ? EMPTY : '<div class="idx">' + tbl.map((row) => {
       const b = before && before.find((x) => x[0] === row[0]);
@@ -889,7 +893,7 @@ code, .mono { font-family: var(--mono); }
       fr("commits", "dict", "커밋 표 · hash → 커밋 한 장", ct, "com", has(hot.grp, "g-com") ? 2 : any(hot.rows) || any(hot.par) ? 1 : 0) +
       fr("children", "dict", "hash → 자식 목록", kt, "com", has(hot.grp, "g-com") ? 2 : any(hot.kids) ? 1 : 0) +
       fr("branches", "dict", "브랜치 이름 → 그 브랜치의 끝 커밋", bt, "branches", has(hot.ref, "branches") ? 2 : refB ? 1 : 0) +
-      fr("head", "str", "지금 브랜치의 이름", '<span class="sbox ref' + chg(r.head, pr && made(pr, "head") ? pr.head : null) + '">"' + esc(r.head) + '"</span>', "head", has(hot.ref, "head") ? 2 : 0, true) +
+      fr("head", "str", "지금 브랜치 이름", '<span class="sbox ref' + chg(r.head, pr && made(pr, "head") ? pr.head : null) + '">"' + esc(r.head) + '"</span><span class="hlk">→ 이 이름으로 branches 찾기</span>', "head", has(hot.ref, "head") ? 2 : 0, true) +
       fr("keyword_index", "dict", "찾아보기 · 단어 → 커밋 목록", idxHTML(r.kw, pr && pr.kw, hot.kw), "idx", has(hot.grp, "g-idx") ? 2 : any(hot.kw) ? 1 : 0) +
       fr("author_index", "dict", "찾아보기 · 작성자 → 커밋 목록", idxHTML(r.au, pr && pr.au, hot.au), "idx", has(hot.grp, "g-idx") ? 2 : any(hot.au) ? 1 : 0) +
       fr("_counter", "int", "hash를 만들 때 쓰는 번호", '<span class="sbox' + chg(r.counter, pr && made(pr, "counter") ? pr.counter : null) + '">' + r.counter + "</span>", "counter", has(hot.ref, "_counter") ? 2 : 0, true);
