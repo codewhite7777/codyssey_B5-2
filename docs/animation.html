@@ -155,6 +155,8 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.cobox .coh .cokey { color: #fff; background: rgba(255,255,255,.18); border-radius: 4px; padding: 0 6px; }
+.cobox .cok { width: 96px; }
 .clibox { border: 2px solid var(--cmd); border-radius: 10px; overflow: hidden; background: var(--paper); min-width: 270px; }
 .clibox .coh { background: var(--cmd); color: var(--paper); font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 2px 10px; }
 .clir { display: flex; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; } .clir .cok { width: 82px; padding: 2px 10px; color: var(--cmd); font-weight: 600; background: var(--cmd-bg); }
@@ -609,15 +611,15 @@ code, .mono { font-family: var(--mono); }
     flow({ ch: 2, cmd: 'commit "Initial commit"', out: "[main 356a192] Initial commit", rows: [
       ...hear("commit", "cmd_commit", ["Initial commit"]),
       { d: "부모를 정한다", r: "parent = None\nparents = [ ]   (부모 없음 · 첫 커밋)", rd: "head = \"main\" → branches[\"main\"] = None", at: "repository.py · commit()",
-        w: "새 커밋의 부모는 지금 커밋, 곧 branches[head]입니다. head와 branches는 읽기만 하고 바꾸지 않습니다. 첫 커밋이라 None이어서 부모 목록이 비어 있습니다.", hot: { ref: ["head", "b:main"] } },
+        w: "커밋은 '나는 어느 커밋 다음에 왔다'를 parents에 적어 둡니다. 이 연결이 이력입니다. 부모는 지금 커밋, 곧 branches[head]입니다. head는 \"main\"인데 main이 아직 아무 커밋도 가리키지 않아(None) 첫 커밋은 부모가 없습니다.", hot: { ref: ["head", "b:main"] } },
       { d: "새 커밋의 이름(hash)을 만든다", chg: [["_counter", "0", "1"]], cnote: "새 이름 = SHA-1(\"1\")의 앞 7자리 = 356a192 · 커밋 표에 없음 → 사용", at: "repository.py · _new_hash()",
         w: "같은 이름이 커밋 표에 이미 있으면 번호를 올려 다시 만듭니다. 그래서 이름이 겹치지 않습니다.", run: (r) => { h = K.hash(r); }, hot: { ref: ["_counter"] } },
       { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "Commit 객체"], ["children[\"356a192\"]", "(없음)", "[ ]"]], pic: "cobj", cobj: [["hash", "\"356a192\""], ["message", "\"Initial commit\""], ["author", "\"Alice\""], ["timestamp", "09:00"], ["parents", "[ ]"]], at: "repository.py · commit()",
         w: "커밋의 내용이 저장되는 곳은 여기 한 곳뿐입니다. 부모가 있으면 부모의 children 칸에도 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"main\"]", "None", "\"356a192\""]], at: "repository.py · commit()",
-        w: "head에 적힌 이름(\"main\")으로 branches의 줄을 찾아, 그 줄의 value만 새 커밋으로 바꿉니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
+        w: "커밋은 부모만 가리키고, 자기 뒤에 올 커밋은 모릅니다. 그래서 '이 브랜치의 가장 최신 커밋'은 branches에만 적혀 있습니다. 여기를 새 커밋으로 바꿔야 다음 커밋의 부모가 이 커밋이 됩니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
       { d: "찾아보기에 적는다", chg: [["keyword_index[\"initial\"]", "(없음)", "[356a192]"], ["keyword_index[\"commit\"]", "(없음)", "[356a192]"], ["author_index[\"alice\"]", "(없음)", "[356a192]"]], at: "index.py · InvertedIndex.add()",
-        w: "메시지를 공백으로 나누고 소문자로 바꾼 단어마다 keyword_index에, 작성자 이름(소문자)은 author_index에 이 커밋의 hash를 적습니다. 검색할 때는 이 줄만 꺼내면 됩니다.",
+        w: "단어마다 keyword_index에, 작성자는 author_index에 이 커밋의 hash를 적습니다. 목록에 든 것은 hash 글자뿐이고 커밋 내용은 없습니다. SEARCH는 이 목록을 꺼낸 뒤 hash로 commits에서 내용을 가져옵니다.", cnote: "값 = hash 목록 · 커밋 내용은 commits에",
         run: (r) => { K.index(r, h, "Initial commit"); }, hot: { kw: ["initial", "commit"], au: ["alice"] } }] });
   })();
 
@@ -873,7 +875,7 @@ code, .mono { font-family: var(--mono); }
         '<p class="nw">' + esc(row.w || (isEnd ? "main.py가 결과를 글자로 만들어 화면에 보여 줍니다. 아래 그림 칸이 화면에 나오는 글자입니다. 이 명령은 여기서 끝납니다." : "")) + "</p>" +
         (row.ds ? '<p class="nds"><span class="nk2">자료구조</span>' + row.ds.replace("<br>", " · ") + "</p>" : "") +
         (row.rd ? '<p class="nds"><span class="nk2 rdk">읽기만 한 칸</span><code>' + esc(row.rd) + "</code></p>" : "");
-      if (row.chg) res = '<div class="nres chg"><span class="nk">바뀐 칸</span><table class="ct' + (row.chg.length > 3 || row.chg.some((c) => (c[0] + c[1] + c[2]).length > 40) ? " many" : "") + '">' + row.chg.map((c) => '<tr><td class="ck">' + esc(c[0]) + '</td><td class="cb">' + esc(c[1]) +
+      if (row.chg) res = '<div class="nres chg"><span class="nk">바뀐 칸</span><table class="ct' + (row.chg.length + (row.cnote ? 1 : 0) > 3 || row.chg.some((c) => (c[0] + c[1] + c[2]).length > 40) ? " many" : "") + '">' + row.chg.map((c) => '<tr><td class="ck">' + esc(c[0]) + '</td><td class="cb">' + esc(c[1]) +
         '</td><td class="ca">→</td><td class="cn">' + esc(c[2]) + "</td></tr>").join("") + "</table>" + (row.cnote ? '<div class="cnote">' + esc(row.cnote) + "</div>" : "") +
         "</div>";
       else if (row.r && !isEnd) res = box("그 결과", row.r, false);
@@ -918,7 +920,7 @@ code, .mono { font-family: var(--mono); }
         '<div class="ql">출력 순서</div><div class="qo">' + (q.out.length ? q.out.join(" → ") : "-") + "</div></div>"];
     },
     cobj: (s) => { const row = s.rows[s.at], key = row.chg[0][0];
-      return ["commits에 넣는 값 = Commit 객체", "칸(필드) 5개를 묶은 값 하나", '<div class="draw" style="flex-direction:column;gap:4px"><div class="coto"><code>' + esc(key) + ' =</code><small>이 key 자리에 아래 값 하나를 넣는다</small></div><div class="cobox"><div class="coh">Commit</div><table class="cot">' +
+      return ["commits에 넣는 값 = Commit 객체", "필드 5개를 묶은 값 하나", '<div class="draw" style="justify-content:center"><div class="cobox"><div class="coh"><span class="cokey">' + esc(key) + '</span> = Commit</div><table class="cot">' +
         row.cobj.map((f) => '<tr><td class="cok">' + f[0] + '</td><td class="cov">' + esc(f[1]) + "</td></tr>").join("") + "</table></div></div>"]; },
     clirepo: () => ["init이 보는 곳: MiniGitCLI.repo", "Repository 를 담는 칸 하나", '<div class="draw" style="flex-direction:column;gap:6px">' +
       '<div class="clibox"><div class="coh">MiniGitCLI</div><div class="clir"><span class="cok">repo</span><span class="cliv">→ Repository</span></div><div class="clir"><span class="cok">handlers</span><span class="cliv">{ init: cmd_init, … }</span></div></div>' +
