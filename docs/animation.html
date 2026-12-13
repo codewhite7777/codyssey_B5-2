@@ -155,6 +155,19 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.qwrap { display: flex; flex-direction: column; gap: 3px; height: 100%; }
+.ql { font-size: 11.5px; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 5px; } .ql small { font-weight: 400; margin-left: auto; }
+.qrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.qrow.scan .qc + .qc { position: relative; } .qrow.scan .qc + .qc::before { content: "→"; position: absolute; left: -6px; top: 8px; transform: translateX(-50%); color: var(--sub); font-size: 11px; }
+.qc { border: 1.5px solid var(--line); border-radius: 8px; padding: 2px 4px; text-align: center; background: var(--paper); }
+.qc .qh { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--graph); }
+.qc .qd { font-family: var(--mono); font-size: 15px; font-weight: 700; line-height: 1.25; }
+.qc .qt { font-size: 10.5px; color: var(--sub); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .qc .qt.on { color: var(--cmd); font-weight: 700; }
+.qc.zero { border-color: var(--cmd); background: var(--cmd-bg); } .qc.gone { opacity: .45; } .qc.gone .qd { font-size: 12px; line-height: 1.55; }
+.qq { display: flex; gap: 5px; min-height: 28px; align-items: center; padding: 3px 6px; border: 1.5px dashed var(--line); border-radius: 8px; }
+.qb { font-family: var(--mono); font-size: 12.5px; font-weight: 700; padding: 1px 8px; border: 1.5px solid var(--cmd); border-radius: 6px; background: var(--cmd-bg); color: var(--cmd); }
+.qb:first-child { box-shadow: 0 0 0 2px var(--cmd-bg); } .qempty { font-size: 12px; color: var(--faint); }
+.qo { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
 .nres.chg .ct.many { font-size: 11.5px; line-height: 1.35; }
 .nres.chg .cnote { line-height: 1.35; margin-top: 2px; }
 .nres.chg .ct { border-collapse: collapse; font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 1.5; }
@@ -671,18 +684,27 @@ code, .mono { font-family: var(--mono); }
     const B = (a, b, c, d) => ({ [C1]: a, [C2]: b, [C3]: c, [C4]: d });
     flow({ ch: 5, cmd: "log", out: logOut, rows: [
       ...hear("log", "cmd_log", []),
-      { d: "커밋마다 '아직 안 나온 부모 수'를 센다", r: "356a192: 0\nda4b923: 1\n77de68d: 1\n1b64538: 1", at: "graph.py · topological_order()",
-        w: "LOG는 부모가 자식보다 항상 먼저 나와야 합니다. 그래서 이 수가 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
-      { d: "0인 커밋을 대기 줄에 세운다", r: "대기 줄: [356a192]", at: "graph.py · topological_order()", w: "지금 나갈 수 있는 커밋은 부모가 없는 356a192 하나입니다.",
+      { d: "커밋마다 '아직 안 나온 부모 수'를 센다", r: "indegree = {356a192: 0, da4b923: 1,\n            77de68d: 1, 1b64538: 1}", at: "graph.py · topological_order()", pic: "queue",
+        ds: "<b>dict</b> indegree<br>key = hash, value = 아직 출력 안 된 부모 수.",
+        q: { deg: [0, 1, 1, 1], tag: ["parents [ ]", "parents [356a192]", "parents [356a192]", "parents [77de68d]"], queue: null, out: [] },
+        w: "commits의 parents 칸 길이를 세어 indegree 표에 적습니다. LOG는 부모가 자식보다 먼저 나와야 해서, 이 수가 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
+      { d: "0인 커밋을 대기 줄에 세운다", r: "대기 줄: [356a192]", at: "graph.py · topological_order()", pic: "queue",
+        ds: "<b>deque</b> 대기 줄<br>맨 앞에서 꺼내고 맨 뒤에 넣는 줄.",
+        q: { deg: [0, 1, 1, 1], tag: ["0 → 줄 뒤에 넣음", "1 → 건너뜀", "1 → 건너뜀", "1 → 건너뜀"], scan: true, queue: ["356a192"], out: [] },
+        w: "커밋을 만든 순서대로 하나씩 보며 indegree가 0인지 확인합니다. 0이면 대기 줄 뒤에 넣고, 아니면 건너뜁니다. 지금은 부모가 없는 356a192 하나만 0입니다.",
         g: { n: { [C1]: "wait" }, b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
-      { d: "줄 맨 앞을 꺼내 출력하고, 그 자식들의 수를 1 줄인다", r: "출력: 356a192\nda4b923: 1 → 0\n77de68d: 1 → 0\n대기 줄: [da4b923, 77de68d]", at: "graph.py · topological_order()",
+      { d: "줄 맨 앞을 꺼내 출력하고, 그 자식들의 수를 1 줄인다", r: "출력: 356a192\nda4b923: 1 → 0\n77de68d: 1 → 0\n대기 줄: [da4b923, 77de68d]", at: "graph.py · topological_order()", pic: "queue",
+        q: { deg: ["출력됨", "1 → 0", "1 → 0", 1], tag: ["꺼내서 출력", "자식 · 0 → 줄에", "자식 · 0 → 줄에", ""], queue: ["da4b923", "77de68d"], out: ["356a192"] },
         w: "자식은 children 칸에서 찾습니다. 수가 0이 된 자식은 부모가 다 나왔다는 뜻이라 줄 뒤에 섭니다.", hot: { kids: [C1] },
         g: { n: { [C1]: "cur", [C2]: "wait", [C3]: "wait" }, b: B("1번째 출력", "부모 0", "부모 0", "부모 1"), e: { [C2 + ">" + C1]: "hl", [C3 + ">" + C1]: "hl" } } },
-      { d: "다음 맨 앞 da4b923을 꺼낸다", r: "출력: da4b923 (자식 없음)\n대기 줄: [77de68d]", at: "graph.py · topological_order()", w: "함께 나갈 수 있는 커밋끼리는 줄에 먼저 선 쪽, 즉 먼저 만든 쪽이 먼저 나옵니다.", hot: { kids: [C2] },
+      { d: "다음 맨 앞 da4b923을 꺼낸다", r: "출력: da4b923 (자식 없음)\n대기 줄: [77de68d]", at: "graph.py · topological_order()", pic: "queue",
+        q: { deg: ["출력됨", "출력됨", 0, 1], tag: ["", "꺼내서 출력 · 자식 없음", "", ""], queue: ["77de68d"], out: ["356a192", "da4b923"] }, w: "함께 나갈 수 있는 커밋끼리는 줄에 먼저 선 쪽, 즉 먼저 만든 쪽이 먼저 나옵니다.", hot: { kids: [C2] },
         g: { n: { [C1]: "done", [C2]: "cur", [C3]: "wait" }, b: B("1번째 출력", "2번째 출력", "부모 0", "부모 1") } },
-      { d: "다음 맨 앞 77de68d를 꺼낸다", r: "출력: 77de68d\n1b64538: 1 → 0\n대기 줄: [1b64538]", at: "graph.py · topological_order()", w: "77de68d가 나갔으니 그 자식 1b64538이 이제 나갈 수 있습니다.", hot: { kids: [C3] },
+      { d: "다음 맨 앞 77de68d를 꺼낸다", r: "출력: 77de68d\n1b64538: 1 → 0\n대기 줄: [1b64538]", at: "graph.py · topological_order()", pic: "queue",
+        q: { deg: ["출력됨", "출력됨", "출력됨", "1 → 0"], tag: ["", "", "꺼내서 출력", "자식 · 0 → 줄에"], queue: ["1b64538"], out: ["356a192", "da4b923", "77de68d"] }, w: "77de68d가 나갔으니 그 자식 1b64538이 이제 나갈 수 있습니다.", hot: { kids: [C3] },
         g: { n: { [C1]: "done", [C2]: "done", [C3]: "cur", [C4]: "wait" }, b: B("1번째 출력", "2번째 출력", "3번째 출력", "부모 0"), e: { [C4 + ">" + C3]: "hl" } } },
-      { d: "대기 줄이 비면 끝난다", r: "출력: 1b64538\n대기 줄: [ ] → 끝", at: "graph.py · topological_order()",
+      { d: "대기 줄이 비면 끝난다", r: "출력: 1b64538\n대기 줄: [ ] → 끝", at: "graph.py · topological_order()", pic: "queue",
+        q: { deg: ["출력됨", "출력됨", "출력됨", "출력됨"], tag: ["", "", "", "꺼내서 출력"], queue: [], out: ["356a192", "da4b923", "77de68d", "1b64538"] },
         w: "수가 0이 되어야만 나올 수 있으므로 부모가 항상 먼저 나옵니다. 이 방법이 위상 정렬입니다. 아래 결과에서 parents 줄의 hash가 늘 자기보다 위에 있습니다.",
         g: { n: { [C1]: "done", [C2]: "done", [C3]: "done", [C4]: "cur" }, b: B("1번째 출력", "2번째 출력", "3번째 출력", "4번째 출력") } }] });
     push({ ch: 5, plain: true, dim: true, title: "만약 사이클이 있다면", sub: "A의 부모가 B, B의 부모가 C, C의 부모가 A인 그래프에 같은 흐름을 적용해 봅니다.",
@@ -872,6 +894,16 @@ code, .mono { font-family: var(--mono); }
       const pick = [0, 1, 2].map((k) => all[(i + k - (i === 0 ? 0 : 1) + all.length) % all.length]);
       return ["명령 이름으로 함수를 찾는 표", "key로 value를 한 번에 찾는다", '<div class="draw">' + dictBig("handlers", "key (명령 이름)", "value (맡을 함수)",
         pick.map((n) => n === row.hname ? ['"' + n + '"', row.hfn, '<span style="font-family:var(--font);font-size:12px;font-weight:700;color:var(--cmd)">◀ 이번에 꺼낸 줄</span>', "hotr"] : ['"' + n + '"', "cmd_" + n, "", "faint"]).concat([["…", "…", "", "faint"]])) + "</div>"]; },
+    queue: (s) => {
+      const q = s.rows[s.at].q, H = ["356a192", "da4b923", "77de68d", "1b64538"];
+      const cell = (h, i) => { const d = q.deg[i], gone = d === "출력됨", zero = d === 0 || String(d).slice(-1) === "0" && !gone;
+        return '<div class="qc' + (gone ? " gone" : zero ? " zero" : "") + '"><div class="qh">' + h + '</div><div class="qd">' + esc(String(d)) + '</div><div class="qt' + (/넣음|줄에|출력/.test(q.tag[i]) ? " on" : "") + '">' + esc(q.tag[i] || "") + "</div></div>"; };
+      const qline = q.queue === null ? '<span class="qempty">아직 만들지 않음</span>' : q.queue.length ? q.queue.map((h) => '<span class="qb">' + h + "</span>").join("") : '<span class="qempty">비어 있음 → 끝</span>';
+      return ["indegree 표와 대기 줄", q.scan ? "만든 순서대로 하나씩 본다 →" : "남은 부모 수 · 줄 · 출력",
+        '<div class="qwrap"><div class="ql">indegree <span class="ty">dict</span></div><div class="qrow' + (q.scan ? " scan" : "") + '">' + H.map(cell).join("") + "</div>" +
+        '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
+        '<div class="ql">출력 순서</div><div class="qo">' + (q.out.length ? q.out.join(" → ") : "-") + "</div></div>"];
+    },
     out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout' + (s.rows[s.rows.length - 1].r.split("\n").length > 9 ? " long" : "") + '"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
