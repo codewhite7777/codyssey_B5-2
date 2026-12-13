@@ -625,7 +625,7 @@ code, .mono { font-family: var(--mono); }
       { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "Commit 객체"], ["children[\"356a192\"]", "(없음)", "[ ]"]], pic: "cobj", cobj: [["hash", "\"356a192\""], ["message", "\"Initial commit\""], ["author", "\"Alice\""], ["timestamp", "09:00"], ["parents", "[ ]"]], at: "repository.py · commit()",
         w: "커밋의 내용이 저장되는 곳은 여기 한 곳뿐입니다. 부모가 있으면 부모의 children 칸에도 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"main\"]", "None", "\"356a192\""]], at: "repository.py · commit()",
-        w: "커밋은 부모만 가리키고, 자기 뒤에 올 커밋은 모릅니다. 그래서 '이 브랜치의 가장 최신 커밋'은 branches에만 적혀 있습니다. 여기를 새 커밋으로 바꿔야 다음 커밋의 부모가 이 커밋이 됩니다. head는 그대로입니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
+        w: "커밋은 부모만 가리키고, 자기 뒤에 올 커밋은 모릅니다. 그래서 브랜치의 최신 커밋은 branches에만 적혀 있습니다. branches[\"main\"]을 방금 만든 356a192로 바꿔 두면, 다음 커밋은 356a192를 부모로 찾습니다. head는 브랜치 이름 \"main\"만 담고 있어서 바뀌지 않습니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
       { d: "찾아보기에 적는다", chg: [["keyword_index[\"initial\"]", "(없음)", "[356a192]"], ["keyword_index[\"commit\"]", "(없음)", "[356a192]"], ["author_index[\"alice\"]", "(없음)", "[356a192]"]], at: "index.py · InvertedIndex.add()",
         pic: "tok", w: "메시지를 통째로가 아니라 단어로 나눠 등록합니다. SEARCH는 메시지 속 단어 하나로 찾는 명령이라, 단어마다 줄이 있어야 줄 하나만 꺼내서 답할 수 있습니다. 값은 hash 목록이고, 커밋 내용은 commits에서 가져옵니다.", cnote: "값 = hash 목록 · 커밋 내용은 commits에",
         run: (r) => { K.index(r, h, "Initial commit"); }, hot: { kw: ["initial", "commit"], au: ["alice"] } }] });
