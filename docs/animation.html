@@ -155,6 +155,7 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.p-now h2, .p-now .nw, .p-now .fnote, .p-now .nds, .p-rail .rt, .p-rail .rtitle, .gbadge, .ph span { word-break: keep-all; overflow-wrap: anywhere; }
 .tokw { display: flex; flex-direction: column; gap: 6px; height: 100%; }
 .tokr { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
 .tokm { padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 6px; } .toka { font-family: var(--font); font-size: 11.5px; font-weight: 400; color: var(--sub); }
@@ -566,9 +567,9 @@ code, .mono { font-family: var(--mono); }
     const toks = [name].concat(args), lst = "[" + toks.map((t) => "'" + t + "'").join(", ") + "]";
     return [
       { d: "친 글자를 조각낸다", r: lst, ds: "<b>리스트(list)</b><br>순서가 있는 값의 줄. 번호로 꺼냅니다.", at: "main.py · parse_line()", pic: "split", toks: toks,
-        w: "INIT과 같은 길입니다. 글자 한 줄을 공백에서 잘라 리스트로 만듭니다. 0번 칸이 명령(" + name + ")" + (args.length ? ", 그 뒤가 인자입니다." : "이고 인자는 없습니다.") },
+        w: "INIT 때와 같은 방법입니다. 글자 한 줄을 공백에서 잘라 리스트로 만듭니다. 0번 칸이 명령(" + name + ")" + (args.length ? ", 그 뒤가 인자입니다." : "이고 인자는 없습니다.") },
       { d: "명령 이름으로 맡을 함수를 찾는다", r: "handlers[\"" + name + "\"] → " + fn, ds: "<b>dict</b><br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "main.py · execute()", pic: "handlers", hname: name, hfn: fn,
-        w: "0번 칸의 명령 이름(" + name + ")으로 handlers 표에서 " + fn + " 함수를 꺼냅니다. 이 함수가 " + (args.length ? "인자를 받아 " : "") + "아래 순서를 처리합니다." }];
+        w: "명령 이름(" + name + ")으로 handlers 표에서 " + fn + " 함수를 꺼냅니다. 왼쪽 3번부터가 이 함수가 하는 일입니다." }];
   };
 
   // ===== 구조: 모든 명령의 공통 순서 (그림 하나를 한 칸씩) =====
@@ -576,41 +577,41 @@ code, .mono { font-family: var(--mono); }
     const rows = [
       { d: "명령 한 줄을 친다", r: 'commit "Add login"', at: "터미널", w: "프로그램이 받는 것은 이 글자 한 줄이 전부입니다." },
       { d: "알아듣는다", r: "'commit' + ['Add login']", at: "main.py",
-        w: "글자를 조각내서 명령 이름과 인자로 나누고, 그 명령을 맡은 함수를 고릅니다. 기억하거나 계산하는 일은 여기서 하지 않습니다." },
+        w: "글자를 조각내 명령 이름과 인자로 나누고, 그 명령을 맡을 함수를 고릅니다. 여기서는 아무것도 저장하거나 계산하지 않습니다." },
       { d: "기억한다 (저장소를 읽거나 쓴다)", r: "저장소에 커밋 한 줄 추가", at: "repository.py",
-        w: "프로그램이 기억하는 것은 전부 저장소에 있습니다. 쌓는 명령(INIT, COMMIT, BRANCH, SWITCH)은 저장소에 쓰고, 묻는 명령(LOG, PATH, ANCESTORS, SEARCH)은 읽기만 합니다." },
+        w: "프로그램이 기억하는 것은 모두 저장소 한 곳에 있습니다. INIT·COMMIT·BRANCH·SWITCH는 저장소를 바꾸고, LOG·PATH·ANCESTORS·SEARCH는 읽기만 합니다." },
       { d: "필요하면 계산을 맡긴다", r: "찾아보기에 단어 적기", at: "graph.py · sorting.py · index.py",
-        w: "순서 정하기와 길 찾기는 graph.py, 정렬은 sorting.py, 단어로 찾기는 index.py가 맡습니다. 계산이 필요 없는 명령은 이 칸을 건너뜁니다." },
+        w: "순서 정하기와 길 찾기는 graph.py, 정렬은 sorting.py, 단어 나누기는 index.py가 맡습니다. 계산이 필요 없는 명령은 이 단계를 건너뜁니다." },
       { d: "결과를 화면에 찍는다", r: "[main 356a192] Add login", at: "main.py",
-        w: "결과를 글자로 만들어 화면에 보여 줍니다. 다음 장부터는 명령을 하나씩 치면서 이 순서를 자세히 따라갑니다." }];
+        w: "결과를 글자로 만들어 화면에 보여 줍니다. 다음 장부터는 명령마다 이 순서를 한 줄씩 자세히 봅니다." }];
     const base = { ch: 0, plain: true, title: "모든 명령의 공통 순서", rows: rows, pic: "pipe" };
-    push(Object.assign({ lead: { t: "어떤 명령이든 다섯 단계로 처리됩니다", w: "왼쪽이 그 순서이고, 아래 그림은 단계마다 일하는 곳입니다. [다음]을 누르면 commit \"Add login\" 한 줄을 예로 한 단계씩 따라갑니다." } }, base), { at: -1, upto: 5, hot: {}, g: {}, k: 0 });
+    push(Object.assign({ lead: { t: "어떤 명령이든 다섯 단계로 처리됩니다", w: "왼쪽이 그 순서이고, 아래 그림은 단계마다 일하는 파일입니다. [다음]을 누르면 commit \"Add login\" 한 줄이 이 순서를 어떻게 지나가는지 봅니다." } }, base), { at: -1, upto: 5, hot: {}, g: {}, k: 0 });
     rows.forEach((_, i) => push(base, { at: i, upto: i + 1, hot: i === 2 ? { store: true } : {}, g: {}, k: i + 1 }));
   })();
 
   // ===== INIT =====
   flow({ ch: 1, cmd: 'init "Alice"', out: "Initialized repository.\nCurrent branch: main\nCurrent user: Alice", rows: [
     { d: "친 글자를 조각낸다", r: "['init', 'Alice']", ds: "<b>리스트(list)</b><br>순서가 있는 값의 줄. 번호로 꺼냅니다.", at: "main.py · parse_line()", pic: "split", toks: ["init", "Alice"],
-      w: "글자 한 줄을 공백에서 잘라 리스트로 만듭니다. 0번 칸이 명령, 그 뒤가 인자입니다. 따옴표 안은 공백이 있어도 한 덩어리로 두고, 명령 이름은 소문자로 바꿉니다(INIT, Init 모두 init)." },
+      w: "글자 한 줄을 공백에서 잘라 리스트로 만듭니다. 0번 칸이 명령, 그 뒤가 인자입니다. 따옴표로 묶은 말은 공백이 있어도 한 칸에 들어갑니다. 명령 이름은 소문자로 바꿔서 INIT, Init 모두 init이 됩니다." },
     { d: "명령 이름으로 맡을 함수를 찾는다", r: "handlers[\"init\"] → cmd_init", ds: "<b>dict</b><br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "main.py · execute()", pic: "handlers", hname: "init", hfn: "cmd_init",
-      w: "0번 칸의 명령 이름으로 handlers 표에서 맡을 함수를 꺼냅니다. 하나씩 비교하지 않고 이름으로 한 번에 찾습니다. 모든 명령이 여기까지는 똑같이 지나갑니다." },
+      w: "0번 칸의 명령 이름으로 handlers 표에서 맡을 함수를 꺼냅니다. 명령을 하나씩 비교하지 않고 이름으로 바로 찾습니다. 모든 명령이 여기까지는 같은 길을 지나갑니다." },
     { d: "user 칸을 채운다", chg: [["user", "(없음)", "\"Alice\""]], ds: "<b>문자열(str)</b><br>값 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
-      w: "오른쪽 상자가 Repository 구조체입니다(파이썬에서는 클래스). INIT은 이 상자의 칸 8개를 위에서부터 하나씩 채웁니다. 첫 칸 user에는 지금 사용자를 적습니다.",
+      w: "오른쪽 상자가 Repository 구조체입니다(파이썬에서는 클래스). INIT은 이 상자의 칸 8개를 위에서부터 채웁니다. 첫 칸 user에는 지금 사용자를 적고, 이 이름이 커밋의 작성자가 됩니다.",
       run: (r) => { r.user = "Alice"; r.made.push("user"); }, hot: { ref: ["user"] } },
     { d: "commits, children 칸을 채운다", chg: [["commits", "(없음)", "{ }"], ["children", "(없음)", "{ }"]], ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key(이름)로 value(값)를 한 번에 찾는 표.", at: "repository.py · Repository.__init__()",
-      w: "커밋을 담을 빈 표 두 칸입니다. commits는 hash로 커밋 한 장을, children은 hash로 그 커밋의 자식들을 바로 찾는 표입니다. 아직 커밋이 없어서 둘 다 비어 있습니다.",
+      w: "커밋을 담을 표 두 개입니다. commits는 hash로 커밋 내용을, children은 hash로 그 커밋의 자식 목록을 찾습니다. 아직 커밋이 없어서 둘 다 비어 있습니다.",
       run: (r) => { r.made.push("com"); }, hot: { grp: ["g-com"] } },
     { d: "branches 칸을 채운다", chg: [["branches", "(없음)", "{\"main\": None}"]], ds: "<b>dict</b><br>key = 브랜치 이름, value = 그 브랜치의 끝 커밋.", at: "repository.py · Repository.__init__()",
-      w: "브랜치 이름으로 그 브랜치의 끝 커밋을 찾는 표입니다. main 줄 하나를 넣은 채로 시작합니다. 아직 커밋이 없어서 값은 None(없음)입니다.",
+      w: "브랜치 이름으로 그 브랜치의 맨 끝 커밋을 찾는 표입니다. main 줄 하나로 시작하고, 아직 커밋이 없어서 값은 None(없음)입니다.",
       run: (r) => { r.made.push("branches"); }, hot: { ref: ["branches", "b:main"] } },
     { d: "head 칸을 채운다", chg: [["head", "(없음)", "\"main\""]], cnote: "지금 커밋 = branches[\"main\"] = None", ds: "<b>문자열(str)</b><br>브랜치 이름 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
-      w: "branches에는 브랜치가 여러 개 들어가서, 지금 서 있는 브랜치의 이름을 따로 적어 둡니다. 지금 커밋은 이 이름으로 branches를 찾아 얻습니다(주황 테두리).",
+      w: "브랜치는 여러 개일 수 있어서, 지금 어느 브랜치에 서 있는지 이름을 따로 적어 둡니다. 지금 커밋은 이 이름으로 branches를 찾아서 얻습니다(주황 테두리).",
       run: (r) => { r.made.push("head"); }, hot: { ref: ["head"] } },
     { d: "찾아보기 두 칸을 채운다", chg: [["keyword_index", "(없음)", "{ }"], ["author_index", "(없음)", "{ }"]], ds: "<b>dict</b> 두 개 (아직 비어 있음)<br>key = 단어 또는 작성자, value = 커밋 목록.", at: "repository.py · Repository.__init__()",
-      w: "검색용 빈 표 두 칸입니다. 커밋할 때마다 여기에 적어 두고, 검색할 때 꺼내 씁니다. 코드에서는 InvertedIndex라는 이름으로 dict 하나씩을 감싸 둡니다.",
+      w: "검색에 쓸 표 두 개입니다. 커밋할 때마다 단어와 작성자를 여기에 적어 두고, SEARCH가 꺼내 씁니다. 코드에서는 InvertedIndex가 dict 하나씩을 감싸고 있습니다.",
       run: (r) => { r.made.push("idx"); }, hot: { grp: ["g-idx"] } },
     { d: "_counter 칸을 채운다", chg: [["_counter", "(없음)", "0"]], ds: "<b>정수(int)</b><br>숫자 하나를 담는 상자.", at: "repository.py · Repository.__init__()",
-      w: "커밋에 이름(hash)을 붙일 때 쓰는 번호입니다. 커밋할 때마다 1씩 올립니다. 이것으로 칸 8개가 모두 채워져 저장소가 완성됐습니다.",
+      w: "커밋 이름(hash)을 만들 때 쓰는 번호입니다. 커밋할 때마다 1씩 올립니다. 이 칸까지 채우면 저장소가 완성됩니다.",
       run: (r) => { r.made.push("counter"); }, hot: { ref: ["_counter"] } }] });
 
   // ===== COMMIT =====
@@ -621,9 +622,9 @@ code, .mono { font-family: var(--mono); }
       { d: "부모를 정한다", r: "parent = None\nparents = [ ]   (부모 없음 · 첫 커밋)", rd: "head = \"main\" → branches[\"main\"] = None", at: "repository.py · commit()",
         w: "커밋은 '나는 어느 커밋 다음에 왔다'를 parents에 적어 둡니다. 이 연결이 이력입니다. 부모는 지금 커밋, 곧 branches[head]입니다. head는 \"main\"인데 main이 아직 아무 커밋도 가리키지 않아(None) 첫 커밋은 부모가 없습니다.", hot: { ref: ["head", "b:main"] } },
       { d: "새 커밋의 이름(hash)을 만든다", chg: [["_counter", "0", "1"]], cnote: "새 이름 = SHA-1(\"1\")의 앞 7자리 = 356a192 · 커밋 표에 없음 → 사용", at: "repository.py · _new_hash()",
-        w: "같은 이름이 커밋 표에 이미 있으면 번호를 올려 다시 만듭니다. 그래서 이름이 겹치지 않습니다.", run: (r) => { h = K.hash(r); }, hot: { ref: ["_counter"] } },
+        w: "_counter를 1 올리고, 그 번호로 7자리 이름을 만듭니다. 같은 이름이 commits에 이미 있으면 번호를 더 올려 다시 만들므로 이름이 겹치지 않습니다.", run: (r) => { h = K.hash(r); }, hot: { ref: ["_counter"] } },
       { d: "커밋 표에 넣는다", chg: [["commits[\"356a192\"]", "(없음)", "Commit 객체"], ["children[\"356a192\"]", "(없음)", "[ ]"]], pic: "cobj", cobj: [["hash", "\"356a192\""], ["message", "\"Initial commit\""], ["author", "\"Alice\""], ["timestamp", "09:00"], ["parents", "[ ]"]], at: "repository.py · commit()",
-        w: "커밋의 내용이 저장되는 곳은 여기 한 곳뿐입니다. 부모가 있으면 부모의 children 칸에도 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
+        w: "커밋 내용은 commits 한 곳에만 저장합니다. 부모가 있으면 부모의 children 목록에도 새 커밋을 적습니다.", run: (r) => { K.put(r, h, "Initial commit"); }, hot: { rows: [C1] } },
       { d: "브랜치를 새 커밋으로 옮긴다", chg: [["branches[\"main\"]", "None", "\"356a192\""]], at: "repository.py · commit()",
         w: "커밋은 부모만 가리키고, 자기 뒤에 올 커밋은 모릅니다. 그래서 브랜치의 최신 커밋은 branches에만 적혀 있습니다. branches[\"main\"]을 방금 만든 356a192로 바꿔 두면, 다음 커밋은 356a192를 부모로 찾습니다. head는 브랜치 이름 \"main\"만 담고 있어서 바뀌지 않습니다.", run: (r) => { K.move(r, h); }, hot: { ref: ["b:main"] } },
       { d: "찾아보기에 적는다", chg: [["keyword_index[\"initial\"]", "(없음)", "[356a192]"], ["keyword_index[\"commit\"]", "(없음)", "[356a192]"], ["author_index[\"alice\"]", "(없음)", "[356a192]"]], at: "index.py · InvertedIndex.add()",
@@ -634,20 +635,20 @@ code, .mono { font-family: var(--mono); }
   // ===== 브랜치 =====
   flow({ ch: 3, cmd: "branch feature", out: "Created branch: feature", rows: [
     ...hear("branch", "cmd_branch", ["feature"]),
-    { d: "같은 이름의 브랜치가 있는지 본다", r: "\"feature\" in branches → 없음", at: "repository.py · create_branch()", w: "이미 있으면 Branch already exists 를 찍고 여기서 끝납니다." },
+    { d: "같은 이름의 브랜치가 있는지 본다", r: "\"feature\" in branches → 없음", at: "repository.py · create_branch()", w: "이미 있으면 Branch already exists를 찍고 끝납니다." },
     { d: "지금 커밋에 새 이름표를 붙인다", chg: [["branches[\"feature\"]", "(없음)", "\"356a192\""]], cnote: "값 = 지금 커밋 = branches[head] → head가 \"main\"이라 356a192", at: "repository.py · create_branch()",
       w: "새 브랜치는 지금 서 있는 커밋에서 갈라져 나갑니다. 그래서 지금 커밋(356a192)을 출발점으로 적습니다. None으로 두면 feature의 첫 커밋이 부모 없는 커밋이 되어 이력이 끊깁니다. 커밋은 복사하지 않고 이름표만 하나 늘어납니다.", run: (r) => { r.branches.push(["feature", tipOf(r, r.head)]); }, hot: { ref: ["b:feature"] }, g: { n: { [C1]: "cur" }, b: { [C1]: "main과 feature가 모두 이 커밋" } } }] });
   // ===== SWITCH: head 만 바꾸고, 그다음 커밋이 어느 브랜치를 움직이는지 본다 =====
   flow({ ch: 4, cmd: "switch feature", out: "Switched to branch: feature", rows: [
     ...hear("switch", "cmd_switch", ["feature"]),
-    { d: "그 브랜치가 있는지 본다", r: "\"feature\" in branches → 있음", at: "repository.py · switch()", w: "없으면 Unknown branch 를 찍고 여기서 끝납니다." },
-    { d: "head를 바꾼다", chg: [["head", "\"main\"", "\"feature\""]], at: "repository.py · switch()", w: "바뀌는 것은 이 한 칸뿐입니다. 커밋도 브랜치도 그대로입니다. 다음 COMMIT은 feature를 움직입니다.",
+    { d: "그 브랜치가 있는지 본다", r: "\"feature\" in branches → 있음", at: "repository.py · switch()", w: "없으면 Unknown branch를 찍고 끝납니다." },
+    { d: "head를 바꾼다", chg: [["head", "\"main\"", "\"feature\""]], at: "repository.py · switch()", w: "바뀌는 것은 head 한 칸뿐이고, 커밋과 branches는 그대로입니다. 이제부터 커밋하면 feature가 앞으로 나갑니다.",
       run: (r) => { r.head = "feature"; }, hot: { ref: ["head"] } }] });
   // 앞에서 본 두 단계(조각내기 → 함수 찾기)를 한 장면으로
   const hear1 = (name, fn, args) => {
     const toks = [name].concat(args);
     return { d: "알아듣는다 (조각내기 → 함수 찾기)", r: "[" + toks.map((t) => "'" + t + "'").join(", ") + "]\n→ handlers[\"" + name + "\"] → " + fn, at: "main.py · parse_line(), execute()",
-      pic: "handlers", hname: name, hfn: fn, w: "앞에서 본 두 단계를 한 번에 보여 줍니다. 글자를 리스트로 나누고, 0번 칸의 명령 이름으로 handlers 표에서 " + fn + " 함수를 꺼냅니다." };
+      pic: "handlers", hname: name, hfn: fn, w: "앞에서 본 두 단계를 한 장면에 묶었습니다. 글자를 리스트로 나누고, 명령 이름으로 handlers 표에서 " + fn + " 함수를 꺼냅니다." };
   };
   const L = (a) => (a && a.length ? "[" + a.join(", ") + "]" : "[ ]");
   // 커밋 한 번을 한 줄씩: 부모 → hash → 커밋 표 → 브랜치 → 찾아보기 → 화면
@@ -677,10 +678,10 @@ code, .mono { font-family: var(--mono); }
   commitFlow({ ch: 4, msg: "Add login feature",
     wParent: "head가 \"feature\"라서 feature가 가리키는 356a192가 부모입니다. head와 branches는 읽기만 합니다.",
     wPut: "이번에는 부모가 있어서, 부모 356a192의 children 칸에도 새 커밋을 적습니다.",
-    wMove: "head가 feature라서 feature 줄만 바뀝니다. main은 356a192 그대로입니다. 이것이 'COMMIT이 지금 브랜치에 반영된다'는 뜻입니다." });
+    wMove: "head가 feature라서 feature 줄만 바뀝니다. main은 356a192에 그대로 있습니다. 'COMMIT이 지금 브랜치에 반영된다'는 말이 바로 이것입니다." });
   flow({ ch: 4, cmd: "switch main", out: "Switched to branch: main", rows: [
     hear1("switch", "cmd_switch", ["main"]),
-    { d: "그 브랜치가 있는지 본다", r: "\"main\" in branches → 있음", at: "repository.py · switch()", w: "없으면 Unknown branch 를 찍고 여기서 끝납니다." },
+    { d: "그 브랜치가 있는지 본다", r: "\"main\" in branches → 있음", at: "repository.py · switch()", w: "없으면 Unknown branch를 찍고 끝납니다." },
     { d: "head를 바꾼다", chg: [["head", "\"feature\"", "\"main\""]], at: "repository.py · switch()",
       w: "main은 아직 356a192를 가리킵니다. 그래서 다음 커밋의 부모는 da4b923이 아니라 356a192가 됩니다.", run: (r) => { r.head = "main"; }, hot: { ref: ["head"] } }] });
   commitFlow({ ch: 4, msg: "Add payment feature",
@@ -690,14 +691,14 @@ code, .mono { font-family: var(--mono); }
   flow({ ch: 4, cmd: 'init "Bob"', out: "Repository already initialized.\nCurrent user: Bob", rows: [
     hear1("init", "cmd_init", ["Bob"]),
     { d: "저장소가 이미 있는지 본다", r: "self.repo is not None → 참\n→ Repository를 새로 만들지 않는다", rd: "self.repo = Repository 객체 (None 아님)", at: "main.py · cmd_init()", pic: "clirepo",
-      w: "저장소 안을 뒤지는 것이 아닙니다. 명령을 받는 MiniGitCLI에는 저장소를 담는 칸 repo가 하나 있고, 처음엔 None입니다. 첫 init 때 Repository를 만들어 여기에 넣었으므로, 이 칸 하나만 보면 됩니다." },
+      w: "저장소 안을 뒤지지는 않습니다. 명령을 받는 MiniGitCLI에 저장소를 담는 칸 repo가 하나 있습니다. 처음엔 None이고 첫 init 때 Repository가 들어갔으므로, 이 칸 하나만 보면 압니다." },
     { d: "사용자만 바꾼다", chg: [["user", "\"Alice\"", "\"Bob\""]], cnote: "그대로: commits · children · branches · head · 찾아보기 · _counter", at: "main.py · cmd_init()",
-      w: "처음 init \"Alice\"와 달리 Repository를 새로 만들지 않습니다. 새로 만들면 커밋 3개와 브랜치가 모두 사라지기 때문입니다. 여러 사람이 같은 저장소에 커밋해야 작성자 검색과 작성자순 정렬을 볼 수 있어서 user 칸만 바꿉니다.", run: (r) => { r.user = "Bob"; }, hot: { ref: ["user"] } }] });
+      w: "처음 init \"Alice\"와 달리 Repository를 새로 만들지 않습니다. 새로 만들면 커밋 3개와 브랜치가 모두 사라지기 때문입니다. 여러 사람이 같은 저장소에 커밋해야 작성자 검색과 작성자순 정렬을 볼 수 있어서, user 칸만 바꿉니다.", run: (r) => { r.user = "Bob"; }, hot: { ref: ["user"] } }] });
   commitFlow({ ch: 4, msg: "Fix login bug",
     wParent: "head가 \"main\"이고 main은 77de68d라서 77de68d가 부모입니다.",
     wPut: "작성자가 Bob인 첫 커밋입니다.",
     wMove: "main 줄만 77de68d에서 1b64538로 바뀝니다.",
-    wIndex: "login 줄에는 이미 da4b923이 있어서 뒤에 더합니다. bob 줄은 새로 생깁니다. 이제 이 커밋 4개에 LOG, PATH, ANCESTORS, SEARCH로 질문합니다." });
+    wIndex: "login 줄에는 이미 da4b923이 있어서 그 뒤에 더하고, bob 줄은 새로 생깁니다. 이제 이 커밋 4개로 LOG, PATH, ANCESTORS, SEARCH를 해 봅니다." });
 
   // ===== LOG =====
   (function () {
@@ -709,7 +710,7 @@ code, .mono { font-family: var(--mono); }
       { d: "커밋마다 '아직 안 나온 부모 수'를 센다", r: "indegree = {356a192: 0, da4b923: 1,\n            77de68d: 1, 1b64538: 1}", at: "graph.py · topological_order()", pic: "queue",
         ds: "<b>dict</b> indegree<br>key = hash, value = 아직 출력 안 된 부모 수.",
         q: { deg: [0, 1, 1, 1], tag: ["parents [ ]", "parents [356a192]", "parents [356a192]", "parents [77de68d]"], queue: null, out: [] },
-        w: "commits의 parents 칸 길이를 세어 indegree 표에 적습니다. LOG는 부모가 자식보다 먼저 나와야 해서, 이 수가 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
+        w: "커밋마다 parents의 개수를 세어 indegree 표에 적습니다. LOG는 부모가 자식보다 먼저 나와야 하므로, 이 수가 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
       { d: "0인 커밋을 대기 줄에 세운다", r: "대기 줄: [356a192]", at: "graph.py · topological_order()", pic: "queue",
         ds: "<b>deque</b> 대기 줄<br>맨 앞에서 꺼내고 맨 뒤에 넣는 줄.",
         q: { deg: [0, 1, 1, 1], tag: ["0 → 줄 뒤에 넣음", "1 → 건너뜀", "1 → 건너뜀", "1 → 건너뜀"], scan: true, queue: ["356a192"], out: [] },
@@ -717,17 +718,17 @@ code, .mono { font-family: var(--mono); }
         g: { n: { [C1]: "wait" }, b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
       { d: "줄 맨 앞을 꺼내 출력하고, 그 자식들의 수를 1 줄인다", r: "출력: 356a192\nda4b923: 1 → 0\n77de68d: 1 → 0\n대기 줄: [da4b923, 77de68d]", at: "graph.py · topological_order()", pic: "queue",
         q: { deg: ["출력됨", "1 → 0", "1 → 0", 1], tag: ["꺼내서 출력", "자식 · 0 → 줄에", "자식 · 0 → 줄에", ""], queue: ["da4b923", "77de68d"], out: ["356a192"] },
-        w: "자식은 children 칸에서 찾습니다. 수가 0이 된 자식은 부모가 다 나왔다는 뜻이라 줄 뒤에 섭니다.", hot: { kids: [C1] },
+        w: "꺼낸 커밋의 자식은 children에서 찾습니다. 부모 하나가 출력됐으니 자식의 수를 1 줄이고, 0이 된 자식은 줄 뒤에 섭니다.", hot: { kids: [C1] },
         g: { n: { [C1]: "cur", [C2]: "wait", [C3]: "wait" }, b: B("1번째 출력", "부모 0", "부모 0", "부모 1"), e: { [C2 + ">" + C1]: "hl", [C3 + ">" + C1]: "hl" } } },
       { d: "다음 맨 앞 da4b923을 꺼낸다", r: "출력: da4b923 (자식 없음)\n대기 줄: [77de68d]", at: "graph.py · topological_order()", pic: "queue",
-        q: { deg: ["출력됨", "출력됨", 0, 1], tag: ["", "꺼내서 출력 · 자식 없음", "", ""], queue: ["77de68d"], out: ["356a192", "da4b923"] }, w: "함께 나갈 수 있는 커밋끼리는 줄에 먼저 선 쪽, 즉 먼저 만든 쪽이 먼저 나옵니다.", hot: { kids: [C2] },
+        q: { deg: ["출력됨", "출력됨", 0, 1], tag: ["", "꺼내서 출력 · 자식 없음", "", ""], queue: ["77de68d"], out: ["356a192", "da4b923"] }, w: "줄에 먼저 선 커밋이 먼저 나옵니다. 줄에는 만든 순서대로 섰으므로, 함께 나갈 수 있는 커밋끼리는 먼저 만든 쪽이 먼저입니다.", hot: { kids: [C2] },
         g: { n: { [C1]: "done", [C2]: "cur", [C3]: "wait" }, b: B("1번째 출력", "2번째 출력", "부모 0", "부모 1") } },
       { d: "다음 맨 앞 77de68d를 꺼낸다", r: "출력: 77de68d\n1b64538: 1 → 0\n대기 줄: [1b64538]", at: "graph.py · topological_order()", pic: "queue",
-        q: { deg: ["출력됨", "출력됨", "출력됨", "1 → 0"], tag: ["", "", "꺼내서 출력", "자식 · 0 → 줄에"], queue: ["1b64538"], out: ["356a192", "da4b923", "77de68d"] }, w: "77de68d가 나갔으니 그 자식 1b64538이 이제 나갈 수 있습니다.", hot: { kids: [C3] },
+        q: { deg: ["출력됨", "출력됨", "출력됨", "1 → 0"], tag: ["", "", "꺼내서 출력", "자식 · 0 → 줄에"], queue: ["1b64538"], out: ["356a192", "da4b923", "77de68d"] }, w: "77de68d가 나갔으므로 자식 1b64538의 수가 0이 되어 줄에 섭니다.", hot: { kids: [C3] },
         g: { n: { [C1]: "done", [C2]: "done", [C3]: "cur", [C4]: "wait" }, b: B("1번째 출력", "2번째 출력", "3번째 출력", "부모 0"), e: { [C4 + ">" + C3]: "hl" } } },
       { d: "대기 줄이 비면 끝난다", r: "출력: 1b64538\n대기 줄: [ ] → 끝", at: "graph.py · topological_order()", pic: "queue",
         q: { deg: ["출력됨", "출력됨", "출력됨", "출력됨"], tag: ["", "", "", "꺼내서 출력"], queue: [], out: ["356a192", "da4b923", "77de68d", "1b64538"] },
-        w: "수가 0이 되어야만 나올 수 있으므로 부모가 항상 먼저 나옵니다. 이 방법이 위상 정렬입니다. 아래 결과에서 parents 줄의 hash가 늘 자기보다 위에 있습니다.",
+        w: "수가 0이 되어야만 나갈 수 있으므로 부모가 늘 자식보다 먼저 나옵니다. 이 방법을 위상 정렬이라고 합니다. 결과에서 parents에 적힌 hash는 언제나 자기보다 위에 있습니다.",
         g: { n: { [C1]: "done", [C2]: "done", [C3]: "done", [C4]: "cur" }, b: B("1번째 출력", "2번째 출력", "3번째 출력", "4번째 출력") } }] });
     push({ ch: 5, plain: true, dim: true, title: "만약 사이클이 있다면", sub: "A의 부모가 B, B의 부모가 C, C의 부모가 A인 그래프에 같은 흐름을 적용해 봅니다.",
       gsub: "설명용: 사이클이 있는 그래프",
@@ -744,26 +745,26 @@ code, .mono { font-family: var(--mono); }
     const out = "Path: " + [C2, C1, C3, C4].join(" -> ");
     flow({ ch: 6, cmd: "path " + C2 + " " + C4, out: out, rows: [
       ...hear("path", "cmd_path", ["da4b923", "1b64538"]),
-      { d: "두 커밋이 있는지 본다", r: "commits에 da4b923 → 있음\ncommits에 1b64538 → 있음", at: "repository.py · path()", w: "없는 hash면 Unknown commit 을 찍고 여기서 끝납니다.",
+      { d: "두 커밋이 있는지 본다", r: "commits에 da4b923 → 있음\ncommits에 1b64538 → 있음", at: "repository.py · path()", w: "없는 hash면 Unknown commit을 찍고 끝납니다.",
         hot: { rows: [C2, C4] }, g: { n: { [C2]: "wait", [C4]: "wait" }, b: { [C2]: "출발", [C4]: "도착" } } },
       { d: "도착점에 거리 0을 적는다", r: "1b64538: 0", at: "graph.py · bfs_distances()",
-        w: "도착점에서 시작해 가까운 커밋부터 '도착점까지 남은 거리'를 적어 나갑니다(BFS). 이웃은 부모와 자식 모두입니다.",
+        w: "도착점에서 출발해, 가까운 커밋부터 '도착점까지 몇 칸인지'를 적어 나갑니다(BFS). 부모와 자식 모두 한 칸 거리의 이웃입니다.",
         g: { n: { [C2]: "wait", [C4]: "cur" }, b: { [C2]: "출발", [C4]: "도착 · 거리 0" } } },
-      { d: "이웃에 거리 1을 적는다", r: "1b64538의 부모 77de68d: 1", at: "graph.py · bfs_distances()", w: "이웃은 두 칸에서 찾습니다. 부모는 commits의 parents, 자식은 children입니다.", hot: { par: [C4], kids: [C4] },
+      { d: "이웃에 거리 1을 적는다", r: "1b64538의 부모 77de68d: 1", at: "graph.py · bfs_distances()", w: "이웃은 두 곳에서 찾습니다. 부모는 commits의 parents에, 자식은 children에 있습니다.", hot: { par: [C4], kids: [C4] },
         g: { n: { [C2]: "wait", [C4]: "done", [C3]: "cur" }, b: { [C2]: "출발", [C4]: "도착 · 거리 0", [C3]: "거리 1" }, e: { [C4 + ">" + C3]: "hl" } } },
-      { d: "그 이웃에 거리 2를 적는다", r: "77de68d의 부모 356a192: 2", at: "graph.py · bfs_distances()", w: "가까운 커밋을 전부 본 다음에 더 먼 커밋으로 넘어가므로, 처음 적힌 거리가 가장 짧은 거리입니다.", hot: { par: [C3], kids: [C3] },
+      { d: "그 이웃에 거리 2를 적는다", r: "77de68d의 부모 356a192: 2", at: "graph.py · bfs_distances()", w: "가까운 커밋을 모두 적은 뒤에 더 먼 커밋으로 넘어갑니다. 그래서 처음 적힌 거리가 가장 짧은 거리입니다.", hot: { par: [C3], kids: [C3] },
         g: { n: { [C2]: "wait", [C4]: "done", [C3]: "done", [C1]: "cur" }, b: { [C2]: "출발", [C4]: "도착 · 거리 0", [C3]: "거리 1", [C1]: "거리 2" }, e: { [C3 + ">" + C1]: "hl" } } },
-      { d: "출발점을 만나면 멈춘다", r: "356a192의 자식 da4b923: 3\n→ 출발점이므로 멈춤", at: "graph.py · bfs_distances()", w: "이보다 먼 커밋은 길에 쓰이지 않으므로 더 보지 않습니다. 커밋이 아주 많아도 가까운 두 커밋은 주변만 보고 끝납니다.", hot: { kids: [C1] },
+      { d: "출발점을 만나면 멈춘다", r: "356a192의 자식 da4b923: 3\n→ 출발점이므로 멈춤", at: "graph.py · bfs_distances()", w: "출발점의 거리가 정해졌으니 더 먼 커밋은 볼 필요가 없습니다. 그래서 커밋이 아주 많아도 가까운 두 커밋은 주변만 보고 끝납니다.", hot: { kids: [C1] },
         g: { n: { [C2]: "cur", [C4]: "done", [C3]: "done", [C1]: "done" }, b: { [C2]: "출발 · 거리 3", [C4]: "도착 · 거리 0", [C3]: "거리 1", [C1]: "거리 2" }, e: { [C2 + ">" + C1]: "hl" } } },
-      { d: "출발점에서 거리가 줄어드는 쪽으로 걷는다", r: "da4b923 (3)\n→ 356a192 (2)\n→ 77de68d (1)\n→ 1b64538 (0)", at: "graph.py · shortest_path()", w: "부모 쪽으로 올라갔다가 다른 가지로 내려오는 길입니다. 갈림길에서는 hash가 가장 작은 쪽을 고릅니다.",
+      { d: "출발점에서 거리가 줄어드는 쪽으로 걷는다", r: "da4b923 (3)\n→ 356a192 (2)\n→ 77de68d (1)\n→ 1b64538 (0)", at: "graph.py · shortest_path()", w: "거리가 1씩 줄어드는 이웃을 따라가면 가장 짧은 길이 됩니다. 이번 길은 부모로 올라갔다가 다른 가지로 내려옵니다. 갈림길에서는 hash가 가장 작은 쪽을 고릅니다.",
         g: { n: { [C1]: "path", [C2]: "path", [C3]: "path", [C4]: "path" }, b: { [C2]: "출발 · 거리 3", [C4]: "도착 · 거리 0", [C3]: "거리 1", [C1]: "거리 2" },
           e: { [C2 + ">" + C1]: "hl", [C3 + ">" + C1]: "hl", [C4 + ">" + C3]: "hl" } } }] });
-    push({ ch: 6, plain: true, dim: true, title: "만약 길이가 같은 길이 둘이라면", sub: "부모가 둘인 커밋이 있으면 a에서 d까지 두 칸짜리 길이 둘 생깁니다. (merge를 만들지 않아 명령으로는 생기지 않는 상황입니다.)",
+    push({ ch: 6, plain: true, dim: true, title: "만약 길이가 같은 길이 둘이라면", sub: "부모가 둘인 커밋이 있으면 a에서 d까지 두 칸짜리 길이 둘 생깁니다. Mini Git에는 merge가 없어서 명령으로는 생기지 않고, 설명을 위해 그린 그래프입니다.",
       gsub: "설명용: 부모가 둘인 커밋이 있을 때",
       alt: { nodes: [{ id: "a", x: 90, y: 146, l1: "a", cls: "path", badge: "출발 · 거리 2" }, { id: "b", x: 260, y: 68, l1: "b", cls: "path", badge: "거리 1" }, { id: "c", x: 260, y: 224, l1: "c", cls: "wait", badge: "거리 1" }, { id: "d", x: 430, y: 146, l1: "d", cls: "path", badge: "도착 · 거리 0" }],
         edges: [["b", "a", "hl"], ["c", "a", ""], ["d", "b", "hl"], ["d", "c", ""]] },
       rows: [{ d: "출발점에서 거리가 1 줄어드는 이웃을 찾는다", r: "a의 이웃 중 거리 1: b, c (둘)" }, { d: "hash가 가장 작은 쪽을 고른다", r: "b < c → b" }, { d: "걸어간 길", r: "a -> b -> d" }],
-      note: "과제 규칙: 가장 짧은 길이 여러 개면 \"hash1->hash2->…\" 문자열이 사전순으로 가장 작은 길을 고릅니다. hash 길이가 모두 같아서 갈림길마다 작은 것을 고르면 됩니다. 테스트 test_shortest_path_picks_smallest_when_tied 가 확인합니다." },
+      note: "과제 규칙: 가장 짧은 길이 여러 개면 \"hash1->hash2->…\" 글자를 사전순으로 비교해 가장 작은 길을 고릅니다. hash는 모두 7자리라 갈림길마다 작은 hash를 고르면 됩니다. test_shortest_path_picks_smallest_when_tied가 이를 확인합니다." },
       { at: -1, upto: 3, hot: {}, g: {} });
     push({ ch: 6, plain: true, dim: true, title: "만약 두 커밋이 이어져 있지 않다면", sub: "첫 커밋 전에 브랜치를 만들고 양쪽에서 커밋하면, 서로 이어지지 않은 커밋이 생깁니다. (practice/04_no_path)",
       gsub: "설명용: 이어지지 않은 두 커밋",
@@ -779,18 +780,18 @@ code, .mono { font-family: var(--mono); }
     const r = cur.repo, out = fmtList("Ancestors of " + C4 + " ({count}):", [byHash(r, C3), byHash(r, C1)]);
     flow({ ch: 7, cmd: "ancestors " + C4, out: out, rows: [
       ...hear("ancestors", "cmd_ancestors", ["1b64538"]),
-      { d: "그 커밋이 있는지 본다", r: "commits에 1b64538 → 있음", at: "repository.py · ancestors()", w: "없는 hash면 Unknown commit 을 찍고 여기서 끝납니다.", hot: { rows: [C4] },
+      { d: "그 커밋이 있는지 본다", r: "commits에 1b64538 → 있음", at: "repository.py · ancestors()", w: "없는 hash면 Unknown commit을 찍고 끝납니다.", hot: { rows: [C4] },
         g: { n: { [C4]: "path" }, b: { [C4]: "출발" } } },
-      { d: "부모를 찾는다", r: "1b64538의 부모 → 77de68d\n조상: [77de68d]", at: "graph.py · bfs_order()", w: "PATH와 같은 방식(BFS)인데, 이웃을 부모로만 한정합니다. 커밋 표의 parents 칸만 봅니다.", hot: { par: [C4] },
+      { d: "부모를 찾는다", r: "1b64538의 부모 → 77de68d\n조상: [77de68d]", at: "graph.py · bfs_order()", w: "PATH와 같은 BFS인데, 이웃을 부모로만 정합니다. commits의 parents만 봅니다.", hot: { par: [C4] },
         g: { n: { [C4]: "path", [C3]: "cur" }, b: { [C4]: "출발", [C3]: "조상 1" }, e: { [C4 + ">" + C3]: "done" } } },
-      { d: "그 부모의 부모를 찾는다", r: "77de68d의 부모 → 356a192\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", w: "한 번 본 커밋은 표시해 두어 두 번 넣지 않습니다.", hot: { par: [C3] },
+      { d: "그 부모의 부모를 찾는다", r: "77de68d의 부모 → 356a192\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", w: "한 번 본 커밋은 표시해 두고 다시 넣지 않습니다.", hot: { par: [C3] },
         g: { n: { [C4]: "path", [C3]: "done", [C1]: "cur" }, b: { [C4]: "출발", [C3]: "조상 1", [C1]: "조상 2" }, e: { [C4 + ">" + C3]: "done", [C3 + ">" + C1]: "done" } } },
       { d: "부모가 더 없으면 끝난다", r: "356a192의 부모 → 없음\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", w: "da4b923은 356a192의 자식입니다. 부모 방향으로는 닿지 않으므로 조상이 아닙니다.", hot: { par: [C1] },
         g: { n: { [C4]: "path", [C3]: "done", [C1]: "done", [C2]: "dimmed" }, b: { [C4]: "출발", [C3]: "조상 1", [C1]: "조상 2", [C2]: "조상 아님" },
           e: { [C4 + ">" + C3]: "done", [C3 + ">" + C1]: "done", [C2 + ">" + C1]: "dimmed" } } }] });
     push({ ch: 7, plain: true, title: "PATH와 ANCESTORS는 같은 코드를 씁니다", sub: "둘 다 '이웃을 따라 넓혀 가는' 일입니다. 다른 것은 누구를 이웃으로 보느냐 하나입니다.",
       rows: [{ d: "ANCESTORS", r: "이웃 = 부모만\n_parents_of" }, { d: "PATH", r: "이웃 = 부모 + 자식\n_undirected_neighbors" }, { d: "LOG", r: "부모 수 세기 = _parents_of\n자식 수 줄이기 = _children_of" }],
-      note: "graph.py의 함수는 저장소를 모릅니다. '이 커밋의 이웃을 알려 주는 함수'를 받아서 쓸 뿐입니다. 그래서 \"PATH를 부모 방향만 허용하게 바꾸면?\" 같은 요구가 와도 탐색 코드는 그대로 두고 넘기는 함수만 바꿉니다.",
+      note: "graph.py의 함수는 저장소를 모르고, '이 커밋의 이웃을 알려 주는 함수'만 받아서 씁니다. 그래서 \"PATH를 부모 방향으로만 바꿔 달라\" 같은 요구가 와도, 탐색 코드는 그대로 두고 넘기는 함수만 바꾸면 됩니다.",
       graph: false }, { at: -1, upto: 3, hot: {}, g: {} });
   })();
 
@@ -799,13 +800,13 @@ code, .mono { font-family: var(--mono); }
     const r = cur.repo, pick = (hs) => hs.map((h) => byHash(r, h));
     flow({ ch: 8, cmd: "search login", out: fmtList("Found {count}:", pick([C2, C4])), rows: [
       ...hear("search", "cmd_search", ["login"]),
-      { d: "검색어를 소문자 단어로 나눈다", r: "\"login\" → ['login']", at: "index.py · tokenize()", w: "커밋할 때 메시지를 나눈 것과 같은 방법입니다. 그래서 LOGIN으로 찾아도 같은 결과가 나옵니다." },
-      { d: "찾아보기에서 그 줄을 꺼낸다", r: "keyword_index[\"login\"]\n→ [da4b923, 1b64538]", at: "index.py · InvertedIndex.get()", w: "커밋 메시지를 하나씩 읽지 않습니다. 커밋할 때 적어 둔 줄 하나를 꺼낼 뿐이라, 커밋이 아무리 많아도 빠릅니다.", hot: { kw: ["login"] } },
-      { d: "그 hash로 커밋 표에서 내용을 꺼낸다", r: "commits[\"da4b923\"]\ncommits[\"1b64538\"]", at: "repository.py · search_keyword()", w: "찾아보기에는 hash만 있어서, 메시지와 작성자는 커밋 표에서 가져옵니다.", hot: { kw: ["login"], rows: [C2, C4] } }] });
+      { d: "검색어를 소문자 단어로 나눈다", r: "\"login\" → ['login']", at: "index.py · tokenize()", w: "커밋할 때 메시지를 나눈 방법과 같습니다. 그래서 LOGIN으로 찾아도 login 줄을 찾습니다." },
+      { d: "찾아보기에서 그 줄을 꺼낸다", r: "keyword_index[\"login\"]\n→ [da4b923, 1b64538]", at: "index.py · InvertedIndex.get()", w: "커밋 메시지를 하나씩 읽지 않습니다. 커밋할 때 적어 둔 줄 하나만 꺼내므로, 커밋이 아무리 많아도 빠릅니다.", hot: { kw: ["login"] } },
+      { d: "그 hash로 commits에서 내용을 꺼낸다", r: "commits[\"da4b923\"]\ncommits[\"1b64538\"]", at: "repository.py · search_keyword()", w: "찾아보기에는 hash만 있으므로, 메시지와 작성자는 commits에서 가져옵니다.", hot: { kw: ["login"], rows: [C2, C4] } }] });
     once({ ch: 8, cmd: 'search "login bug"', out: fmtList("Found {count}:", pick([C4])), sub: "단어가 여러 개면 모든 단어가 든 커밋만 남깁니다.",
       rows: [{ d: "검색어를 소문자 단어로 나눈다", r: "\"login bug\" → ['login', 'bug']" }, { d: "찾아보기에서 줄을 하나씩 꺼낸다", r: "login → [da4b923, 1b64538]\nbug   → [1b64538]" },
         { d: "두 줄에 모두 있는 hash만 남긴다", r: "[1b64538]" }, { d: "커밋 표에서 내용을 꺼낸다", r: "commits[\"1b64538\"]" }], hot: { kw: ["login", "bug"], rows: [C4] } });
-    once({ ch: 8, cmd: "search --author=bob", out: fmtList("Found {count}:", pick([C4])), sub: "작성자 검색은 작성자용 찾아보기에서 같은 방법으로 꺼냅니다.",
+    once({ ch: 8, cmd: "search --author=bob", out: fmtList("Found {count}:", pick([C4])), sub: "작성자 검색도 같은 방법입니다. author_index에서 그 이름의 줄을 꺼냅니다.",
       rows: [{ d: "작성자 이름을 소문자로 바꾼다", r: "\"bob\"" }, { d: "찾아보기에서 그 줄을 꺼낸다", r: "author_index[\"bob\"] → [1b64538]" }, { d: "커밋 표에서 내용을 꺼낸다", r: "commits[\"1b64538\"]" }],
       hot: { au: ["bob"], rows: [C4] } });
   })();
@@ -817,13 +818,13 @@ code, .mono { font-family: var(--mono); }
       cur.term.push({ c: 'init "' + p[0] + '"', o: (n.commits.length ? "Repository already initialized.\n" : "Initialized repository.\nCurrent branch: main\n") + "Current user: " + p[0] });
       n.user = p[0]; cur.term.push({ c: 'commit "' + p[1] + '"', o: doCommit(n, p[1]) });
     });
-    push({ ch: 9, plain: true, title: "정렬을 보려고 새 저장소로 시작합니다", sub: "앞의 저장소는 작성자순으로 정렬해도 순서가 그대로라서, 작성자가 섞인 커밋 4개를 새로 만들었습니다. (practice/06_sort)",
+    push({ ch: 9, plain: true, title: "정렬을 보려고 새 저장소로 시작합니다", sub: "앞의 저장소는 작성자순으로 정렬해도 순서가 바뀌지 않아서, 작성자가 섞인 커밋 4개로 새로 시작합니다. (practice/06_sort)",
       rows: [{ d: "Zoe가 커밋", r: "356a192  Initial commit" }, { d: "Alice가 커밋", r: "da4b923  Add login" }, { d: "Zoe가 커밋", r: "77de68d  Fix typo" }, { d: "Bob이 커밋", r: "1b64538  Add docs" }],
-      note: "hash는 번호로 만들기 때문에 이번에도 356a192, da4b923, 77de68d, 1b64538 그대로입니다." }, { at: -1, upto: 4, hot: { rows: [C1, C2, C3, C4] }, g: {} });
+      note: "hash는 번호로 만들기 때문에 이번에도 356a192, da4b923, 77de68d, 1b64538입니다." }, { at: -1, upto: 4, hot: { rows: [C1, C2, C3, C4] }, g: {} });
     const sorted = [C2, C4, C1, C3];
     flow({ ch: 9, cmd: "log --sort-by=author", out: sorted.map((h) => fmtCommit(n, byHash(n, h))).join("\n"), rows: [
       ...hear("log", "cmd_log", ["--sort-by=author"]),
-      { d: "커밋을 만든 순서대로 늘어놓는다", r: "[Zoe·356a, Alice·da4b, Zoe·77de, Bob·1b64]", at: "repository.py · log_sorted()", w: "sorted()와 list.sort()는 금지라서 병합 정렬을 직접 만들었습니다. 비교 기준은 작성자 이름(소문자)입니다.", hot: { rows: [C1, C2, C3, C4] } },
+      { d: "커밋을 만든 순서대로 늘어놓는다", r: "[Zoe·356a, Alice·da4b, Zoe·77de, Bob·1b64]", at: "repository.py · log_sorted()", w: "과제에서 sorted()와 list.sort()를 쓸 수 없어서 병합 정렬을 직접 만들었습니다. 작성자 이름(소문자)으로 비교합니다.", hot: { rows: [C1, C2, C3, C4] } },
       { d: "하나가 될 때까지 반으로 나눈다", r: "[Zoe·356a, Alice·da4b] [Zoe·77de, Bob·1b64]\n[Zoe·356a] [Alice·da4b] [Zoe·77de] [Bob·1b64]", at: "sorting.py · merge_sort()", w: "하나짜리 목록은 이미 정렬된 상태입니다." },
       { d: "둘씩 합친다", r: "Zoe vs Alice → Alice 먼저\nZoe vs Bob → Bob 먼저\n[Alice·da4b, Zoe·356a] [Bob·1b64, Zoe·77de]", at: "sorting.py · _merge()", w: "두 줄의 맨 앞끼리 비교해 작은 쪽을 먼저 넣습니다. 두 줄이 이미 정렬돼 있어서 맨 앞만 보면 됩니다." },
       { d: "한 번 더 합친다. 값이 같으면 왼쪽 먼저", r: "Alice vs Bob → Alice\nZoe vs Bob → Bob\nZoe = Zoe → 왼쪽 (Zoe·356a)\n[Alice·da4b, Bob·1b64, Zoe·356a, Zoe·77de]", at: "sorting.py · _merge()",
