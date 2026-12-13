@@ -641,8 +641,9 @@ code, .mono { font-family: var(--mono); }
   // ===== SWITCH: head 만 바꾸고, 그다음 커밋이 어느 브랜치를 움직이는지 본다 =====
   flow({ ch: 4, cmd: "switch feature", out: "Switched to branch: feature", rows: [
     ...hear("switch", "cmd_switch", ["feature"]),
-    { d: "그 브랜치가 있는지 본다", r: "\"feature\" in branches → 있음", at: "repository.py · switch()", w: "없으면 Unknown branch를 찍고 끝납니다." },
-    { d: "head를 바꾼다", chg: [["head", "\"main\"", "\"feature\""]], at: "repository.py · switch()", w: "바뀌는 것은 head 한 칸뿐이고, 커밋과 branches는 그대로입니다. 이제부터 커밋하면 feature가 앞으로 나갑니다.",
+    { d: "그 브랜치가 있는지 본다", r: "\"feature\" in self.branches → True (있음)", at: "repository.py · switch()", pic: "swfind", swname: "feature",
+      w: "branches는 dict라서 key(브랜치 이름)로 바로 찾습니다. 브랜치를 하나씩 훑지 않습니다. 없으면 Unknown branch를 찍고 끝나고, head는 바뀌지 않습니다." },
+    { d: "head를 바꾼다", chg: [["head", "\"main\"", "\"feature\""]], at: "repository.py · switch()", pic: "swset", swname: "feature", w: "코드는 self.head = name 한 줄입니다. head 칸의 글자를 \"main\"에서 \"feature\"로 덮어쓸 뿐이고, 커밋과 branches는 그대로입니다. 이제부터 커밋하면 feature가 앞으로 나갑니다.",
       run: (r) => { r.head = "feature"; }, hot: { ref: ["head"] } }] });
   // 앞에서 본 두 단계(조각내기 → 함수 찾기)를 한 장면으로
   const hear1 = (name, fn, args) => {
@@ -681,8 +682,9 @@ code, .mono { font-family: var(--mono); }
     wMove: "head가 feature라서 feature 줄만 바뀝니다. main은 356a192에 그대로 있습니다. 'COMMIT이 지금 브랜치에 반영된다'는 말이 바로 이것입니다." });
   flow({ ch: 4, cmd: "switch main", out: "Switched to branch: main", rows: [
     hear1("switch", "cmd_switch", ["main"]),
-    { d: "그 브랜치가 있는지 본다", r: "\"main\" in branches → 있음", at: "repository.py · switch()", w: "없으면 Unknown branch를 찍고 끝납니다." },
-    { d: "head를 바꾼다", chg: [["head", "\"feature\"", "\"main\""]], at: "repository.py · switch()",
+    { d: "그 브랜치가 있는지 본다", r: "\"main\" in self.branches → True (있음)", at: "repository.py · switch()", pic: "swfind", swname: "main",
+      w: "branches는 dict라서 key(브랜치 이름)로 바로 찾습니다. 브랜치를 하나씩 훑지 않습니다. 없으면 Unknown branch를 찍고 끝나고, head는 바뀌지 않습니다." },
+    { d: "head를 바꾼다", chg: [["head", "\"feature\"", "\"main\""]], at: "repository.py · switch()", pic: "swset", swname: "main",
       w: "main은 아직 356a192를 가리킵니다. 그래서 다음 커밋의 부모는 da4b923이 아니라 356a192가 됩니다.", run: (r) => { r.head = "main"; }, hot: { ref: ["head"] } }] });
   commitFlow({ ch: 4, msg: "Add payment feature",
     wParent: "head가 \"main\"이고 main은 아직 356a192라서, 부모는 da4b923이 아니라 356a192입니다.",
@@ -939,6 +941,15 @@ code, .mono { font-family: var(--mono); }
       '<div class="tokc bad"><b>통째로 넣으면</b><code>keyword_index["Initial commit"]</code><span>search initial → 그런 줄 없음 → 전부 뒤져야 함</span></div>' +
       '<div class="tokc good"><b>단어로 넣으면</b><code>keyword_index["initial"]</code><span>search initial → 줄 하나 꺼냄 → 356a192</span></div>' +
       '<div class="tokn">여러 단어로 찾으면(search "initial commit") 두 줄에 모두 든 커밋만 남깁니다.</div></div>'],
+    swfind: (s) => { const nm = s.rows[s.at].swname, r = s.repo;
+      return ["branches에서 이름으로 찾기", "dict의 key로 바로 찾는다", '<div class="draw" style="flex-direction:column;gap:6px">' +
+        dictBig("branches", "key (브랜치 이름)", "value (맨 끝 커밋)", r.branches.map((b) => ['"' + b[0] + '"', '"' + b[1] + '"', b[0] === nm ? '<span style="font-family:var(--font);font-size:12px;font-weight:700;color:var(--cmd)">◀ "' + nm + '" 있음</span>' : "", b[0] === nm ? "hotr" : "faint"])) +
+        '<pre class="clicode">if name not in self.branches:  # 있음 → 통과\n    raise MiniGitError("Unknown branch")</pre></div>']; },
+    swset: (s) => { const nm = s.rows[s.at].swname, before = nm === "main" ? "feature" : "main";
+      return ["head 칸 덮어쓰기", "글자 하나를 바꿀 뿐", '<div class="draw" style="flex-direction:column;gap:8px"><div style="display:flex;align-items:center;gap:10px">' +
+        '<div><div class="dname"><code>head</code><span class="ty">str</span> 전</div><span class="bigbox" style="opacity:.55">"' + before + '"</span></div><span class="bigarr">→</span>' +
+        '<div><div class="dname"><code>head</code><span class="ty">str</span> 후</div><span class="bigbox ref">"' + nm + '"</span></div></div>' +
+        '<pre class="clicode">self.head = name   # name = "' + nm + '"</pre></div>']; },
     out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout' + (s.rows[s.rows.length - 1].r.split("\n").length > 9 ? " long" : "") + '"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
