@@ -192,6 +192,12 @@ code, .mono { font-family: var(--mono); }
 .qb { font-family: var(--mono); font-size: 12.5px; font-weight: 700; padding: 1px 8px; border: 1.5px solid var(--cmd); border-radius: 6px; background: var(--cmd-bg); color: var(--cmd); }
 .qb:first-child { box-shadow: 0 0 0 2px var(--cmd-bg); } .qempty { font-size: 12px; color: var(--faint); }
 .qo { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+.qc.cur { border: 2px solid var(--cmd); box-shadow: 0 0 0 2px var(--cmd-bg); } .qc.none .qd { color: var(--faint); }
+.qn { display: flex; flex-wrap: nowrap; overflow: hidden; align-items: center; gap: 5px; min-height: 30px; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); }
+.qna { font-size: 11.5px; color: var(--sub); }
+.qnb { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 7px; border-radius: 6px; border: 1.5px solid var(--cmd); background: var(--cmd-bg); }
+.qnb small { font-size: 10.5px; color: var(--sub); } .qnb b { font-family: var(--mono); font-size: 12px; color: var(--graph); } .qnb i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--cmd); }
+.qnb.skip { border-color: var(--line); background: transparent; } .qnb.skip i { color: var(--faint); font-weight: 400; } .qnb.skip b { color: var(--faint); }
 .nres.chg .ct.many { font-size: 11.5px; line-height: 1.35; }
 .nres.chg .cnote { line-height: 1.35; margin-top: 2px; }
 .nres.chg .ct { border-collapse: collapse; font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 1.5; }
@@ -723,7 +729,7 @@ code, .mono { font-family: var(--mono); }
       { d: "커밋마다 '아직 안 나온 부모 수'를 센다", r: "indegree = {356a192: 0, da4b923: 1,\n            77de68d: 1, 1b64538: 1}", at: "graph.py · topological_order()", pic: "queue",
         ds: "<b>dict</b> indegree<br>key = hash, value = 아직 출력 안 된 부모 수.",
         q: { deg: [0, 1, 1, 1], tag: ["parents [ ]", "parents [356a192]", "parents [356a192]", "parents [77de68d]"], queue: null, out: [] },
-        w: "커밋마다 parents의 개수를 세어 indegree 표에 적습니다. LOG는 부모가 자식보다 먼저 나와야 하므로, 이 수가 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
+        w: "LOG는 위상 정렬을 씁니다. 부모가 늘 자식보다 먼저 오게 줄 세우는 방법입니다. 먼저 커밋마다 parents 개수를 indegree에 적습니다. 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
       { d: "0인 커밋을 대기 줄에 세운다", r: "대기 줄: [356a192]", at: "graph.py · topological_order()", pic: "queue",
         ds: "<b>deque</b> 대기 줄<br>맨 앞에서 꺼내고 맨 뒤에 넣는 줄.",
         q: { deg: [0, 1, 1, 1], tag: ["0 → 줄 뒤에 넣음", "1 → 건너뜀", "1 → 건너뜀", "1 → 건너뜀"], scan: true, queue: ["356a192"], out: [] },
@@ -741,7 +747,7 @@ code, .mono { font-family: var(--mono); }
         g: { n: { [C1]: "done", [C2]: "done", [C3]: "cur", [C4]: "wait" }, b: B("1번째 출력", "2번째 출력", "3번째 출력", "부모 0"), e: { [C4 + ">" + C3]: "hl" } } },
       { d: "대기 줄이 비면 끝난다", r: "출력: 1b64538\n대기 줄: [ ] → 끝", at: "graph.py · topological_order()", pic: "queue",
         q: { deg: ["출력됨", "출력됨", "출력됨", "출력됨"], tag: ["", "", "", "꺼내서 출력"], queue: [], out: ["356a192", "da4b923", "77de68d", "1b64538"] },
-        w: "수가 0이 되어야만 나갈 수 있으므로 부모가 늘 자식보다 먼저 나옵니다. 이 방법을 위상 정렬이라고 합니다. 결과에서 parents에 적힌 hash는 언제나 자기보다 위에 있습니다.",
+        w: "수가 0이 되어야만 나갈 수 있으므로 부모가 늘 자식보다 먼저 나옵니다. 그래서 결과에서 parents에 적힌 hash는 언제나 자기보다 위에 있습니다.",
         g: { n: { [C1]: "done", [C2]: "done", [C3]: "done", [C4]: "cur" }, b: B("1번째 출력", "2번째 출력", "3번째 출력", "4번째 출력") } }] });
     push({ ch: 5, plain: true, dim: true, title: "만약 사이클이 있다면", sub: "A의 부모가 B, B의 부모가 C, C의 부모가 A인 그래프에 같은 흐름을 적용해 봅니다.",
       gsub: "설명용: 사이클이 있는 그래프",
@@ -760,16 +766,19 @@ code, .mono { font-family: var(--mono); }
       ...hear("path", "cmd_path", ["da4b923", "1b64538"]),
       { d: "두 커밋이 있는지 본다", r: "commits에 da4b923 → 있음\ncommits에 1b64538 → 있음", at: "repository.py · path()", w: "없는 hash면 Unknown commit을 찍고 끝납니다.",
         hot: { rows: [C2, C4] }, g: { n: { [C2]: "wait", [C4]: "wait" }, b: { [C2]: "출발", [C4]: "도착" } } },
-      { d: "도착점에 거리 0을 적는다", r: "1b64538: 0", at: "graph.py · bfs_distances()",
-        w: "도착점에서 출발해, 가까운 커밋부터 '도착점까지 몇 칸인지'를 적어 나갑니다(BFS). 부모와 자식 모두 한 칸 거리의 이웃입니다.",
-        g: { n: { [C2]: "wait", [C4]: "cur" }, b: { [C2]: "출발", [C4]: "도착 · 거리 0" } } },
-      { d: "이웃에 거리 1을 적는다", r: "1b64538의 부모 77de68d: 1", at: "graph.py · bfs_distances()", w: "이웃은 두 곳에서 찾습니다. 부모는 commits의 parents에, 자식은 children에 있습니다.", hot: { par: [C4], kids: [C4] },
-        g: { n: { [C2]: "wait", [C4]: "done", [C3]: "cur" }, b: { [C2]: "출발", [C4]: "도착 · 거리 0", [C3]: "거리 1" }, e: { [C4 + ">" + C3]: "hl" } } },
-      { d: "그 이웃에 거리 2를 적는다", r: "77de68d의 부모 356a192: 2", at: "graph.py · bfs_distances()", w: "가까운 커밋을 모두 적은 뒤에 더 먼 커밋으로 넘어갑니다. 그래서 처음 적힌 거리가 가장 짧은 거리입니다.", hot: { par: [C3], kids: [C3] },
-        g: { n: { [C2]: "wait", [C4]: "done", [C3]: "done", [C1]: "cur" }, b: { [C2]: "출발", [C4]: "도착 · 거리 0", [C3]: "거리 1", [C1]: "거리 2" }, e: { [C3 + ">" + C1]: "hl" } } },
-      { d: "출발점을 만나면 멈춘다", r: "356a192의 자식 da4b923: 3\n→ 출발점이므로 멈춤", at: "graph.py · bfs_distances()", w: "출발점의 거리가 정해졌으니 더 먼 커밋은 볼 필요가 없습니다. 그래서 커밋이 아주 많아도 가까운 두 커밋은 주변만 보고 끝납니다.", hot: { kids: [C1] },
-        g: { n: { [C2]: "cur", [C4]: "done", [C3]: "done", [C1]: "done" }, b: { [C2]: "출발 · 거리 3", [C4]: "도착 · 거리 0", [C3]: "거리 1", [C1]: "거리 2" }, e: { [C2 + ">" + C1]: "hl" } } },
-      { d: "출발점에서 거리가 줄어드는 쪽으로 걷는다", r: "da4b923 (3)\n→ 356a192 (2)\n→ 77de68d (1)\n→ 1b64538 (0)", at: "graph.py · shortest_path()", w: "거리가 1씩 줄어드는 이웃을 따라가면 가장 짧은 길이 됩니다. 이번 길은 부모로 올라갔다가 다른 가지로 내려옵니다. 갈림길에서는 hash가 가장 작은 쪽을 고릅니다.",
+      { d: "도착점에 거리 0을 적고 줄에 세운다", r: "dist = {1b64538: 0}\n대기 줄: [1b64538]", at: "graph.py · bfs_distances()", pic: "bfs",
+        b: { mode: "dist", vals: [null, null, null, 0], tags: ["", "출발점", "", "도착점 · 0"], nw: [C4], cur: null, idle: "아직 꺼내지 않음 (줄에 세우기만 함)", queue: [C4], res: "아직 모름" },
+        w: "PATH는 BFS를 씁니다. BFS는 대기 줄 맨 앞에서 하나 꺼내고, 그 이웃을 줄 뒤에 넣기를 되풀이하는 방법입니다. 그러면 가까운 커밋부터 차례로 보게 됩니다. 여기서는 도착점부터 시작해, 커밋마다 '도착점까지 몇 칸'을 dist에 적습니다." },
+      { d: "1b64538을 꺼내 이웃을 본다", r: "77de68d: 처음 봄 → 거리 1, 줄 뒤에\n대기 줄: [77de68d]", at: "graph.py · bfs_distances()", pic: "bfs", hot: { par: [C4], kids: [C4] },
+        b: { mode: "dist", vals: [null, null, 1, 0], tags: ["", "출발점", "새로 적음", "꺼냄"], nw: [C3], cur: C4, nb: [["부모", C3, "처음 → 거리 1"], ["자식", "-", "없음", "skip"]], queue: [C3], res: "아직 모름" },
+        w: "이웃은 부모와 자식입니다. 부모는 commits의 parents에, 자식은 children에 적혀 있습니다. dist에 아직 없는 이웃만 '꺼낸 커밋의 거리 + 1'을 적고 줄 뒤에 넣습니다." },
+      { d: "77de68d를 꺼내 이웃을 본다", r: "356a192: 처음 봄 → 거리 2, 줄 뒤에\n1b64538: 이미 있음 → 건너뜀\n대기 줄: [356a192]", at: "graph.py · bfs_distances()", pic: "bfs", hot: { par: [C3], kids: [C3] },
+        b: { mode: "dist", vals: [2, null, 1, 0], tags: ["새로 적음", "출발점", "꺼냄", "이미 있음"], nw: [C1], cur: C3, nb: [["부모", C1, "처음 → 거리 2"], ["자식", C4, "이미 있음 → 건너뜀", "skip"]], queue: [C1], res: "아직 모름" },
+        w: "1b64538은 이미 dist에 있어서 건너뜁니다. 한 번 적은 거리는 바꾸지 않습니다. 줄에는 가까운 커밋이 먼저 서 있으므로, 처음 적은 거리가 곧 가장 짧은 거리입니다." },
+      { d: "356a192를 꺼내고, 출발점을 만나면 멈춘다", r: "da4b923: 처음 봄 → 거리 3\n→ 출발점이므로 멈춤", at: "graph.py · bfs_distances()", pic: "bfs", hot: { kids: [C1] },
+        b: { mode: "dist", vals: [2, 3, 1, 0], tags: ["꺼냄", "새로 적음 · 출발점", "", ""], nw: [C2], cur: C1, nb: [["자식", C2, "처음 → 거리 3 · 출발점!"]], queue: [], qmsg: "멈췄으므로 더 꺼내지 않음", res: "3 (찾음)" },
+        w: "출발점의 거리를 찾았으니 바로 멈춥니다. 더 먼 커밋은 볼 필요가 없습니다. 그래서 커밋이 아주 많아도, 가까운 두 커밋은 그 주변만 보고 끝납니다." },
+      { d: "출발점에서 거리가 줄어드는 쪽으로 걷는다", r: "da4b923 (3)\n→ 356a192 (2)\n→ 77de68d (1)\n→ 1b64538 (0)", at: "graph.py · shortest_path()", w: "dist를 보며, 출발점에서 거리가 1씩 줄어드는 이웃을 따라가면 도착점에 닿습니다. 그래서 거리를 도착점 기준으로 적었습니다. 이번 길은 부모로 올라갔다가 다른 가지로 내려옵니다. 갈림길에서는 hash가 가장 작은 쪽을 고릅니다.",
         g: { n: { [C1]: "path", [C2]: "path", [C3]: "path", [C4]: "path" }, b: { [C2]: "출발 · 거리 3", [C4]: "도착 · 거리 0", [C3]: "거리 1", [C1]: "거리 2" },
           e: { [C2 + ">" + C1]: "hl", [C3 + ">" + C1]: "hl", [C4 + ">" + C3]: "hl" } } }] });
     push({ ch: 6, plain: true, dim: true, title: "만약 길이가 같은 길이 둘이라면", sub: "부모가 둘인 커밋이 있으면 a에서 d까지 두 칸짜리 길이 둘 생깁니다. Mini Git에는 merge가 없어서 명령으로는 생기지 않고, 설명을 위해 그린 그래프입니다.",
@@ -795,13 +804,15 @@ code, .mono { font-family: var(--mono); }
       ...hear("ancestors", "cmd_ancestors", ["1b64538"]),
       { d: "그 커밋이 있는지 본다", r: "commits에 1b64538 → 있음", at: "repository.py · ancestors()", w: "없는 hash면 Unknown commit을 찍고 끝납니다.", hot: { rows: [C4] },
         g: { n: { [C4]: "path" }, b: { [C4]: "출발" } } },
-      { d: "부모를 찾는다", r: "1b64538의 부모 → 77de68d\n조상: [77de68d]", at: "graph.py · bfs_order()", w: "PATH와 같은 BFS인데, 이웃을 부모로만 정합니다. commits의 parents만 봅니다.", hot: { par: [C4] },
-        g: { n: { [C4]: "path", [C3]: "cur" }, b: { [C4]: "출발", [C3]: "조상 1" }, e: { [C4 + ">" + C3]: "done" } } },
-      { d: "그 부모의 부모를 찾는다", r: "77de68d의 부모 → 356a192\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", w: "한 번 본 커밋은 표시해 두고 다시 넣지 않습니다.", hot: { par: [C3] },
-        g: { n: { [C4]: "path", [C3]: "done", [C1]: "cur" }, b: { [C4]: "출발", [C3]: "조상 1", [C1]: "조상 2" }, e: { [C4 + ">" + C3]: "done", [C3 + ">" + C1]: "done" } } },
-      { d: "부모가 더 없으면 끝난다", r: "356a192의 부모 → 없음\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", w: "da4b923은 356a192의 자식입니다. 부모 방향으로는 닿지 않으므로 조상이 아닙니다.", hot: { par: [C1] },
-        g: { n: { [C4]: "path", [C3]: "done", [C1]: "done", [C2]: "dimmed" }, b: { [C4]: "출발", [C3]: "조상 1", [C1]: "조상 2", [C2]: "조상 아님" },
-          e: { [C4 + ">" + C3]: "done", [C3 + ">" + C1]: "done", [C2 + ">" + C1]: "dimmed" } } }] });
+      { d: "1b64538을 꺼내 부모를 본다", r: "77de68d: 처음 봄 → visited에 표시, 줄 뒤에\n조상: [77de68d]", at: "graph.py · bfs_order()", pic: "bfs", hot: { par: [C4] },
+        b: { mode: "visited", vals: [null, null, "✓", "✓"], tags: ["", "", "새로 봄", "출발 · 꺼냄"], nw: [C3], cur: C4, nb: [["부모", C3, "처음 → ✓ · 줄에"]], queue: [C3], res: "77de68d" },
+        w: "ANCESTORS도 PATH와 같은 BFS입니다. 출발 커밋을 visited에 표시하고 줄에 세운 뒤 시작합니다. 다른 점은 이웃을 부모로만 본다는 것입니다. 그래서 commits의 parents만 읽습니다." },
+      { d: "77de68d를 꺼내 부모를 본다", r: "356a192: 처음 봄 → visited에 표시, 줄 뒤에\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", pic: "bfs", hot: { par: [C3] },
+        b: { mode: "visited", vals: ["✓", null, "✓", "✓"], tags: ["새로 봄", "", "꺼냄", ""], nw: [C1], cur: C3, nb: [["부모", C1, "처음 → ✓ · 줄에"]], queue: [C1], res: "77de68d → 356a192" },
+        w: "새로 본 커밋은 visited에 표시하고 조상 목록 뒤에 붙입니다. 같은 커밋을 두 번 만나더라도 visited에 있으면 다시 넣지 않으므로, 목록에 한 번만 나옵니다." },
+      { d: "356a192를 꺼내고, 줄이 비면 끝난다", r: "356a192의 부모 → 없음\n대기 줄: [ ] → 끝\n조상: [77de68d, 356a192]", at: "graph.py · bfs_order()", pic: "bfs", hot: { par: [C1] },
+        b: { mode: "visited", vals: ["✓", null, "✓", "✓"], tags: ["꺼냄", "닿지 않음", "", ""], nw: [], cur: C1, nb: [], queue: [], res: "77de68d → 356a192 (2개)" },
+        w: "356a192는 부모가 없어서 줄에 넣을 것이 없고, 줄이 비어 끝납니다. da4b923은 356a192의 자식입니다. 부모 쪽으로만 가면 닿지 않으므로 조상이 아닙니다." }] });
     push({ ch: 7, plain: true, title: "PATH와 ANCESTORS는 같은 코드를 씁니다", sub: "둘 다 '이웃을 따라 넓혀 가는' 일입니다. 다른 것은 누구를 이웃으로 보느냐 하나입니다.",
       rows: [{ d: "ANCESTORS", r: "이웃 = 부모만\n_parents_of" }, { d: "PATH", r: "이웃 = 부모 + 자식\n_undirected_neighbors" }, { d: "LOG", r: "부모 수 세기 = _parents_of\n자식 수 줄이기 = _children_of" }],
       note: "graph.py의 함수는 저장소를 모르고, '이 커밋의 이웃을 알려 주는 함수'만 받아서 씁니다. 그래서 \"PATH를 부모 방향으로만 바꿔 달라\" 같은 요구가 와도, 탐색 코드는 그대로 두고 넘기는 함수만 바꾸면 됩니다.",
@@ -949,6 +960,20 @@ code, .mono { font-family: var(--mono); }
         '<div class="qwrap"><div class="ql">indegree <span class="ty">dict</span></div><div class="qrow' + (q.scan ? " scan" : "") + '">' + H.map(cell).join("") + "</div>" +
         '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
         '<div class="ql">출력 순서</div><div class="qo">' + (q.out.length ? q.out.join(" → ") : "-") + "</div></div>"];
+    },
+    bfs: (s) => {
+      const b = s.rows[s.at].b, H = ["356a192", "da4b923", "77de68d", "1b64538"], isD = b.mode === "dist";
+      const cell = (h, i) => { const v = b.vals[i], t = b.tags[i] || "", nw = (b.nw || []).includes(h), cu = h === b.cur;
+        return '<div class="qc' + (cu ? " cur" : nw ? " zero" : v === null ? " none" : "") + '"><div class="qh">' + h + '</div><div class="qd">' + (v === null ? "-" : esc(String(v))) + '</div><div class="qt' + (nw || cu ? " on" : "") + '">' + esc(t) + "</div></div>"; };
+      const nb = b.cur ? '<span class="qb">' + b.cur + '</span><span class="qna">꺼냄 → 이웃</span>' +
+        (b.nb.length ? b.nb.map((x) => '<span class="qnb ' + (x[3] || "") + '"><small>' + x[0] + "</small><b>" + x[1] + "</b><i>" + esc(x[2]) + "</i></span>").join("") : '<span class="qnb skip"><i>' + (isD ? "이웃 없음" : "부모 없음") + "</i></span>")
+        : '<span class="qempty">' + esc(b.idle || "아직 꺼내지 않음") + "</span>";
+      const qline = b.queue.length ? b.queue.map((h) => '<span class="qb">' + h + "</span>").join("") : '<span class="qempty">' + esc(b.qmsg || "비어 있음 → 끝") + "</span>";
+      return [isD ? "dist 표와 대기 줄 (BFS)" : "visited와 대기 줄 (BFS)", isD ? "이웃 = 부모 + 자식 · 가까운 커밋부터" : "이웃 = 부모만 · 가까운 조상부터",
+        '<div class="qwrap"><div class="ql">' + (isD ? 'dist <span class="ty">dict</span><small>도착점 1b64538까지 몇 칸인지</small>' : 'visited <span class="ty">set</span><small>✓ = 한 번 본 커밋 (다시 넣지 않음)</small>') + '</div><div class="qrow">' + H.map(cell).join("") + "</div>" +
+        '<div class="qn">' + nb + "</div>" +
+        '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
+        (isD ? "" : '<div class="ql">조상 목록 <span class="qo">' + esc(b.res) + '</span><small>visited에 새로 넣은 순서</small></div>') + "</div>"];
     },
     cobj: (s) => { const row = s.rows[s.at], key = row.chg[0][0];
       return ["commits에 넣는 값 = Commit 객체", "필드 5개를 묶은 값 하나", '<div class="draw" style="justify-content:center"><div class="cobox"><div class="coh"><span class="cokey">' + esc(key) + '</span> = Commit</div><table class="cot">' +
