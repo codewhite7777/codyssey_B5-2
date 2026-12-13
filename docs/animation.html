@@ -699,7 +699,7 @@ code, .mono { font-family: var(--mono); }
     { d: "사용자만 바꾼다", chg: [["user", "\"Alice\"", "\"Bob\""]], cnote: "그대로: commits · children · branches · head · 찾아보기 · _counter", at: "main.py · cmd_init()",
       w: "처음 init \"Alice\"와 달리 Repository를 새로 만들지 않습니다. 새로 만들면 커밋 3개와 브랜치가 모두 사라지기 때문입니다. 여러 사람이 같은 저장소에 커밋해야 작성자 검색과 작성자순 정렬을 볼 수 있어서, user 칸만 바꿉니다.", run: (r) => { r.user = "Bob"; }, hot: { ref: ["user"] } }] });
   commitFlow({ ch: 4, msg: "Fix login bug",
-    wParent: "head가 \"main\"이고 main은 77de68d라서 77de68d가 부모입니다.",
+    wParent: "init \"Bob\"은 user만 바꿨고 head는 그대로 \"main\"입니다. main의 맨 끝이 77de68d라서, 새 커밋은 77de68d 뒤에 붙습니다. 작성자만 Bob으로 바뀝니다.",
     wPut: "작성자가 Bob인 첫 커밋입니다.",
     wMove: "main 줄만 77de68d에서 1b64538로 바뀝니다.",
     wIndex: "login 줄에는 이미 da4b923이 있어서 그 뒤에 더하고, bob 줄은 새로 생깁니다. 이제 이 커밋 4개로 LOG, PATH, ANCESTORS, SEARCH를 해 봅니다." });
