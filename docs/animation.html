@@ -155,6 +155,11 @@ code, .mono { font-family: var(--mono); }
 .p-store .ph { margin-bottom: 4px; }
 .p-store.hotp { border-color: var(--cmd); box-shadow: 0 0 0 4px var(--cmd-bg), inset 0 3px 0 var(--store); }
 .ghost { visibility: hidden; }
+.clibox { border: 2px solid var(--cmd); border-radius: 10px; overflow: hidden; background: var(--paper); min-width: 270px; }
+.clibox .coh { background: var(--cmd); color: var(--paper); font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 2px 10px; }
+.clir { display: flex; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; } .clir .cok { width: 82px; padding: 2px 10px; color: var(--cmd); font-weight: 600; background: var(--cmd-bg); }
+.clir .cliv { padding: 2px 10px; font-weight: 700; } .clir:nth-child(2) .cliv { color: var(--store); }
+.clicode { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.4; background: var(--term); color: var(--term-ink, #e8e6e1); padding: 6px 10px; border-radius: 8px; }
 .cobox { border: 2px solid var(--cmd); border-radius: 10px; overflow: hidden; background: var(--paper); }
 .cobox .coh { background: var(--cmd); color: var(--paper); font-family: var(--mono); font-weight: 700; font-size: 13px; padding: 2px 10px; }
 .cobox .cot { border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; }
@@ -674,9 +679,10 @@ code, .mono { font-family: var(--mono); }
     wMove: "이번에는 main 줄만 바뀝니다. feature는 da4b923 그대로입니다." });
   flow({ ch: 4, cmd: 'init "Bob"', out: "Repository already initialized.\nCurrent user: Bob", rows: [
     hear1("init", "cmd_init", ["Bob"]),
-    { d: "저장소가 이미 있는지 본다", r: "있음 → 새로 만들지 않는다", at: "main.py · cmd_init()", w: "저장소가 없을 때만 Repository를 새로 만듭니다." },
-    { d: "사용자만 바꾼다", chg: [["user", "\"Alice\"", "\"Bob\""]], at: "main.py · cmd_init()",
-      w: "커밋과 브랜치는 그대로이고 user 칸만 바뀝니다. 작성자가 다른 커밋을 만들려고 넣은 동작입니다.", run: (r) => { r.user = "Bob"; }, hot: { ref: ["user"] } }] });
+    { d: "저장소가 이미 있는지 본다", r: "self.repo is not None → 참\n→ Repository를 새로 만들지 않는다", rd: "self.repo = Repository 객체 (None 아님)", at: "main.py · cmd_init()", pic: "clirepo",
+      w: "저장소 안을 뒤지는 것이 아닙니다. 명령을 받는 MiniGitCLI에는 저장소를 담는 칸 repo가 하나 있고, 처음엔 None입니다. 첫 init 때 Repository를 만들어 여기에 넣었으므로, 이 칸 하나만 보면 됩니다." },
+    { d: "사용자만 바꾼다", chg: [["user", "\"Alice\"", "\"Bob\""]], cnote: "그대로: commits · children · branches · head · 찾아보기 · _counter", at: "main.py · cmd_init()",
+      w: "처음 init \"Alice\"와 달리 Repository를 새로 만들지 않습니다. 새로 만들면 커밋 3개와 브랜치가 모두 사라지기 때문입니다. 여러 사람이 같은 저장소에 커밋해야 작성자 검색과 작성자순 정렬을 볼 수 있어서 user 칸만 바꿉니다.", run: (r) => { r.user = "Bob"; }, hot: { ref: ["user"] } }] });
   commitFlow({ ch: 4, msg: "Fix login bug",
     wParent: "head가 \"main\"이고 main은 77de68d라서 77de68d가 부모입니다.",
     wPut: "작성자가 Bob인 첫 커밋입니다.",
@@ -914,6 +920,9 @@ code, .mono { font-family: var(--mono); }
     cobj: (s) => { const row = s.rows[s.at], key = row.chg[0][0];
       return ["commits에 넣는 값 = Commit 객체", "칸(필드) 5개를 묶은 값 하나", '<div class="draw" style="flex-direction:column;gap:4px"><div class="coto"><code>' + esc(key) + ' =</code><small>이 key 자리에 아래 값 하나를 넣는다</small></div><div class="cobox"><div class="coh">Commit</div><table class="cot">' +
         row.cobj.map((f) => '<tr><td class="cok">' + f[0] + '</td><td class="cov">' + esc(f[1]) + "</td></tr>").join("") + "</table></div></div>"]; },
+    clirepo: () => ["init이 보는 곳: MiniGitCLI.repo", "Repository 를 담는 칸 하나", '<div class="draw" style="flex-direction:column;gap:6px">' +
+      '<div class="clibox"><div class="coh">MiniGitCLI</div><div class="clir"><span class="cok">repo</span><span class="cliv">→ Repository</span></div><div class="clir"><span class="cok">handlers</span><span class="cliv">{ init: cmd_init, … }</span></div></div>' +
+      '<pre class="clicode">if self.repo is not None:   # 이미 있다\n    self.repo.user = user   # user 칸만\nelse:                       # 처음 init\n    self.repo = Repository(user)</pre></div>'],
     out: (s) => ["화면에 나오는 글자", "터미널", '<pre class="tout' + (s.rows[s.rows.length - 1].r.split("\n").length > 9 ? " long" : "") + '"><span style="color:var(--prompt)">mini-git&gt;</span> ' + esc(s.cmd) + "\n" + esc(s.rows[s.rows.length - 1].r) + "</pre>"]
   };
   function graphHTML(s) {
