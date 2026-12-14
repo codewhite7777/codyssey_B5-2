@@ -146,9 +146,9 @@ Found 1 commit:
 | 커밋 그래프는 DAG | 부모는 항상 이미 있는 커밋(HEAD) + `topological_order`의 사이클 검사 | `test_topological_order_detects_cycle`, [애니메이션 사이클 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-73) |
 | hash로 빠르게 찾기 (해시맵) | `Repository.commits` (`dict`) | [규모가 커지면](#규모가-커지면): 10만 개에서도 0.06 µs |
 | hash 세션 내 유일 | `Repository._new_hash` (카운터 + 있으면 다시) | `test_unique_even_when_seven_chars_collide`, `test_collision_is_retried`, [애니메이션 hash 만들기](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-19) |
-| 역색인 2종 (keyword, author), 순회 없이 검색 | [`index.py`](minigit/index.py) `InvertedIndex`, `Repository.search_keyword`, `search_author` | [6단계](#6단계-search와-정렬), `test_search_keyword_uses_index_and_ignores_case`, [애니메이션 SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-106) |
+| 역색인 2종 (keyword, author), 순회 없이 검색 | [`index.py`](minigit/index.py) `InvertedIndex`, `Repository.search_keyword`, `search_author` | [6단계](#6단계-search와-정렬), `test_search_keyword_uses_index_and_ignores_case`, [애니메이션 SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-108) |
 | 키워드 = 공백으로 나누고 소문자로 | `tokenize` | `test_tokenize_split_and_lower` |
-| 정렬 직접 구현, 기준을 바꿀 수 있게 | [`sorting.py`](minigit/sorting.py) `merge_sort(items, key)` | `TestSorting` 3개, [애니메이션 정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-127) |
+| 정렬 직접 구현, 기준을 바꿀 수 있게 | [`sorting.py`](minigit/sorting.py) `merge_sort(items, key)` | `TestSorting` 3개, [애니메이션 정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-129) |
 | `INIT`: main 브랜치, HEAD, 사용자 | `MiniGitCLI.cmd_init`, `Repository.__init__` | [1단계](#1단계-init), `test_init_sets_branch_head_user` |
 | `BRANCH`: 현재 HEAD 커밋을 가리키는 새 브랜치 | `Repository.create_branch` | [2단계](#2단계-branch--switch--commit), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-27) |
 | `SWITCH`: HEAD 이동 | `Repository.switch` | [2단계](#2단계-branch--switch--commit), [애니메이션](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-32) |
@@ -156,7 +156,7 @@ Found 1 commit:
 | `LOG`: 부모가 항상 자식보다 먼저 | [`graph.py`](minigit/graph.py) `topological_order` | [3단계](#3단계-log), `test_log_parents_before_children`, [애니메이션 LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-65) |
 | `LOG --sort-by=date\|author` | `Repository.log_sorted` → `merge_sort` | [6단계](#6단계-search와-정렬), `test_log_sort_by_author_and_date` |
 | `PATH`: 무방향 최단 경로, 없으면 `No path` | `shortest_path` + `Repository._undirected_neighbors` | [4단계](#4단계-path), `test_path`, `test_no_path_between_unconnected_commits`, [애니메이션 PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) |
-| 최단 경로가 여러 개면 사전순 최소 | `shortest_path` (거리가 줄어드는 이웃 중 가장 작은 hash) | `test_shortest_path_picks_smallest_when_tied`, [애니메이션 설명용 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-85) |
+| 최단 경로가 여러 개면 사전순 최소 | `shortest_path` (거리가 줄어드는 이웃 중 가장 작은 hash) | `test_shortest_path_picks_smallest_when_tied`, [애니메이션 설명용 장면](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-86) |
 | `ANCESTORS`: 모든 조상을 빠짐없이 | `find_ancestors` → `bfs_order` | [5단계](#5단계-ancestors), `test_ancestors`, `test_ancestors_all_and_no_duplicates` |
 | `SEARCH <keyword>`, `SEARCH --author=` | `search_keyword`, `search_author` | [6단계](#6단계-search와-정렬) `05_search` |
 | `mini-git>` REPL, exit / quit | `main.py` `main` | [0단계](#0단계-준비) |
@@ -176,9 +176,9 @@ Found 1 commit:
 | [1](#1단계-init) | INIT 후 main 브랜치 / HEAD / 현재 사용자가 초기화되는가? | [INIT](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-7) |
 | [2](#2단계-branch--switch--commit) | BRANCH 생성 → SWITCH 전환 → COMMIT이 그 브랜치에 반영되는가? | [브랜치](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-24) · [SWITCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-29) |
 | [3](#3단계-log) | LOG가 부모 커밋을 자식 커밋보다 먼저 출력하는가? | [LOG](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-63) |
-| [4](#4단계-path) | PATH가 최단 경로를, 길이 없으면 `No path`를 출력하는가? | [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-76) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-88) |
-| [5](#5단계-ancestors) | ANCESTORS가 모든 조상을 빠짐없이 출력하는가? | [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-94) |
-| [6](#6단계-search와-정렬) | SEARCH 단어 / `--author` / `LOG --sort-by=date\|author`가 요구대로 동작하는가? | [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-104) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-125) |
+| [4](#4단계-path) | PATH가 최단 경로를, 길이 없으면 `No path`를 출력하는가? | [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-76) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-89) |
+| [5](#5단계-ancestors) | ANCESTORS가 모든 조상을 빠짐없이 출력하는가? | [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-95) |
+| [6](#6단계-search와-정렬) | SEARCH 단어 / `--author` / `LOG --sort-by=date\|author`가 요구대로 동작하는가? | [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-106) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-127) |
 | [7](#7단계-에러-처리) | (추가) 잘못된 입력에 표준 에러 메시지가 나오는가? | - |
 
 > **파일로 한 번에**: `python3 main.py < practice/03_path_ancestors.txt`처럼 넣으면 `.expected`와 같은 화면이 나옵니다. LOG가 들어간 `02_log`, `06_sort`는 시간 칸만 실행 시각으로 달라집니다. 테스트 `TestPractice`가 7개 파일을 글자 하나까지 비교합니다.
@@ -325,7 +325,7 @@ LOG():  # 부모가 항상 먼저 나오는 순서로 출력 (위상 정렬, Kah
 
 ### 4단계. PATH
 
-**확인**: 최단 경로를, 길이 없으면 `No path`를 출력하는가? · 평가: [항목 1](docs/evaluation.md#e1) · [탐색 재사용](docs/evaluation.md#e2-4) · [BFS와 무방향](docs/evaluation.md#e3-3) · ▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-76) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-85) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-88) · 파일: `practice/03_path_ancestors`, `practice/04_no_path`
+**확인**: 최단 경로를, 길이 없으면 `No path`를 출력하는가? · 평가: [항목 1](docs/evaluation.md#e1) · [탐색 재사용](docs/evaluation.md#e2-4) · [BFS와 무방향](docs/evaluation.md#e3-3) · ▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-76) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-86) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-89) · 파일: `practice/03_path_ancestors`, `practice/04_no_path`
 
 **4-1. 최단 경로**
 
@@ -395,7 +395,7 @@ No path
 
 ### 5단계. ANCESTORS
 
-**확인**: 모든 조상을 빠짐없이 출력하는가? · 평가: [항목 1](docs/evaluation.md#e1) · [탐색 재사용](docs/evaluation.md#e2-4) · ▶ [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-94) · 파일: `practice/03_path_ancestors`
+**확인**: 모든 조상을 빠짐없이 출력하는가? · 평가: [항목 1](docs/evaluation.md#e1) · [탐색 재사용](docs/evaluation.md#e2-4) · ▶ [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-95) · 파일: `practice/03_path_ancestors`
 
 ```text
 mini-git> ancestors 1b64538
@@ -435,7 +435,7 @@ ANCESTORS(hash):  # 부모 방향으로 닿을 수 있는 모든 커밋
 
 ### 6단계. SEARCH와 정렬
 
-**확인**: 단어 검색, 작성자 검색, 날짜순 · 작성자순 정렬이 요구대로 되는가? · 평가: [항목 1](docs/evaluation.md#e1) · [색인 갱신 시점](docs/evaluation.md#e2-3) · [역색인](docs/evaluation.md#e3-5) · [정렬 안정성](docs/evaluation.md#e3-4) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-104) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-125) · [날짜순](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-135) · 파일: `practice/05_search`, `practice/06_sort`
+**확인**: 단어 검색, 작성자 검색, 날짜순 · 작성자순 정렬이 요구대로 되는가? · 평가: [항목 1](docs/evaluation.md#e1) · [색인 갱신 시점](docs/evaluation.md#e2-3) · [역색인](docs/evaluation.md#e3-5) · [정렬 안정성](docs/evaluation.md#e3-4) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-106) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-127) · [날짜순](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-137) · 파일: `practice/05_search`, `practice/06_sort`
 
 **6-1. SEARCH 단어 / 작성자** (2단계의 창 그대로)
 
