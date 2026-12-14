@@ -774,7 +774,7 @@ code, .mono { font-family: var(--mono); }
         t: { title: "LOG가 지켜야 할 규칙", sub: "과제 요구: 부모 커밋이 자식보다 먼저",
           rule: "자식은 부모가 모두 출력된 뒤에만 나올 수 있다",
           defs: [["indegree", "아직 출력되지 않은 부모 수. 처음에는 parents 개수와 같다"], ["0이면", "기다릴 부모가 없으니 지금 출력해도 된다"], ["1 이상", "부모가 아직 남아 있으니 기다린다"]],
-          steps: ["부모 수를 센다", "0인 커밋을 대기 줄에", "꺼내 출력, 자식의 수 −1"],
+          steps: ["부모 수를 센다", "0인 커밋을 대기 줄에", "꺼내 출력, 자식의 남은 부모 수 −1"],
           note: "이렇게 줄 세우는 방법의 이름이 위상 정렬(topological sort)입니다" },
         w: "과제는 LOG가 부모 커밋을 자식보다 먼저 출력하라고 합니다. 그러려면 커밋마다 '아직 안 나온 부모가 몇 개인지'만 알면 됩니다. 이 수를 indegree라고 부르고, 0이 된 커밋부터 내보냅니다. 이 방법을 위상 정렬이라고 합니다." },
       { d: "아직 안 나온 부모 수(indegree)를 센다", r: "indegree = {356a192: 0, da4b923: 1,\n            77de68d: 1, 1b64538: 1}", at: "graph.py · topological_order()", pic: "queue", hot: { par: [C1, C2, C3, C4] },
@@ -786,9 +786,9 @@ code, .mono { font-family: var(--mono); }
         q: { deg: [0, 1, 1, 1], tag: ["0 → 줄 뒤에 넣음", "1 → 건너뜀", "1 → 건너뜀", "1 → 건너뜀"], scan: true, queue: ["356a192"], out: [] },
         w: "커밋을 만든 순서대로 하나씩 보며 indegree가 0인지 확인합니다. 0이면 대기 줄 뒤에 넣고, 아니면 건너뜁니다. 지금은 부모가 없는 356a192 하나만 0입니다.",
         g: { n: { [C1]: "wait" }, b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
-      { d: "줄 맨 앞을 꺼내 출력하고, 그 자식들의 수를 1 줄인다", r: "출력: 356a192\nda4b923: 1 → 0\n77de68d: 1 → 0\n대기 줄: [da4b923, 77de68d]", at: "graph.py · topological_order()", pic: "queue",
+      { d: "꺼내 출력하고, 자식의 남은 부모 수 −1", r: "출력: 356a192\nda4b923: 1 → 0\n77de68d: 1 → 0\n대기 줄: [da4b923, 77de68d]", at: "graph.py · topological_order()", pic: "queue",
         q: { deg: ["출력됨", "1 → 0", "1 → 0", 1], tag: ["꺼내서 출력", "자식 · 0 → 줄에", "자식 · 0 → 줄에", ""], queue: ["da4b923", "77de68d"], out: ["356a192"] },
-        w: "꺼낸 커밋의 자식은 children에서 찾습니다. 부모 하나가 출력됐으니 자식의 수를 1 줄이고, 0이 된 자식은 줄 뒤에 섭니다.", hot: { kids: [C1] },
+        w: "꺼낸 커밋의 자식은 children에서 찾습니다. 부모 하나가 출력됐으니, 자식 입장에서는 기다릴 부모가 하나 줄었습니다. 그래서 자식의 indegree(남은 부모 수)를 1 줄이고, 0이 된 자식은 줄 뒤에 섭니다.", hot: { kids: [C1] },
         g: { n: { [C1]: "cur", [C2]: "wait", [C3]: "wait" }, b: B("1번째 출력", "부모 0", "부모 0", "부모 1"), e: { [C2 + ">" + C1]: "hl", [C3 + ">" + C1]: "hl" } } },
       { d: "다음 맨 앞 da4b923을 꺼낸다", r: "출력: da4b923 (자식 없음)\n대기 줄: [77de68d]", at: "graph.py · topological_order()", pic: "queue",
         q: { deg: ["출력됨", "출력됨", 0, 1], tag: ["", "꺼내서 출력 · 자식 없음", "", ""], queue: ["77de68d"], out: ["356a192", "da4b923"] }, w: "줄에 먼저 선 커밋이 먼저 나옵니다. 줄에는 만든 순서대로 섰으므로, 함께 나갈 수 있는 커밋끼리는 먼저 만든 쪽이 먼저입니다.", hot: { kids: [C2] },
@@ -908,7 +908,7 @@ code, .mono { font-family: var(--mono); }
         z: { mode: "anc", ev: "<b>356a192</b> 꺼냄 → 부모 없음 → 넣을 것 없음 · da4b923은 화살표를 거꾸로 가야 해서 닿지 않음", queue: [], qmsg: "비어 있음 → 끝", extra: ["조상", "77de68d → 356a192"] },
         w: "356a192는 부모가 없어 줄에 넣을 것이 없고, 줄이 비어 끝납니다. da4b923은 356a192의 자식이라 화살표 방향으로는 닿지 않으므로 조상이 아닙니다." }] });
     push({ ch: 7, plain: true, title: "PATH와 ANCESTORS는 같은 코드를 씁니다", sub: "둘 다 '이웃을 따라 넓혀 가는' 일입니다. 다른 것은 누구를 이웃으로 보느냐 하나입니다.",
-      rows: [{ d: "ANCESTORS", r: "이웃 = 부모만\n_parents_of" }, { d: "PATH", r: "이웃 = 부모 + 자식\n_undirected_neighbors" }, { d: "LOG", r: "부모 수 세기 = _parents_of\n자식 수 줄이기 = _children_of" }],
+      rows: [{ d: "ANCESTORS", r: "이웃 = 부모만\n_parents_of" }, { d: "PATH", r: "이웃 = 부모 + 자식\n_undirected_neighbors" }, { d: "LOG", r: "부모 수 세기 = _parents_of\n자식의 남은 부모 수 줄이기 = _children_of" }],
       note: "graph.py의 함수는 저장소를 모르고, '이 커밋의 이웃을 알려 주는 함수'만 받아서 씁니다. 그래서 \"PATH를 부모 방향으로만 바꿔 달라\" 같은 요구가 와도, 탐색 코드는 그대로 두고 넘기는 함수만 바꾸면 됩니다.",
       graph: false }, { at: -1, upto: 3, hot: {}, g: {} });
   })();
@@ -1367,7 +1367,7 @@ code, .mono { font-family: var(--mono); }
       "<tr><td><code>COMMIT</code></td><td>부모 정하기 → hash 만들기 → 커밋 표에 넣기 → 브랜치 옮기기 → 찾아보기에 적기</td><td>repository.py, index.py</td></tr>" +
       "<tr><td><code>BRANCH</code></td><td>같은 이름이 있는지 보기 → 지금 커밋에 이름표 붙이기</td><td>repository.py</td></tr>" +
       "<tr><td><code>SWITCH</code></td><td>그 브랜치가 있는지 보기 → head 바꾸기</td><td>repository.py</td></tr>" +
-      "<tr><td><code>LOG</code></td><td>부모 수 세기 → 0인 커밋을 줄 세우기 → 꺼내 출력하고 자식의 수 줄이기를 되풀이 (위상 정렬)</td><td>graph.py</td></tr>" +
+      "<tr><td><code>LOG</code></td><td>부모 수 세기 → 0인 커밋을 줄 세우기 → 꺼내 출력하고 자식의 남은 부모 수 줄이기를 되풀이 (위상 정렬)</td><td>graph.py</td></tr>" +
       "<tr><td><code>PATH</code></td><td>도착점부터 거리 적기(BFS) → 출발점을 만나면 멈추기 → 거리가 줄어드는 쪽으로 걷기</td><td>graph.py</td></tr>" +
       "<tr><td><code>ANCESTORS</code></td><td>부모, 그 부모의 부모를 차례로 찾기 (같은 BFS를 부모 방향으로만)</td><td>graph.py</td></tr>" +
       "<tr><td><code>SEARCH</code></td><td>검색어를 단어로 나누기 → 찾아보기에서 줄 꺼내기 → 커밋 표에서 내용 꺼내기</td><td>index.py</td></tr>" +
