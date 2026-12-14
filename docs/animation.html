@@ -820,13 +820,39 @@ code, .mono { font-family: var(--mono); }
       rows: [{ d: "출발점에서 거리가 1 줄어드는 이웃을 찾는다", r: "a의 이웃 중 거리 1: b, c (둘)" }, { d: "hash가 가장 작은 쪽을 고른다", r: "b < c → b" }, { d: "걸어간 길", r: "a -> b -> d" }],
       note: "과제 규칙: 가장 짧은 길이 여러 개면 \"hash1->hash2->…\" 글자를 사전순으로 비교해 가장 작은 길을 고릅니다. hash는 모두 7자리라 갈림길마다 작은 hash를 고르면 됩니다. test_shortest_path_picks_smallest_when_tied가 이를 확인합니다." },
       { at: -1, upto: 3, hot: {}, g: {} });
-    push({ ch: 6, plain: true, dim: true, title: "만약 두 커밋이 이어져 있지 않다면", sub: "첫 커밋 전에 브랜치를 만들고 양쪽에서 커밋하면, 서로 이어지지 않은 커밋이 생깁니다. (practice/04_no_path)",
-      gsub: "설명용: 이어지지 않은 두 커밋",
-      alt: { nodes: [{ id: C1, x: 150, y: 150, l1: C1, l2: "main", cls: "wait", badge: "출발" }, { id: C2, x: 380, y: 150, l1: C2, l2: "island", cls: "cur", badge: "도착 · 거리 0" }],
-        edges: [], notes: [{ x: 265, y: 150, text: "연결 없음", cls: "bad" }] },
-      rows: [{ d: "도착점에서 끝까지 거리를 적는다", r: "da4b923: 0\n(이웃이 없어 더 적을 것이 없다)" }, { d: "출발점의 거리를 찾는다", r: "356a192 → 적힌 적 없음" }, { d: "결과를 화면에 찍는다", r: "No path" }],
-      note: "도착점에서 아무리 넓혀도 출발점이 나오지 않으면 두 커밋은 이어져 있지 않습니다." },
-      { at: -1, upto: 3, hot: {}, g: {} });
+    (function () {
+      const save = { repo: cur.repo, term: cur.term, layout: cur.layout };
+      const n = newRepo(); n.made = ALL.slice(); cur.repo = n; cur.term = []; cur.layout = "apart";
+      const rows = [
+        { d: "main이 비어 있을 때 island를 만든다", r: "branches = {\"main\": None, \"island\": None}\n→ island는 main의 값(None)을 복사", at: "repository.py · create_branch()",
+          w: "init \"Alice\" 바로 뒤라 main은 아직 아무 커밋도 가리키지 않습니다(None). branch는 지금 커밋, 곧 branches[head]를 복사하므로 island도 None입니다. head는 그대로 main입니다. (practice/04_no_path)" },
+        { d: "main에서 첫 커밋을 한다", r: "356a192: parents [ ] (부모 없음)\nmain → 356a192 · island는 그대로 None", at: "repository.py · commit()",
+          w: "부모는 branches[\"main\"]인데 None이라, 부모가 없는 커밋이 됩니다. 새 커밋으로 옮겨지는 것은 head가 가리키는 main뿐이고, island는 따라오지 않습니다." },
+        { d: "island로 옮긴다", r: "head: \"main\" → \"island\"\nisland는 여전히 None", at: "repository.py · switch()",
+          w: "switch는 head 칸만 바꿉니다. island가 가리키는 커밋이 없으니, 지금은 '현재 커밋'이 없는 상태입니다." },
+        { d: "island에서 커밋한다", r: "da4b923: parents [ ] (부모 없음)\nisland → da4b923", at: "repository.py · commit()",
+          w: "부모는 branches[\"island\"]인데 None입니다. 그래서 da4b923도 부모가 없는 커밋이 됩니다. 이제 저장소에 뿌리(부모 없는 커밋)가 둘이고, 둘을 잇는 parents나 children이 없습니다." },
+        { d: "도착점 da4b923에서 거리를 잰다", r: "da4b923: 거리 0\n부모도 자식도 없음 → 줄에 넣을 것 없음\n대기 줄: [ ] → 끝", at: "graph.py · bfs_distances()", pic: "bfs",
+          b: { mode: "dist", H: [C1, C2], goal: C2, vals: [null, 0], tags: ["출발점", "도착점 · 꺼냄"], nw: [], cur: C2, nb: [["부모", "-", "없음", "skip"], ["자식", "-", "없음", "skip"]], queue: [], qmsg: "비어 있음 → 출발점을 못 만나고 끝" },
+          w: "PATH는 도착점에서 BFS로 넓혀 갑니다. 그런데 da4b923은 parents도 children도 비어 있어 더 갈 곳이 없습니다. 대기 줄이 비어 바로 끝납니다." },
+        { d: "출발점 거리가 없으면 No path", r: "356a192 → dist에 없음\n→ No path", at: "repository.py · shortest_path()",
+          w: "출발점 356a192는 dist에 한 번도 적히지 않았습니다. 도착점에서 닿을 수 없다는 뜻이므로 두 커밋은 이어져 있지 않고, No path를 출력합니다." }];
+      const step = (i, extra) => pushOne({ ch: 6, plain: true, title: "만약 두 커밋이 이어져 있지 않다면", rows: rows }, Object.assign({ at: i, upto: i + 1, hot: {}, g: {} }, extra));
+      n.user = "Alice"; cur.term.push({ c: 'init "Alice"', o: "Initialized repository.\nCurrent branch: main\nCurrent user: Alice" });
+      n.branches.push(["island", null]); cur.term.push({ c: "branch island", o: "Created branch: island" });
+      step(0, { hot: { ref: ["b:main", "b:island", "head"] } });
+      cur.term.push({ c: 'commit "Initial commit"', o: doCommit(n, "Initial commit") });
+      step(1, { hot: { rows: [C1], par: [C1], ref: ["b:main", "b:island"] }, g: { n: { [C1]: "cur" }, b: { [C1]: "뿌리 1" } } });
+      n.head = "island"; cur.term.push({ c: "switch island", o: "Switched to branch: island" });
+      step(2, { hot: { ref: ["head", "b:island"] }, g: { b: { [C1]: "뿌리 1" } } });
+      cur.term.push({ c: 'commit "Island root"', o: doCommit(n, "Island root") });
+      step(3, { hot: { rows: [C2], par: [C2], ref: ["b:island"] }, g: { n: { [C2]: "cur" }, b: { [C1]: "뿌리 1", [C2]: "뿌리 2" } } });
+      cur.term.push({ c: "path 356a192 da4b923", o: null });
+      step(4, { pic: "bfs", hot: { par: [C2], kids: [C2] } });
+      cur.term[cur.term.length - 1].o = "No path";
+      step(5, { g: { n: { [C1]: "wait", [C2]: "cur" }, b: { [C1]: "출발 · 거리 없음", [C2]: "도착 · 거리 0" } } });
+      cur.repo = save.repo; cur.term = save.term; cur.layout = save.layout;
+    })();
   })();
 
   // ===== ANCESTORS =====
@@ -939,7 +965,8 @@ code, .mono { font-family: var(--mono); }
   let idx = 0, shown = null;
   const LAYOUT = {
     fork: { [C1]: [84, 160], [C2]: [262, 90], [C3]: [262, 232], [C4]: [434, 232] },
-    chain: { [C1]: [70, 165], [C2]: [196, 165], [C3]: [322, 165], [C4]: [448, 165] }
+    chain: { [C1]: [70, 165], [C2]: [196, 165], [C3]: [322, 165], [C4]: [448, 165] },
+    apart: { [C1]: [150, 160], [C2]: [380, 160] }
   };
 
   function renderTop(s) {
@@ -1015,7 +1042,7 @@ code, .mono { font-family: var(--mono); }
         '<div class="ql">출력 순서</div><div class="qo">' + (q.out.length ? q.out.join(" → ") : "-") + "</div></div>"];
     },
     bfs: (s) => {
-      const b = s.rows[s.at].b, H = ["356a192", "da4b923", "77de68d", "1b64538"], isD = b.mode === "dist";
+      const b = s.rows[s.at].b, H = b.H || ["356a192", "da4b923", "77de68d", "1b64538"], isD = b.mode === "dist";
       const cell = (h, i) => { const v = b.vals[i], t = b.tags[i] || "", nw = (b.nw || []).includes(h), cu = h === b.cur;
         return '<div class="qc' + (cu ? " cur" : nw ? " zero" : v === null ? " none" : "") + '"><div class="qh">' + h + '</div><div class="qd">' + (v === null ? "-" : esc(String(v))) + '</div><div class="qt' + (nw || cu ? " on" : "") + '">' + esc(t) + "</div></div>"; };
       const nb = b.cur ? '<span class="qb">' + b.cur + '</span><span class="qna">꺼냄 → 이웃</span>' +
@@ -1023,7 +1050,7 @@ code, .mono { font-family: var(--mono); }
         : '<span class="qempty">' + esc(b.idle || "아직 꺼내지 않음") + "</span>";
       const qline = b.queue.length ? b.queue.map((h) => '<span class="qb">' + h + "</span>").join("") : '<span class="qempty">' + esc(b.qmsg || "비어 있음 → 끝") + "</span>";
       return [isD ? "dist 표와 대기 줄 (BFS)" : "visited와 대기 줄 (BFS)", isD ? "이웃 = 부모 + 자식 · 가까운 커밋부터" : "이웃 = 부모만 · 가까운 조상부터",
-        '<div class="qwrap"><div class="ql">' + (isD ? 'dist <span class="ty">dict</span><small>도착점 1b64538까지 몇 칸인지</small>' : 'visited <span class="ty">set</span><small>✓ = 한 번 본 커밋 (다시 넣지 않음)</small>') + '</div><div class="qrow">' + H.map(cell).join("") + "</div>" +
+        '<div class="qwrap"><div class="ql">' + (isD ? 'dist <span class="ty">dict</span><small>도착점 ' + (b.goal || "1b64538") + '까지 몇 칸인지</small>' : 'visited <span class="ty">set</span><small>✓ = 한 번 본 커밋 (다시 넣지 않음)</small>') + '</div><div class="qrow">' + H.map(cell).join("") + "</div>" +
         '<div class="qn">' + nb + "</div>" +
         '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
         (isD ? "" : '<div class="ql">조상 목록 <span class="qo">' + esc(b.res) + '</span><small>visited에 새로 넣은 순서</small></div>') + "</div>"];

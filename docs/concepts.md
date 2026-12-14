@@ -285,7 +285,7 @@ def bfs_order(start, neighbors):         # neighbors = "이 커밋의 이웃을 
 - **길이가 같은 길이 여러 개면**: 과제 규칙은 `hash1->hash2->…` 문자열이 사전순으로 가장 작은 길입니다. 걷다가 갈림길을 만나면 남은 거리가 1 줄어드는 이웃 중 **hash가 가장 작은 것**을 고릅니다. hash 길이가 모두 7자리라, 앞 칸에서 작은 것을 고르면 문자열 전체도 작습니다.
 - **도착점에서 끝까지 넓혀도 출발점이 안 나오면** 두 커밋은 이어져 있지 않습니다 → `No path`.
 
-▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-85) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-88) · [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-93) · 코드: [`graph.py`](../minigit/graph.py) `bfs_order`, `bfs_distances`, `shortest_path`, `find_ancestors`
+▶ [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) · [사전순 규칙](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-85) · [No path](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-88) · [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-96) · 코드: [`graph.py`](../minigit/graph.py) `bfs_order`, `bfs_distances`, `shortest_path`, `find_ancestors`
 
 ---
 
@@ -339,7 +339,7 @@ else:                                # 같으면 왼쪽(원래 앞에 있던 것
 
 비교 기준은 `key` 함수로 넘깁니다. 같은 `merge_sort`가 `key=작성자`면 작성자순, `key=timestamp`면 날짜순이 됩니다.
 
-▶ [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-124) · 코드: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
+▶ [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-127) · 코드: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
 
 ---
 
@@ -397,7 +397,7 @@ else:                                # 같으면 왼쪽(원래 앞에 있던 것
 | 메시지를 전부 읽기 | 26.9 ms |
 | 역색인 | 0.36 µs (약 7만 배) |
 
-▶ [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-22) · [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-103) · 코드: [`index.py`](../minigit/index.py) · [`repository.py`](../minigit/repository.py) `commit`, `search_keyword`
+▶ [색인이 채워지는 순간](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-22) · [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-106) · 코드: [`index.py`](../minigit/index.py) · [`repository.py`](../minigit/repository.py) `commit`, `search_keyword`
 
 ---
 

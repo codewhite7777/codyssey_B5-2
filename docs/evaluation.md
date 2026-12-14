@@ -125,7 +125,7 @@ def _new_hash(self):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) 맨 위 설명과 `bfs_order`, [`repository.py`](../minigit/repository.py) `_parents_of`, `_children_of`, `_undirected_neighbors`
 
-**직접 확인**: [애니메이션 98~100단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-98) (ANCESTORS는 부모만, PATH는 부모 + 자식을 이웃으로) · 흐름: [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78), [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-93) · 테스트 `TestGraph` (저장소 없이 딕셔너리만으로 탐색 함수를 확인)
+**직접 확인**: [애니메이션 101~103단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-101) (ANCESTORS는 부모만, PATH는 부모 + 자식을 이웃으로) · 흐름: [PATH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78), [ANCESTORS](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-96) · 테스트 `TestGraph` (저장소 없이 딕셔너리만으로 탐색 함수를 확인)
 
 `graph.py`의 함수는 저장소를 모르고, **"이 노드의 이웃을 돌려주는 함수"를 인자로 받습니다.** 같은 BFS에 넘기는 함수만 바꿔 다른 질문에 답합니다.
 
@@ -212,7 +212,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) `shortest_path`, `bfs_distances`
 
-**직접 확인**: [애니메이션 78~84단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) (도착점에서 거리 0, 1, 2, 3 → 출발점에서 걷기) · [85~87단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-85) (사전순) · [88~90단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-88) (No path) · 따라 치기 [4단계](../README.md#4단계-path)
+**직접 확인**: [애니메이션 78~84단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) (도착점에서 거리 0, 1, 2, 3 → 출발점에서 걷기) · [85~87단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-85) (사전순) · [88~93단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-88) (No path) · 따라 치기 [4단계](../README.md#4단계-path)
 
 ![BFS 최단 경로](images/bfs_path.svg)
 
@@ -228,7 +228,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
 
-**직접 확인**: [애니메이션 124~131단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-124) (129단계: Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-search와-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
+**직접 확인**: [애니메이션 127~134단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-127) (132단계: Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-search와-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
 
 ![병합 정렬](images/merge_sort.svg)
 
@@ -251,7 +251,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`index.py`](../minigit/index.py) `InvertedIndex`, [`repository.py`](../minigit/repository.py) `search_keyword`
 
-**직접 확인**: [애니메이션 103~117단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-103) (색인에서 한 줄만 켜짐) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `search login` 실행 (예시 상태의 23칸 중 색인 1줄 + 결과 커밋 2줄, 3칸만 읽음) · 따라 치기 [6단계](../README.md#6단계-search와-정렬)
+**직접 확인**: [애니메이션 106~120단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-106) (색인에서 한 줄만 켜짐) · [메모리 속 모습](https://codewhite7777.github.io/codyssey_B5-2/docs/memory.html)에서 `search login` 실행 (예시 상태의 23칸 중 색인 1줄 + 결과 커밋 2줄, 3칸만 읽음) · 따라 치기 [6단계](../README.md#6단계-search와-정렬)
 
 ![역색인](images/inverted_index.svg)
 
@@ -276,7 +276,7 @@ N = 커밋 수, L = 메시지 길이, K = 결과 개수. 측정은 `bench/scale_
 
 **보여줄 곳**: [`bench/scale_bench.py`](../bench/scale_bench.py) (측정), [`graph.py`](../minigit/graph.py) `bfs_distances(stop_at=...)`와 [`repository.py`](../minigit/repository.py) `branch_labels` (고친 코드)
 
-**직접 확인**: `python3 bench/scale_bench.py` (약 25초, 아래 표 5개가 그대로 출력됨) · [애니메이션 137~140단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-137) · 테스트 `test_early_stop_gives_same_distances_on_the_path`
+**직접 확인**: `python3 bench/scale_bench.py` (약 25초, 아래 표 5개가 그대로 출력됨) · [애니메이션 140~143단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-140) · 테스트 `test_early_stop_gives_same_distances_on_the_path`
 
 예측만 하지 않고 **① 재고 → ② 느린 곳을 찾아 고치고 → ③ 남은 것은 방향을 정하고 → ④ 한 대를 넘어설 때의 분산까지** 정리했습니다.
 
