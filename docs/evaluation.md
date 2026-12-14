@@ -171,7 +171,7 @@ def path(self, start, goal):
 <a id="e3-1"></a>
 ### Q. 커밋 그래프가 왜 DAG여야 하는지, 사이클이 생기면 어떤 문제가 발생하나?
 
-**직접 확인**: [개념: DAG 147~150단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-147) · [애니메이션 73~75단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-73) (사이클이 있으면 진입 차수 0인 커밋이 없어 LOG가 시작도 못 함) · 테스트 `test_topological_order_detects_cycle`
+**직접 확인**: [개념: DAG 147~151단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-147) · [애니메이션 73~75단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-73) (사이클이 있으면 진입 차수 0인 커밋이 없어 LOG가 시작도 못 함) · 테스트 `test_topological_order_detects_cycle`
 
 ![DAG와 사이클](images/dag.svg)
 
@@ -191,7 +191,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) `topological_order`
 
-**직접 확인**: [개념: 위상 정렬 151~155단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-151) · [애니메이션 65~72단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-65) (부모 수 세기 → 대기 줄에서 꺼낼 때마다 한 커밋씩 출력) · 따라 치기 [3단계](../README.md#3단계-log)
+**직접 확인**: [개념: 위상 정렬 152~157단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-152) · [애니메이션 65~72단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-65) (부모 수 세기 → 대기 줄에서 꺼낼 때마다 한 커밋씩 출력) · 따라 치기 [3단계](../README.md#3단계-log)
 
 ![위상 정렬](images/topo_sort.svg)
 
@@ -212,7 +212,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`graph.py`](../minigit/graph.py) `shortest_path`, `bfs_distances`
 
-**직접 확인**: [개념: BFS 156~161단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-156) · [애니메이션 78~85단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) (도착점에서 거리 0, 1, 2, 3 → 출발점에서 걷기) · [86~88단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-86) (사전순) · [89~94단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-89) (No path) · 따라 치기 [4단계](../README.md#4단계-path)
+**직접 확인**: [개념: BFS 158~164단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-158) · [애니메이션 78~85단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-78) (도착점에서 거리 0, 1, 2, 3 → 출발점에서 걷기) · [86~88단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-86) (사전순) · [89~94단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-89) (No path) · 따라 치기 [4단계](../README.md#4단계-path)
 
 ![BFS 최단 경로](images/bfs_path.svg)
 
@@ -228,7 +228,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
 
-**직접 확인**: [개념: 병합 정렬 162~166단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-162) · [애니메이션 129~136단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-129) (134단계: Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-search와-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
+**직접 확인**: [개념: 병합 정렬 165~169단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-165) · [애니메이션 129~136단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-129) (134단계: Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-search와-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
 
 ![병합 정렬](images/merge_sort.svg)
 
