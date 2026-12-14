@@ -435,7 +435,7 @@ ANCESTORS(hash):  # 부모 방향으로 닿을 수 있는 모든 커밋
 
 ### 6단계. SEARCH와 정렬
 
-**확인**: 단어 검색, 작성자 검색, 날짜순 · 작성자순 정렬이 요구대로 되는가? · 평가: [항목 1](docs/evaluation.md#e1) · [색인 갱신 시점](docs/evaluation.md#e2-3) · [역색인](docs/evaluation.md#e3-5) · [정렬 안정성](docs/evaluation.md#e3-4) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-100) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-121) · [날짜순](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-128) · 파일: `practice/05_search`, `practice/06_sort`
+**확인**: 단어 검색, 작성자 검색, 날짜순 · 작성자순 정렬이 요구대로 되는가? · 평가: [항목 1](docs/evaluation.md#e1) · [색인 갱신 시점](docs/evaluation.md#e2-3) · [역색인](docs/evaluation.md#e3-5) · [정렬 안정성](docs/evaluation.md#e3-4) · ▶ [SEARCH](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-100) · [정렬](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-121) · [날짜순](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-131) · 파일: `practice/05_search`, `practice/06_sort`
 
 **6-1. SEARCH 단어 / 작성자** (2단계의 창 그대로)
 

@@ -192,6 +192,27 @@ code, .mono { font-family: var(--mono); }
 .qb { font-family: var(--mono); font-size: 12.5px; font-weight: 700; padding: 1px 8px; border: 1.5px solid var(--cmd); border-radius: 6px; background: var(--cmd-bg); color: var(--cmd); }
 .qb:first-child { box-shadow: 0 0 0 2px var(--cmd-bg); } .qempty { font-size: 12px; color: var(--faint); }
 .qo { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+.mwrap { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.ml { font-size: 11.5px; font-weight: 700; color: var(--sub); } .ml small { font-weight: 400; margin-left: 6px; }
+.mrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; }
+.mwrap > .mrow:has(.mlab) { justify-content: flex-start; flex-wrap: nowrap; }
+.mrow.res { min-height: 30px; padding: 3px 6px; border: 1.5px dashed var(--line); border-radius: 8px; justify-content: flex-start; }
+.mc { display: inline-flex; flex-direction: column; align-items: center; min-width: 54px; padding: 1px 6px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--paper); line-height: 1.2; }
+.mc b { font-size: 12.5px; } .mc small { font-family: var(--mono); font-size: 10.5px; color: var(--graph); }
+.mc.fr { border: 1.5px dashed var(--cmd); } .mc.pick { border: 2px solid var(--cmd); background: var(--cmd-bg); } .mc.pick b { color: var(--cmd); }
+.mc.used { opacity: .35; } .mc.new { border: 2px solid var(--cmd); background: var(--cmd-bg); }
+.mg { display: inline-flex; gap: 3px; padding: 3px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg, transparent); } .mg.res { border-color: var(--cmd); }
+.mrow.mc0 .mg, .mrow.mc1 .mg, .mrow.mc2 .mg { margin: 0 4px; }
+.mdown { text-align: center; font-size: 11px; color: var(--sub); line-height: 1.1; }
+.msteps { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 12px; font-weight: 700; }
+.msteps span:not(.ma) { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1.5px solid var(--cmd); border-radius: 8px; background: var(--cmd-bg); color: var(--cmd); }
+.msteps i { font-style: normal; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--cmd); color: var(--paper); font-size: 11px; }
+.ma { color: var(--sub); font-weight: 700; }
+.mpair { display: flex; align-items: center; gap: 6px; justify-content: center; } .mcmp { font-size: 11px; color: var(--cmd); font-weight: 700; white-space: nowrap; }
+.mcmpl { font-size: 12px; font-weight: 700; color: var(--cmd); text-align: center; padding: 2px 0; }
+.mlab { width: 62px; flex: none; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+.mres { flex: 1; display: flex; gap: 5px; min-height: 34px; align-items: center; padding: 2px 6px; border: 1.5px dashed var(--line); border-radius: 8px; }
+.mnote { font-size: 11.5px; color: var(--sub); text-align: center; margin-top: 2px; }
 .qc.cur { border: 2px solid var(--cmd); box-shadow: 0 0 0 2px var(--cmd-bg); } .qc.none .qd { color: var(--faint); }
 .qn { display: flex; flex-wrap: nowrap; overflow: hidden; align-items: center; gap: 5px; min-height: 30px; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); }
 .qna { font-size: 11.5px; color: var(--sub); }
@@ -854,19 +875,40 @@ code, .mono { font-family: var(--mono); }
       n.user = p[0]; cur.term.push({ c: 'commit "' + p[1] + '"', o: doCommit(n, p[1]) });
       pushOne({ ch: 9, plain: true, title: "정렬을 보려고 새 저장소로 시작합니다", rows: rowsP }, { at: i, upto: i + 1, hot: { rows: [HASHES[i]], ref: ["user"] }, g: { n: { [HASHES[i]]: "cur" } } });
     });
+    const Z1 = ["Zoe", "356a"], A2 = ["Alice", "da4b"], Z3 = ["Zoe", "77de"], B4 = ["Bob", "1b64"];
+    const T1 = ["09:00", "356a"], T2 = ["09:01", "da4b"], T3 = ["09:02", "77de"], T4 = ["09:03", "1b64"];
     const sorted = [C2, C4, C1, C3];
     flow({ ch: 9, cmd: "log --sort-by=author", out: sorted.map((h) => fmtCommit(n, byHash(n, h))).join("\n"), rows: [
       ...hear("log", "cmd_log", ["--sort-by=author"]),
-      { d: "커밋을 만든 순서대로 늘어놓는다", r: "[Zoe·356a, Alice·da4b, Zoe·77de, Bob·1b64]", at: "repository.py · log_sorted()", w: "과제에서 sorted()와 list.sort()를 쓸 수 없어서 병합 정렬을 직접 만들었습니다. 작성자 이름(소문자)으로 비교합니다.", hot: { rows: [C1, C2, C3, C4] } },
-      { d: "하나가 될 때까지 반으로 나눈다", r: "[Zoe·356a, Alice·da4b] [Zoe·77de, Bob·1b64]\n[Zoe·356a] [Alice·da4b] [Zoe·77de] [Bob·1b64]", at: "sorting.py · merge_sort()", w: "하나짜리 목록은 이미 정렬된 상태입니다." },
-      { d: "둘씩 합친다", r: "Zoe vs Alice → Alice 먼저\nZoe vs Bob → Bob 먼저\n[Alice·da4b, Zoe·356a] [Bob·1b64, Zoe·77de]", at: "sorting.py · _merge()", w: "두 줄의 맨 앞끼리 비교해 작은 쪽을 먼저 넣습니다. 두 줄이 이미 정렬돼 있어서 맨 앞만 보면 됩니다." },
-      { d: "한 번 더 합친다. 값이 같으면 왼쪽 먼저", r: "Alice vs Bob → Alice\nZoe vs Bob → Bob\nZoe = Zoe → 왼쪽 (Zoe·356a)\n[Alice·da4b, Bob·1b64, Zoe·356a, Zoe·77de]", at: "sorting.py · _merge()",
-        w: "같을 때 왼쪽(먼저 만든 커밋)을 먼저 넣으므로 같은 작성자의 커밋은 만든 순서가 유지됩니다(안정 정렬). 걸리는 시간은 입력 모양과 상관없이 O(n log n)입니다." }] });
+      { d: "만든 순서대로 놓는다", r: "[Zoe·356a, Alice·da4b, Zoe·77de, Bob·1b64]", at: "repository.py · log_sorted()", pic: "msort", hot: { rows: [C1, C2, C3, C4] },
+        m: { mode: "list", title: "병합 정렬로 줄 세우기", sub: "비교 값 = 작성자 이름(소문자)", top: [Z1, A2, Z3, B4], note: "log만 치면 위상 정렬(부모 먼저), --sort-by를 붙이면 병합 정렬(이름·시각 순)" },
+        w: "--sort-by를 붙이면 병합 정렬을 씁니다. 과제에서 sorted()를 쓸 수 없어 직접 만들었습니다. 순서는 둘뿐입니다. 하나짜리가 될 때까지 반으로 나누고, 맨 앞끼리 비교하며 둘씩 합칩니다." },
+      { d: "하나가 될 때까지 나눈다", r: "[Zoe·356a, Alice·da4b] [Zoe·77de, Bob·1b64]\n[Zoe·356a] [Alice·da4b] [Zoe·77de] [Bob·1b64]", at: "sorting.py · merge_sort()", pic: "msort",
+        m: { mode: "split", title: "1. 반으로 나누기", sub: "merge_sort()가 자기 자신을 다시 부른다", levels: [[[Z1, A2, Z3, B4]], [[Z1, A2], [Z3, B4]], [[Z1], [A2], [Z3], [B4]]], note: "하나짜리 줄은 비교할 것이 없으니 이미 정렬된 상태입니다" },
+        w: "merge_sort()는 목록을 반으로 잘라 양쪽에 자기 자신을 다시 부릅니다. 하나짜리가 되면 더 나누지 않습니다. 이제 거꾸로 올라가며 합칩니다." },
+      { d: "둘씩 합친다", r: "Zoe vs Alice → Alice 먼저\nZoe vs Bob → Bob 먼저\n[Alice·da4b, Zoe·356a] [Bob·1b64, Zoe·77de]", at: "sorting.py · _merge()", pic: "msort",
+        m: { mode: "pairs", title: "2. 합치기 (아래층)", sub: "하나짜리 둘 → 정렬된 둘", pairs: [{ a: [Z1], b: [A2], cmp: "alice < zoe", res: [A2, Z1] }, { a: [Z3], b: [B4], cmp: "bob < zoe", res: [B4, Z3] }], note: "합친 줄은 정렬된 상태입니다. 이 두 줄을 한 번 더 합칩니다" },
+        w: "두 줄의 맨 앞끼리 비교해 작은 쪽을 먼저 넣습니다. 이름은 소문자로 바꿔 비교합니다." },
+      { d: "맨 앞 비교: Alice vs Bob", r: "bob < alice ? 아니오 → 왼쪽 Alice를 결과에\n결과: [Alice·da4b]", at: "sorting.py · _merge()", pic: "msort", hot: { rows: [C2, C4] },
+        m: { mode: "merge", title: "2. 합치기 (마지막 층)", sub: "맨 앞 두 장만 비교한다", L: [A2, Z1], Ls: ["pick", ""], R: [B4, Z3], Rs: ["fr", ""], cmp: "bob < alice ? 아니오 → 왼쪽 맨 앞 Alice를 넣음", res: [A2], nw: 1 },
+        w: "두 줄은 이미 각각 정렬돼 있습니다. 그래서 맨 앞 두 장만 비교하면 남은 것 중 가장 작은 값을 알 수 있습니다. 코드는 '오른쪽이 더 작을 때만' 오른쪽을 넣습니다." },
+      { d: "맨 앞 비교: Zoe vs Bob", r: "bob < zoe ? 예 → 오른쪽 Bob을 결과에\n결과: [Alice·da4b, Bob·1b64]", at: "sorting.py · _merge()", pic: "msort", hot: { rows: [C1, C4] },
+        m: { mode: "merge", title: "2. 합치기 (마지막 층)", sub: "넣은 쪽 줄만 한 칸 앞으로", L: [A2, Z1], Ls: ["used", "fr"], R: [B4, Z3], Rs: ["pick", ""], cmp: "bob < zoe ? 예 → 오른쪽 맨 앞 Bob을 넣음", res: [A2, B4], nw: 1 },
+        w: "왼쪽은 Alice를 넣었으니 다음 칸인 Zoe·356a가 맨 앞입니다. 오른쪽 맨 앞은 아직 Bob입니다. Bob이 더 작으므로 오른쪽에서 넣습니다." },
+      { d: "같으면 왼쪽: Zoe = Zoe", r: "zoe < zoe ? 아니오 → 왼쪽 Zoe·356a를 결과에\n결과: [Alice·da4b, Bob·1b64, Zoe·356a]", at: "sorting.py · _merge()", pic: "msort", hot: { rows: [C1, C3] },
+        m: { mode: "merge", title: "2. 합치기 (마지막 층)", sub: "같으면 왼쪽 = 먼저 만든 커밋", L: [A2, Z1], Ls: ["used", "pick"], R: [B4, Z3], Rs: ["used", "fr"], cmp: "zoe < zoe ? 아니오(같음) → 왼쪽 Zoe·356a를 넣음", res: [A2, B4, Z1], nw: 1 },
+        w: "둘 다 Zoe라 오른쪽이 더 작지 않습니다. 그래서 왼쪽, 곧 먼저 만든 356a가 먼저 들어갑니다. 같은 작성자의 커밋은 만든 순서가 유지됩니다. 이것을 안정 정렬이라고 합니다." },
+      { d: "남은 것을 붙인다", r: "왼쪽 줄이 빔 → 오른쪽에 남은 Zoe·77de를 붙임\n[Alice·da4b, Bob·1b64, Zoe·356a, Zoe·77de]", at: "sorting.py · _merge()", pic: "msort",
+        m: { mode: "merge", title: "2. 합치기 (마지막 층)", sub: "남은 줄은 비교 없이 붙인다", L: [A2, Z1], Ls: ["used", "used"], R: [B4, Z3], Rs: ["used", "pick"], cmp: "왼쪽 줄이 비었음 → 오른쪽에 남은 Zoe·77de를 그대로 붙임", res: [A2, B4, Z1, Z3], nw: 1 },
+        w: "남은 줄은 이미 정렬돼 있으니 비교 없이 붙입니다. 나누는 층이 log n개이고 층마다 n번쯤 비교하므로, 입력 모양과 상관없이 O(n log n)입니다." }] });
     flow({ ch: 9, cmd: "log --sort-by=date", out: [C1, C2, C3, C4].map((h) => fmtCommit(n, byHash(n, h))).join("\n"), rows: [
       hear1("log", "cmd_log", ["--sort-by=date"]),
-      { d: "커밋을 만든 순서대로 늘어놓는다", r: "[356a 09:00, da4b 09:01, 77de 09:02, 1b64 09:03]", at: "repository.py · log_sorted()", w: "author 때와 같은 병합 정렬입니다. 비교 기준만 작성자 대신 만든 시각(timestamp)입니다.", hot: { rows: [C1, C2, C3, C4] } },
-      { d: "반으로 나누고 둘씩 합친다", r: "[356a, da4b] [77de, 1b64]\n09:00 < 09:01 → 그대로\n09:02 < 09:03 → 그대로", at: "sorting.py · merge_sort()", w: "맨 앞끼리 시각을 비교해 이른 쪽을 먼저 넣습니다." },
-      { d: "한 번 더 합친다", r: "[356a, da4b, 77de, 1b64]", at: "sorting.py · _merge()", w: "커밋을 시간 순서대로 만들었으므로 결과도 만든 순서와 같습니다. 시각이 이른 커밋부터 나옵니다." }] });
+      { d: "커밋을 만든 순서대로 늘어놓는다", r: "[356a 09:00, da4b 09:01, 77de 09:02, 1b64 09:03]", at: "repository.py · log_sorted()", w: "author 때와 같은 병합 정렬입니다. 비교하는 값만 작성자 대신 만든 시각(timestamp)입니다.", hot: { rows: [C1, C2, C3, C4] }, pic: "msort",
+        m: { mode: "list", title: "병합 정렬로 줄 세우기", sub: "비교 값 = 만든 시각", top: [T1, T2, T3, T4], note: "나누고 합치는 방법은 author와 같고, 비교하는 값만 다릅니다" } },
+      { d: "반으로 나누고 둘씩 합친다", r: "[356a, da4b] [77de, 1b64]\n09:00 < 09:01 → 그대로\n09:02 < 09:03 → 그대로", at: "sorting.py · merge_sort()", w: "맨 앞끼리 시각을 비교해 이른 쪽을 먼저 넣습니다.", pic: "msort",
+        m: { mode: "pairs", title: "나누고 둘씩 합치기", sub: "하나짜리 둘 → 정렬된 둘", pairs: [{ a: [T1], b: [T2], cmp: "09:00 먼저", res: [T1, T2] }, { a: [T3], b: [T4], cmp: "09:02 먼저", res: [T3, T4] }], note: "오른쪽이 더 이르지 않으니 둘 다 왼쪽이 먼저입니다" } },
+      { d: "한 번 더 합친다", r: "[356a, da4b, 77de, 1b64]", at: "sorting.py · _merge()", w: "커밋을 시간 순서대로 만들었으므로 결과도 만든 순서와 같습니다. 시각이 이른 커밋부터 나옵니다.", pic: "msort",
+        m: { mode: "merge", title: "한 번 더 합치기", sub: "맨 앞끼리 비교 → 왼쪽이 먼저 빔", L: [T1, T2], Ls: ["used", "used"], R: [T3, T4], Rs: ["pick", "pick"], cmp: "09:02는 09:00, 09:01보다 늦음 → 왼쪽을 다 넣고, 오른쪽을 붙임", res: [T1, T2, T3, T4], nw: 2 } }] });
   })();
 
   // ===== 커지면? (측정) =====
@@ -974,6 +1016,30 @@ code, .mono { font-family: var(--mono); }
         '<div class="qn">' + nb + "</div>" +
         '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
         (isD ? "" : '<div class="ql">조상 목록 <span class="qo">' + esc(b.res) + '</span><small>visited에 새로 넣은 순서</small></div>') + "</div>"];
+    },
+    msort: (s) => {
+      const m = s.rows[s.at].m;
+      const card = (c, cls) => '<span class="mc ' + (cls || "") + '"><b>' + esc(c[0]) + "</b><small>" + esc(c[1]) + "</small></span>";
+      const line = (cs, st) => cs.map((c, i) => card(c, st ? st[i] : "")).join("");
+      let body = "";
+      if (m.mode === "list") {
+        body = '<div class="ml">입력 <small>만든 순서</small></div><div class="mrow">' + line(m.top) + "</div>" +
+          '<div class="ml">병합 정렬의 순서</div><div class="msteps"><span><i>1</i>하나짜리가 될 때까지 반으로 나눈다</span><span class="ma">→</span><span><i>2</i>맨 앞끼리 비교하며 둘씩 합친다</span></div>' +
+          '<div class="mnote">' + esc(m.note) + "</div>";
+      } else if (m.mode === "split") {
+        body = m.levels.map((lv, k) => (k ? '<div class="mdown">↓ 반으로</div>' : "") + '<div class="mrow mc' + k + '">' + lv.map((g) => '<span class="mg">' + line(g) + "</span>").join("") + "</div>").join("") +
+          '<div class="mnote">' + esc(m.note) + "</div>";
+      } else if (m.mode === "pairs") {
+        body = m.pairs.map((pr) => '<div class="mpair"><span class="mg">' + line(pr.a) + '</span><span class="mg">' + line(pr.b) + '</span><span class="mcmp">' + esc(pr.cmp) + '</span><span class="ma">→</span><span class="mg res">' + line(pr.res) + "</span></div>").join("") +
+          '<div class="mnote">' + esc(m.note) + "</div>";
+      } else {
+        body = '<div class="mrow"><span class="mlab">왼쪽 줄</span>' + line(m.L, m.Ls) + "</div>" +
+          '<div class="mrow"><span class="mlab">오른쪽 줄</span>' + line(m.R, m.Rs) + "</div>" +
+          '<div class="mcmpl">' + esc(m.cmp) + "</div>" +
+          '<div class="mrow"><span class="mlab">결과</span><span class="mres">' + line(m.res, m.res.map((c, i) => (i >= m.res.length - (m.nw || 0) ? "new" : ""))) + "</span></div>" +
+          '<div class="mnote">점선 = 지금 맨 앞 · 진한 칸 = 이번에 넣음 · 흐린 칸 = 이미 넣음</div>';
+      }
+      return [m.title, m.sub, '<div class="mwrap">' + body + "</div>"];
     },
     cobj: (s) => { const row = s.rows[s.at], key = row.chg[0][0];
       return ["commits에 넣는 값 = Commit 객체", "필드 5개를 묶은 값 하나", '<div class="draw" style="justify-content:center"><div class="cobox"><div class="coh"><span class="cokey">' + esc(key) + '</span> = Commit</div><table class="cot">' +

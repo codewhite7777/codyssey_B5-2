@@ -228,7 +228,7 @@ def path(self, start, goal):
 
 **보여줄 곳**: [`sorting.py`](../minigit/sorting.py) `merge_sort`, `_merge`
 
-**직접 확인**: [애니메이션 123~127단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-123) (Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-search와-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
+**직접 확인**: [애니메이션 123~130단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-123) (128단계: Zoe와 Zoe가 만났을 때 왼쪽 먼저) · 따라 치기 [6단계](../README.md#6단계-search와-정렬) · 테스트 `test_stable_same_key_keeps_original_order`
 
 ![병합 정렬](images/merge_sort.svg)
 
@@ -276,7 +276,7 @@ N = 커밋 수, L = 메시지 길이, K = 결과 개수. 측정은 `bench/scale_
 
 **보여줄 곳**: [`bench/scale_bench.py`](../bench/scale_bench.py) (측정), [`graph.py`](../minigit/graph.py) `bfs_distances(stop_at=...)`와 [`repository.py`](../minigit/repository.py) `branch_labels` (고친 코드)
 
-**직접 확인**: `python3 bench/scale_bench.py` (약 25초, 아래 표 5개가 그대로 출력됨) · [애니메이션 133~136단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-133) · 테스트 `test_early_stop_gives_same_distances_on_the_path`
+**직접 확인**: `python3 bench/scale_bench.py` (약 25초, 아래 표 5개가 그대로 출력됨) · [애니메이션 136~139단계](https://codewhite7777.github.io/codyssey_B5-2/docs/animation.html#step-136) · 테스트 `test_early_stop_gives_same_distances_on_the_path`
 
 예측만 하지 않고 **① 재고 → ② 느린 곳을 찾아 고치고 → ③ 남은 것은 방향을 정하고 → ④ 한 대를 넘어설 때의 분산까지** 정리했습니다.
 
