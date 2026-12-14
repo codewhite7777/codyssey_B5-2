@@ -216,7 +216,7 @@ code, .mono { font-family: var(--mono); }
 .bgw .gleg { position: absolute; top: 0; left: 0; flex-direction: column; gap: 1px; font-size: 10.5px; margin: 0; } .bgw .gleg span:last-child { display: none; } .bgw .gtags, .bgw .gnb small { display: none; } .bgw .gbadge { font-size: 12px; font-weight: 700; } .bgw .gleg i { width: 10px; height: 10px; }
 .bev { font-size: 12px; line-height: 1.45; padding: 3px 8px; margin-top: 3px; border-left: 3px solid var(--cmd); background: var(--cmd-bg); border-radius: 4px; color: var(--ink); } .bev b { font-family: var(--mono); color: var(--cmd); }
 .bql { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; } .bql > b { font-size: 11.5px; color: var(--sub); flex: none; } .bql .bx { margin-left: auto; }
-.cgw .gnb small { display: inline; } .cstrip { font-size: 12px; line-height: 1.55; padding: 4px 9px; margin-top: 4px; border-left: 3px solid var(--cmd); background: var(--cmd-bg); border-radius: 4px; color: var(--ink); }
+.cgw .gnb small { display: inline; } .cgw .gleg span:last-child { display: inline; } .cstrip { font-size: 12px; line-height: 1.55; padding: 4px 9px; margin-top: 4px; border-left: 3px solid var(--cmd); background: var(--cmd-bg); border-radius: 4px; color: var(--ink); }
 .cstrip .qb { margin: 0 1px; } .cstrip .cok { display: block; color: var(--store); font-weight: 700; } .cstrip .cno { display: block; color: var(--bad); font-weight: 700; }
 #glos { display: none; } .gmode > .ph, .gmode > .sx { display: none; } .gmode #glos { display: block; }
 .glh { font-weight: 700; font-size: 15px; margin: 2px 0 4px; } .gls { font-size: 12px; color: var(--sub); margin-bottom: 10px; }
@@ -1005,6 +1005,7 @@ code, .mono { font-family: var(--mono); }
     const G = (o) => ({ nodes: "ABCD".split("").map((k) => ({ id: k, x: PS[k][0], y: PS[k][1], l1: k, l2: TM[k], cls: (o.n || {})[k] || "", badge: (o.b || {})[k] })),
       edges: E0.map((e) => [e[0], e[1], (o.e || {})[e[0] + e[1]] || ""]), notes: [] });
     const ALL = { BA: "hl", CA: "hl", DC: "hl" };
+    const TL = [["wait", "나갈 수 있음 (줄에 섬)"], ["cur", "지금 출력"], ["done", "출력 끝"]], BL = [["wait", "줄에서 기다림"], ["cur", "지금 꺼내서 옆을 보는 중"], ["done", "다 봄"]];
     const Q = (hs) => hs.length ? hs.map((h) => '<span class="qb">' + h + "</span>").join("") : '<span class="qempty">비어 있음</span>';
     const B = (t, hl) => '<span class="anb' + (hl ? " hl" : "") + '">' + t + "</span>", AR = (t) => '<span class="ana">' + (t || "→") + "</span>";
     const FOOT = "A = 356a192 · B = da4b923 · C = 77de68d · D = 1b64538 (앞 장들의 커밋 4개)";
@@ -1031,51 +1032,51 @@ code, .mono { font-family: var(--mono); }
         c: { title: "고리가 있는 그래프 (설명용)", sub: "X의 부모 Y, Y의 부모 Z, Z의 부모 X", strip: "조상을 찾으면 끝없이 돌고, 누가 먼저인지도 정할 수 없습니다" },
         w: "만약 화살표가 고리를 이루면 조상 찾기가 끝나지 않고, 누구를 먼저 출력할지도 정할 수 없습니다. 그래서 커밋 그래프는 방향이 있고 고리가 없는 DAG여야 합니다." }]);
 
-    grp("위상 정렬", "위상 정렬: 먼저 할 것부터 줄 세우기", { title: "위상 정렬", foot: FOOT, terms: [["위상 정렬", "먼저 와야 할 것을 지키며 한 줄로 세우기"], ["부모 수(indegree)", "아직 나오지 않은 부모의 수. 0이면 지금 나갈 수 있음"],
+    grp("위상 정렬", "위상 정렬: 먼저 할 것부터 줄 세우기", { title: "위상 정렬", foot: FOOT, terms: [["위상 정렬", "먼저 와야 할 것을 지키며 한 줄로 세우기"], ["부모 수(indegree)", "아직 출력되지 않은 부모 수. 0 = 기다릴 부모 없음 = 지금 출력 가능"],
         ["대기 줄(큐)", "먼저 선 것이 먼저 나가는 줄"], ["출력", "줄에서 꺼내 결과에 적기"]] }, [
       { d: "비유: 옷 입는 순서", pic: "chtml", r: "속옷 → 바지 → 신발\n양말 → 신발", k: ["위상 정렬"],
         c: { title: "옷 입는 순서", sub: "먼저 해야 할 것이 있다", html: '<div class="anrow"><span class="anl">순서 1</span>' + B("속옷") + AR() + B("바지") + AR() + B("신발", 1) + '</div><div class="anrow"><span class="anl">순서 2</span>' + B("양말") + AR() + B("신발", 1) +
           '</div><div class="annote">신발은 바지와 양말을 <b>모두</b> 신은 뒤에만 신을 수 있습니다.<br>바지와 양말은 어느 쪽을 먼저 신어도 됩니다.</div>' },
         w: "옷을 입을 때 신발은 바지와 양말을 다 신은 뒤에만 신습니다. 이렇게 '먼저 해야 할 것'을 지키며 순서를 정하는 것이 위상 정렬입니다." },
       { d: "커밋에서는 부모가 먼저", r: "✓ A, B, C, D\n✗ C, A, … (C가 부모보다 앞)", g: { e: ALL }, k: ["위상 정렬"],
-        c: { title: "목표", sub: "화살표가 가리키는 쪽(부모)이 앞", strip: '<span class="cok">✓ A → B → C → D</span><span class="cno">✗ C → A … C가 부모 A보다 앞</span>' },
+        c: { title: "목표", sub: "화살표가 가리키는 쪽(부모)이 앞", strip: '화살표는 "내 부모"를 가리킵니다 → 화살표 끝(부모)이 먼저<span class="cok">✓ A → B → C → D</span><span class="cno">✗ C → A … C가 부모 A보다 앞</span>' },
         w: "커밋에서는 부모가 '먼저 해야 할 것'입니다. 부모가 항상 앞에 오도록 줄을 세웁니다. LOG가 이렇게 출력합니다." },
-      { d: "기다릴 부모 수를 센다", r: "A: 0 · B: 1 · C: 1 · D: 1\n대기 줄: [A]", g: { n: { A: "wait" }, b: { A: "0", B: "1", C: "1", D: "1" } }, k: ["부모 수(indegree)", "대기 줄(큐)"],
-        c: { title: "1. 기다릴 부모 수 세기", sub: "숫자 = 아직 안 나온 부모 수", strip: "0인 것만 줄에 섭니다 → 대기 줄 " + Q(["A"]) },
-        w: "커밋마다 아직 나오지 않은 부모가 몇 개인지 셉니다. A는 부모가 없어 0이라 바로 줄에 섭니다. 나머지는 부모를 기다립니다." },
-      { d: "A를 내보내면 B, C가 풀린다", r: "출력: A\nB: 1 → 0 · C: 1 → 0", g: { n: { A: "cur", B: "wait", C: "wait" }, b: { A: "1번째", B: "0", C: "0", D: "1" }, e: { BA: "hl", CA: "hl" } }, k: ["출력", "부모 수(indegree)"],
-        c: { title: "2. 꺼내서 출력", sub: "부모가 나가면 자식의 숫자 −1", strip: "출력 [A] · B, C가 0이 됨 → 대기 줄 " + Q(["B", "C"]) },
-        w: "줄 맨 앞의 A를 꺼내 출력합니다. A를 기다리던 B와 C는 기다릴 부모가 없어져 0이 되고, 줄에 섭니다." },
-      { d: "B, C를 내보내면 D가 풀린다", r: "출력: A, B, C\nD: 1 → 0", g: { n: { A: "done", B: "done", C: "cur", D: "wait" }, b: { A: "1번째", B: "2번째", C: "3번째", D: "0" }, e: { DC: "hl" } }, k: ["대기 줄(큐)"],
-        c: { title: "3. 되풀이", sub: "B와 C는 바지와 양말처럼 순서 자유", strip: "출력 [A, B, C] · D가 0이 됨 → 대기 줄 " + Q(["D"]) },
-        w: "B를 내보내고, C를 내보내면 D가 0이 되어 줄에 섭니다. B와 C는 어느 쪽을 먼저 내보내도 규칙에 맞습니다. Mini Git은 먼저 만든 쪽을 먼저 내보냅니다." },
-      { d: "줄이 비면 끝", r: "A → B → C → D\n부모가 늘 앞", g: { n: { A: "done", B: "done", C: "done", D: "done" }, b: { A: "1번째", B: "2번째", C: "3번째", D: "4번째" } }, k: ["출력"],
-        c: { title: "4. 끝", sub: "출력 4개 = 커밋 4개", strip: "출력 수가 커밋 수보다 적으면 고리가 있다는 뜻 → Mini Git은 에러를 냄" },
-        w: "D까지 내보내면 줄이 비고 끝납니다. 고리가 있었다면 고리 안의 누구도 0이 되지 않아 출력 수가 모자랐을 것입니다." }]);
+      { d: "지금 바로 나갈 수 있는 커밋은?", r: "A: 부모가 없음 → 바로 가능\nB, C: A를 기다림 · D: C를 기다림", g: { n: { A: "wait" }, b: { A: "바로 가능", B: "A 기다림", C: "A 기다림", D: "C 기다림" } }, k: ["부모 수(indegree)", "대기 줄(큐)"],
+        c: { title: "1. 누가 누구를 기다리나", sub: "부모가 나와야 나도 나갈 수 있다", leg: TL, strip: "기다리는 부모 수를 숫자로 적으면 A 0 · B 1 · C 1 · D 1 (indegree) · 0인 A만 줄에 섬 → 대기 줄 " + Q(["A"]) },
+        w: "부모가 먼저 나와야 하니, 커밋마다 '아직 누구를 기다리는지'를 봅니다. A는 부모가 없어 바로 나갈 수 있고, B와 C는 A를, D는 C를 기다립니다. 바로 나갈 수 있는 커밋만 대기 줄에 섭니다." },
+      { d: "A를 출력한다 → B, C도 나갈 수 있다", r: "출력: A\nB, C: 기다리던 A가 나옴 → 이제 가능", g: { n: { A: "cur", B: "wait", C: "wait" }, b: { A: "① 출력", B: "이제 가능", C: "이제 가능", D: "C 기다림" }, e: { BA: "hl", CA: "hl" } }, k: ["출력", "대기 줄(큐)"],
+        c: { title: "2. A 출력", sub: "기다리던 부모가 나오면 자식이 나갈 수 있다", leg: TL, strip: "출력 [A] · B와 C가 기다리던 A가 나옴 → 대기 줄 " + Q(["B", "C"]) },
+        w: "줄 맨 앞의 A를 출력합니다. B와 C가 기다리던 A가 나왔으니, 둘 다 이제 나갈 수 있어 줄에 섭니다." },
+      { d: "B, C를 출력한다 → D도 나갈 수 있다", r: "출력: A, B, C\nD: 기다리던 C가 나옴 → 이제 가능", g: { n: { A: "done", B: "done", C: "cur", D: "wait" }, b: { A: "①", B: "②", C: "③ 출력", D: "이제 가능" }, e: { DC: "hl" } }, k: ["출력", "대기 줄(큐)"],
+        c: { title: "3. B, C 출력", sub: "B와 C는 바지·양말처럼 순서 자유", leg: TL, strip: "출력 [A, B, C] · D가 기다리던 C가 나옴 → 대기 줄 " + Q(["D"]) },
+        w: "B를 출력하고, 이어서 C를 출력합니다. D가 기다리던 C가 나왔으니 D도 줄에 섭니다. B와 C는 어느 쪽을 먼저 출력해도 규칙에 맞고, Mini Git은 먼저 만든 B를 먼저 출력합니다." },
+      { d: "D까지 출력하면 끝", r: "A → B → C → D\n모든 부모가 자식보다 앞", g: { n: { A: "done", B: "done", C: "done", D: "done" }, b: { A: "①", B: "②", C: "③", D: "④" } }, k: ["출력"],
+        c: { title: "4. 끝", sub: "줄이 비었다", leg: TL, strip: "결과 A → B → C → D · 끝까지 기다리기만 한 커밋이 남으면 = 고리가 있다는 뜻 → Mini Git은 에러" },
+        w: "D를 출력하면 줄이 비고 끝납니다. 만약 고리가 있었다면 서로를 기다리느라 끝내 나가지 못한 커밋이 남아, 출력한 수가 커밋 수보다 적었을 것입니다." }]);
 
-    grp("BFS", "BFS: 가까운 것부터 넓혀 가기", { title: "BFS", foot: FOOT, terms: [["BFS", "가까운 것부터 한 겹씩 넓혀 가며 보기"], ["이웃", "선 하나로 바로 이어진 점"], ["거리", "선을 몇 개 건너야 닿는지"],
+    grp("BFS", "BFS: 가까운 것부터 넓혀 가기", { title: "BFS", foot: FOOT, terms: [["BFS", "가까운 것부터 한 겹씩 넓혀 가며 보기"], ["이웃", "선 하나로 바로 이어진 점"], ["거리(칸)", "선을 몇 개 건너야 닿는지"],
         ["대기 줄(큐)", "먼저 선 것이 먼저 나가는 줄"], ["이미 봄(visited)", "거리를 이미 적은 점. 다시 넣지 않음"]] }, [
-      { d: "비유: 연락 돌리기", pic: "chtml", r: "가까운 사람부터 차례로\n1칸을 다 본 뒤에 2칸", k: ["BFS", "거리"],
+      { d: "비유: 연락 돌리기", pic: "chtml", r: "가까운 사람부터 차례로\n1칸을 다 본 뒤에 2칸", k: ["BFS", "거리(칸)"],
         c: { title: "가까운 사람부터 연락하기", sub: "한 겹씩 넓혀 간다", html: '<div class="anrow"><span class="anl">0칸</span>' + B("나", 1) + '</div><div class="anrow"><span class="anl">1칸</span>' + B("내 친구") + B("내 친구") +
           '</div><div class="anrow"><span class="anl">2칸</span>' + B("친구의 친구") + B("친구의 친구") + B("친구의 친구") + '</div><div class="annote">1칸인 사람에게 모두 연락한 다음에야 2칸으로 넘어갑니다.</div>' },
         w: "연락을 돌릴 때 내 친구에게 먼저 다 연락하고, 그다음 친구의 친구에게 연락하는 방식입니다. 가까운 것부터 한 겹씩 넓혀 가는 것을 BFS라고 합니다." },
-      { d: "출발점에 0을 적고 줄에 세운다", r: "D: 거리 0\n대기 줄: [D]", g: { n: { D: "wait" }, b: { D: "0" } }, k: ["거리", "대기 줄(큐)"],
-        c: { title: "시작", sub: "숫자 = D에서 몇 칸", strip: "대기 줄 " + Q(["D"]) + " · 먼저 선 것이 먼저 나갑니다" },
+      { d: "D에서 출발한다 (D는 0칸)", r: "D: 0칸\n대기 줄: [D]", g: { n: { D: "wait" }, b: { D: "0칸" } }, k: ["거리(칸)", "대기 줄(큐)"],
+        c: { title: "시작", sub: "숫자 = D에서 선을 몇 개 건너야 하나", leg: BL, strip: "대기 줄 " + Q(["D"]) + " · 먼저 선 것이 먼저 나갑니다" },
         w: "D에서 출발합니다. D까지의 거리는 0입니다. 볼 차례를 지키려고 대기 줄을 쓰고, 줄에는 먼저 선 것이 먼저 나갑니다." },
-      { d: "D를 꺼내 이웃에 1을 적는다", r: "D 꺼냄 → C: 거리 1\n대기 줄: [C]", g: { n: { D: "cur", C: "wait" }, b: { D: "0", C: "1" }, e: { DC: "hl" } }, k: ["이웃", "거리"],
-        c: { title: "1칸", sub: "꺼낸 것의 거리 + 1", strip: "D의 이웃 = C → 0 + 1 = 1 · 대기 줄 " + Q(["C"]) },
-        w: "줄 맨 앞의 D를 꺼내, 선 하나로 바로 이어진 이웃을 봅니다. 처음 본 C에 'D의 거리 + 1' = 1을 적고 줄 뒤에 세웁니다." },
-      { d: "C를 꺼내 이웃에 2를 적는다", r: "C 꺼냄 → A: 거리 2\nD: 이미 봄 → 건너뜀", g: { n: { D: "done", C: "cur", A: "wait" }, b: { D: "0", C: "1", A: "2" }, e: { CA: "hl", DC: "dimmed" } }, k: ["이미 봄(visited)"],
-        c: { title: "2칸", sub: "이미 본 것은 건너뜀", strip: "C의 이웃 = A(처음 → 2), D(이미 봄) · 대기 줄 " + Q(["A"]) },
-        w: "C의 이웃은 A와 D입니다. D는 이미 거리를 적었으니 건너뜁니다. 처음 본 A에만 2를 적습니다." },
-      { d: "A를 꺼내 3을 적고, 줄이 비면 끝", r: "A 꺼냄 → B: 거리 3\nB 꺼냄 → 새 이웃 없음 → 끝", g: { n: { D: "done", C: "done", A: "cur", B: "done" }, b: { D: "0", C: "1", A: "2", B: "3" }, e: { BA: "hl" } }, k: ["거리"],
-        c: { title: "3칸, 그리고 끝", sub: "더 볼 것이 없으면 줄이 빈다", strip: "A의 이웃 B에 3 · B를 꺼내도 새 이웃이 없음 → 대기 줄 " + Q([]) + " → 끝" },
-        w: "A의 이웃 B에 3을 적습니다. B를 꺼내도 새로 볼 이웃이 없어 줄이 비고 끝납니다. 모든 커밋에 'D에서 몇 칸'이 적혔습니다." },
-      { d: "왜 가장 짧은 거리인가", r: "가까운 것이 늘 먼저 나온다\n→ 처음 적은 거리 = 가장 짧은 거리", g: { n: { D: "done", C: "done", A: "done", B: "done" }, b: { D: "0", C: "1", A: "2", B: "3" } }, k: ["BFS"],
-        c: { title: "왜 처음 적은 거리가 가장 짧은가", sub: "줄은 거리 순서대로 선다", strip: "줄에 선 순서: D(0) → C(1) → A(2) → B(3). 1칸을 다 본 뒤에야 2칸을 봅니다" },
+      { d: "D 바로 옆은 C → C는 1칸", r: "D를 꺼내 옆을 봄 → C: 1칸\n대기 줄: [C]", g: { n: { D: "cur", C: "wait" }, b: { D: "0칸", C: "1칸" }, e: { DC: "hl" } }, k: ["이웃", "거리(칸)"],
+        c: { title: "1칸", sub: "선 하나로 바로 이어진 것 = 바로 옆", leg: BL, strip: "D와 선 하나로 이어진 것은 C뿐 → C는 D보다 한 칸 더 = 1칸 · 대기 줄 " + Q(["C"]) },
+        w: "줄 맨 앞의 D를 꺼내, 선 하나로 바로 이어진 이웃을 봅니다. 처음 본 C는 D보다 한 칸 먼 1칸이라고 적고, 줄 뒤에 세웁니다." },
+      { d: "C 바로 옆은 A → A는 2칸", r: "C를 꺼내 옆을 봄 → A: 2칸\nD: 이미 봄 → 건너뜀", g: { n: { D: "done", C: "cur", A: "wait" }, b: { D: "0칸", C: "1칸", A: "2칸" }, e: { CA: "hl", DC: "dimmed" } }, k: ["이미 봄(visited)"],
+        c: { title: "2칸", sub: "이미 본 것은 건너뜀", leg: BL, strip: "C 바로 옆은 A와 D · D는 이미 봄 → A만 2칸 · 대기 줄 " + Q(["A"]) },
+        w: "C의 이웃은 A와 D입니다. D는 이미 거리를 적었으니 건너뜁니다. 처음 본 A에만 2칸이라고 적습니다." },
+      { d: "A 바로 옆은 B → B는 3칸, 끝", r: "A를 꺼내 옆을 봄 → B: 3칸\nB 옆에 새것 없음 → 끝", g: { n: { D: "done", C: "done", A: "cur", B: "done" }, b: { D: "0칸", C: "1칸", A: "2칸", B: "3칸" }, e: { BA: "hl" } }, k: ["거리(칸)"],
+        c: { title: "3칸, 그리고 끝", sub: "더 볼 것이 없으면 줄이 빈다", leg: BL, strip: "A 바로 옆의 새것은 B → 3칸 · B 옆에는 새것이 없음 → 대기 줄 " + Q([]) + " → 끝" },
+        w: "A 바로 옆의 B에 3칸이라고 적습니다. B를 꺼내도 새로 볼 이웃이 없어 줄이 비고 끝납니다. 모든 커밋에 'D에서 몇 칸'이 적혔습니다." },
+      { d: "왜 이 칸 수가 가장 짧은가", r: "가까운 것이 늘 먼저 나온다\n→ 처음 적은 칸 수 = 가장 짧은 길", g: { n: { D: "done", C: "done", A: "done", B: "done" }, b: { D: "0칸", C: "1칸", A: "2칸", B: "3칸" } }, k: ["BFS"],
+        c: { title: "왜 처음 적은 칸 수가 가장 짧은가", sub: "줄은 가까운 순서대로 선다", leg: BL, strip: "줄에 선 순서: D(0) → C(1) → A(2) → B(3). 1칸을 다 본 뒤에야 2칸을 봅니다" },
         w: "줄 뒤에 서는 것은 언제나 지금 꺼낸 것보다 한 칸 먼 것입니다. 그래서 가까운 것이 먼저 나오고, 처음 닿은 길이 가장 짧은 길입니다. PATH가 이 방법을 씁니다." },
-      { d: "부모 쪽으로만 가면 조상 찾기", r: "이웃 = 부모 + 자식 → PATH\n이웃 = 부모만 → ANCESTORS", g: { n: { D: "cur", C: "done", A: "done", B: "dimmed" }, b: { D: "출발", C: "조상", A: "조상", B: "닿지 않음" }, e: { DC: "hl", CA: "hl" } }, k: ["이웃"],
-        c: { title: "같은 BFS, 다른 이웃", sub: "부모만 보면 화살표 방향으로만", strip: "D의 조상 = C, A · B는 화살표를 거꾸로 가야 닿으므로 조상이 아님" },
+      { d: "화살표 방향으로만 가면 조상 찾기", r: "이웃 = 부모 + 자식 → PATH\n이웃 = 부모만 → ANCESTORS", g: { n: { D: "cur", C: "done", A: "done", B: "dimmed" }, b: { D: "출발", C: "조상", A: "조상", B: "닿지 않음" }, e: { DC: "hl", CA: "hl" } }, k: ["이웃"],
+        c: { title: "같은 BFS, 다른 이웃", sub: "부모만 보면 화살표 방향으로만", leg: [["done", "조상"], ["cur", "출발"]], strip: "D의 조상 = C, A · B는 화살표를 거꾸로 가야 닿으므로 조상이 아님" },
         w: "BFS는 그대로 두고 '이웃'만 바꾸면 다른 일을 합니다. 부모만 이웃으로 보면 화살표 방향으로만 가서 조상만 모입니다. 이것이 ANCESTORS입니다." }]);
 
     const N3a = ["3", "가"], N1 = ["1", "나"], N3b = ["3", "다"], N2 = ["2", "라"];
@@ -1091,7 +1092,7 @@ code, .mono { font-family: var(--mono); }
       { d: "둘씩 합친다: 작은 쪽 먼저", r: "3 vs 1 → 1 먼저 → [1, 3]\n3 vs 2 → 2 먼저 → [2, 3]", pic: "msort", k: ["합치기(병합)"],
         m: { mode: "pairs", title: "2. 합치기 (아래층)", sub: "작은 쪽을 먼저 놓는다", pairs: [{ a: [N3a], b: [N1], cmp: "1이 작음", res: [N1, N3a] }, { a: [N3b], b: [N2], cmp: "2가 작음", res: [N2, N3b] }], note: "합친 더미도 정렬된 상태입니다" },
         w: "한 장짜리 둘을 합칠 때는 작은 쪽을 먼저 놓습니다. 그러면 두 장짜리 정렬된 더미가 됩니다." },
-      { d: "같으면 왼쪽 먼저", r: "1 → 2 → 3(가) → 3(다)\n같은 3끼리 원래 순서 유지", pic: "msort", k: ["안정 정렬", "합치기(병합)"],
+      { d: "같은 숫자는 원래 순서대로", r: "1 → 2 → 3(가) → 3(다)\n같은 3끼리 원래 순서 유지", pic: "msort", k: ["안정 정렬", "합치기(병합)"],
         m: { mode: "merge", title: "2. 합치기 (마지막)", sub: "맨 위끼리 비교, 같으면 왼쪽", L: [N1, N3a], Ls: ["used", "pick"], R: [N2, N3b], Rs: ["used", "fr"], cmp: "3 = 3 → 같으면 왼쪽(3가)을 먼저 놓음", res: [N1, N2, N3a], nw: 1 },
         w: "1과 2를 놓은 뒤 3과 3을 만납니다. 같으면 왼쪽, 곧 원래 앞에 있던 3(가)를 먼저 놓습니다. 그래서 같은 값끼리 원래 순서가 지켜집니다(안정 정렬). 작성자가 같은 커밋이 만든 순서대로 나오는 이유입니다." },
       { d: "왜 빠른가 (n log n)", r: "나누는 횟수 × 층마다 n번\n1,000장 → 약 1만 번", pic: "topo", k: ["n log n"],
@@ -1198,8 +1199,9 @@ code, .mono { font-family: var(--mono); }
         (isD ? "" : '<div class="ql">조상 목록 <span class="qo">' + esc(b.res) + '</span><small>visited에 새로 넣은 순서</small></div>') + "</div>"];
     },
     chtml: (s) => { const c = s.rows[s.at].c; return [c.title, c.sub, '<div class="an">' + c.html + "</div>"]; },
-    cg: (s) => { const c = s.rows[s.at].c;
-      return [c.title, c.sub, '<div class="bgw cgw">' + graphHTML(s) + '<div class="cstrip">' + c.strip + "</div></div>"]; },
+    cg: (s) => { const c = s.rows[s.at].c; let gh = graphHTML(s);
+      if (c.leg) gh = gh.replace(/<div class="gleg"[\s\S]*$/, '<div class="gleg">' + c.leg.map((l) => '<span><i class="l-' + l[0] + '"></i>' + l[1] + "</span>").join("") + "</div>");
+      return [c.title, c.sub, '<div class="bgw cgw">' + gh + '<div class="cstrip">' + c.strip + "</div></div>"]; },
     bfsg: (s) => {
       const z = s.rows[s.at].z, isP = z.mode !== "anc";
       const ql = z.queue.length ? z.queue.map((h) => '<span class="qb">' + h + "</span>").join("") : '<span class="qempty">' + esc(z.qmsg || "비어 있음 → 끝") + "</span>";
