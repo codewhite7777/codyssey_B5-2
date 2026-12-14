@@ -212,6 +212,10 @@ code, .mono { font-family: var(--mono); }
 .mcmpl { font-size: 12px; font-weight: 700; color: var(--cmd); text-align: center; padding: 2px 0; }
 .mlab { width: 62px; flex: none; font-size: 11.5px; font-weight: 700; color: var(--sub); }
 .mres { flex: 1; display: flex; gap: 5px; min-height: 34px; align-items: center; padding: 2px 6px; border: 1.5px dashed var(--line); border-radius: 8px; }
+.trule { text-align: center; font-size: 13.5px; font-weight: 700; padding: 7px 8px; border: 2px solid var(--cmd); border-radius: 9px; background: var(--cmd-bg); color: var(--cmd); }
+.tdefs { display: flex; flex-direction: column; gap: 3px; }
+.tdef { display: flex; gap: 8px; align-items: baseline; font-size: 12px; } .tdef b { flex: none; width: 74px; font-family: var(--mono); font-size: 12px; color: var(--ink); } .tdef span { color: var(--sub); }
+.msteps.tst { font-size: 11px; gap: 4px; } .msteps.tst span:not(.ma) { padding: 3px 6px; word-break: keep-all; }
 .mnote { font-size: 11.5px; color: var(--sub); text-align: center; margin-top: 2px; }
 .qc.cur { border: 2px solid var(--cmd); box-shadow: 0 0 0 2px var(--cmd-bg); } .qc.none .qd { color: var(--faint); }
 .qn { display: flex; flex-wrap: nowrap; overflow: hidden; align-items: center; gap: 5px; min-height: 30px; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); }
@@ -747,10 +751,17 @@ code, .mono { font-family: var(--mono); }
     const B = (a, b, c, d) => ({ [C1]: a, [C2]: b, [C3]: c, [C4]: d });
     flow({ ch: 5, cmd: "log", out: logOut, rows: [
       ...hear("log", "cmd_log", []),
-      { d: "커밋마다 '아직 안 나온 부모 수'를 센다", r: "indegree = {356a192: 0, da4b923: 1,\n            77de68d: 1, 1b64538: 1}", at: "graph.py · topological_order()", pic: "queue",
+      { d: "부모가 먼저 나오게 할 규칙을 정한다", r: "규칙: 부모가 모두 출력된 커밋만 출력한다\n→ 커밋마다 '아직 안 나온 부모 수'만 알면 된다", at: "graph.py · topological_order()", pic: "topo",
+        t: { title: "LOG가 지켜야 할 규칙", sub: "과제 요구: 부모 커밋이 자식보다 먼저",
+          rule: "자식은 부모가 모두 출력된 뒤에만 나올 수 있다",
+          defs: [["indegree", "아직 출력되지 않은 부모 수. 처음에는 parents 개수와 같다"], ["0이면", "기다릴 부모가 없으니 지금 출력해도 된다"], ["1 이상", "부모가 아직 남아 있으니 기다린다"]],
+          steps: ["부모 수를 센다", "0인 커밋을 대기 줄에", "꺼내 출력, 자식의 수 −1"],
+          note: "이렇게 줄 세우는 방법의 이름이 위상 정렬(topological sort)입니다" },
+        w: "과제는 LOG가 부모 커밋을 자식보다 먼저 출력하라고 합니다. 그러려면 커밋마다 '아직 안 나온 부모가 몇 개인지'만 알면 됩니다. 이 수를 indegree라고 부르고, 0이 된 커밋부터 내보냅니다. 이 방법을 위상 정렬이라고 합니다." },
+      { d: "아직 안 나온 부모 수(indegree)를 센다", r: "indegree = {356a192: 0, da4b923: 1,\n            77de68d: 1, 1b64538: 1}", at: "graph.py · topological_order()", pic: "queue", hot: { par: [C1, C2, C3, C4] },
         ds: "<b>dict</b> indegree<br>key = hash, value = 아직 출력 안 된 부모 수.",
-        q: { deg: [0, 1, 1, 1], tag: ["parents [ ]", "parents [356a192]", "parents [356a192]", "parents [77de68d]"], queue: null, out: [] },
-        w: "LOG는 위상 정렬을 씁니다. 부모가 늘 자식보다 먼저 오게 줄 세우는 방법입니다. 먼저 커밋마다 parents 개수를 indegree에 적습니다. 0인 커밋만 지금 출력할 수 있습니다.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
+        q: { deg: [0, 1, 1, 1], tag: ["parents 0개", "parents 1개", "parents 1개", "parents 1개"], queue: null, out: [] },
+        w: "아직 아무것도 출력하지 않았으니, 처음 indegree는 저장소 commits의 parents 칸에 적힌 부모 개수 그대로입니다. 오른쪽 parents 칸과 아래 표의 숫자를 비교해 보세요.", g: { b: B("부모 0", "부모 1", "부모 1", "부모 1") } },
       { d: "0인 커밋을 대기 줄에 세운다", r: "대기 줄: [356a192]", at: "graph.py · topological_order()", pic: "queue",
         ds: "<b>deque</b> 대기 줄<br>맨 앞에서 꺼내고 맨 뒤에 넣는 줄.",
         q: { deg: [0, 1, 1, 1], tag: ["0 → 줄 뒤에 넣음", "1 → 건너뜀", "1 → 건너뜀", "1 → 건너뜀"], scan: true, queue: ["356a192"], out: [] },
@@ -1016,6 +1027,14 @@ code, .mono { font-family: var(--mono); }
         '<div class="qn">' + nb + "</div>" +
         '<div class="ql">대기 줄 <span class="ty">deque</span><small>왼쪽 = 맨 앞(여기서 꺼냄) · 오른쪽 = 맨 뒤(여기에 넣음)</small></div><div class="qq">' + qline + "</div>" +
         (isD ? "" : '<div class="ql">조상 목록 <span class="qo">' + esc(b.res) + '</span><small>visited에 새로 넣은 순서</small></div>') + "</div>"];
+    },
+    topo: (s) => {
+      const t = s.rows[s.at].t;
+      return [t.title, t.sub, '<div class="mwrap">' +
+        '<div class="trule">' + t.rule + "</div>" +
+        '<div class="tdefs">' + t.defs.map((d) => '<div class="tdef"><b>' + d[0] + "</b><span>" + d[1] + "</span></div>").join("") + "</div>" +
+        '<div class="ml">처리 순서</div><div class="msteps tst">' + t.steps.map((x, i) => (i ? '<span class="ma">→</span>' : "") + "<span><i>" + (i + 1) + "</i>" + x + "</span>").join("") + "</div>" +
+        '<div class="mnote">' + t.note + "</div></div>"];
     },
     msort: (s) => {
       const m = s.rows[s.at].m;
